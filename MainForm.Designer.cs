@@ -1740,20 +1740,20 @@ namespace PortraitManager
             // 
             this.LayoutKingRight.ColumnCount = 1;
             this.LayoutKingRight.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.LayoutKingRight.Controls.Add(this.ButtonKingCreateNewPortrait, 0, 0);
-            this.LayoutKingRight.Controls.Add(this.ButtonKingCustomName, 0, 1);
-            this.LayoutKingRight.Controls.Add(this.ButtonKingBackToPathfinder, 0, 2);
+            this.LayoutKingRight.Controls.Add(this.ButtonKingCreateNewPortrait, 0, 1);
+            this.LayoutKingRight.Controls.Add(this.ButtonKingCustomName, 0, 2);
+            this.LayoutKingRight.Controls.Add(this.ButtonKingBackToPathfinder, 0, 3);
             this.LayoutKingRight.Dock = System.Windows.Forms.DockStyle.Fill;
             this.LayoutKingRight.Location = new System.Drawing.Point(557, 52);
             this.LayoutKingRight.Margin = new System.Windows.Forms.Padding(8, 0, 0, 0);
             this.LayoutKingRight.Name = "LayoutKingRight";
-            this.LayoutKingRight.RowCount = 3;
+            this.LayoutKingRight.RowCount = 4;
+            this.LayoutKingRight.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.AutoSize));
             this.LayoutKingRight.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 54F));
             this.LayoutKingRight.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 18F));
             this.LayoutKingRight.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 28F));
             this.LayoutKingRight.Size = new System.Drawing.Size(138, 404);
             this.LayoutKingRight.TabIndex = 5;
-            this.LayoutKingRight.Paint += new System.Windows.Forms.PaintEventHandler(this.LayoutKingRight_Paint);
             //
             // ButtonKingCreateNewPortrait
             //
@@ -1771,7 +1771,7 @@ namespace PortraitManager
             this.ButtonKingCustomName.Cursor = System.Windows.Forms.Cursors.Hand;
             this.ButtonKingCustomName.Dock = System.Windows.Forms.DockStyle.Fill;
             this.ButtonKingCustomName.Location = new System.Drawing.Point(0, 218);
-            this.ButtonKingCustomName.Margin = new System.Windows.Forms.Padding(0);
+            this.ButtonKingCustomName.Margin = new System.Windows.Forms.Padding(0, 0, 0, 8);
             this.ButtonKingCustomName.Name = "ButtonKingCustomName";
             this.ButtonKingCustomName.Size = new System.Drawing.Size(138, 73);
             this.ButtonKingCustomName.TabIndex = 2;
@@ -1937,7 +1937,6 @@ namespace PortraitManager
             this.LayoutExtractRight.Margin = new System.Windows.Forms.Padding(8, 0, 0, 0);
             this.LayoutExtractRight.Size = new System.Drawing.Size(140, 421);
             this.LayoutExtractRight.TabIndex = 6;
-            this.LayoutExtractRight.Paint += new System.Windows.Forms.PaintEventHandler(this.LayoutExtractRight_Paint);
             // 
             // ButtonExtractAll
             // 
@@ -1960,7 +1959,7 @@ namespace PortraitManager
             this.ButtonExtractSelected.Dock = System.Windows.Forms.DockStyle.Fill;
             this.ButtonExtractSelected.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.ButtonExtractSelected.Location = new System.Drawing.Point(0, 140);
-            this.ButtonExtractSelected.Margin = new System.Windows.Forms.Padding(0);
+            this.ButtonExtractSelected.Margin = new System.Windows.Forms.Padding(0, 0, 0, 8);
             this.ButtonExtractSelected.Name = "ButtonExtractSelected";
             this.ButtonExtractSelected.Size = new System.Drawing.Size(140, 140);
             this.ButtonExtractSelected.TabIndex = 1;
@@ -1990,7 +1989,7 @@ namespace PortraitManager
             this.ButtonExtractShowFolder.Dock = System.Windows.Forms.DockStyle.Fill;
             this.ButtonExtractShowFolder.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.ButtonExtractShowFolder.Location = new System.Drawing.Point(0, 420);
-            this.ButtonExtractShowFolder.Margin = new System.Windows.Forms.Padding(0);
+            this.ButtonExtractShowFolder.Margin = new System.Windows.Forms.Padding(0, 0, 0, 8);
             this.ButtonExtractShowFolder.Name = "ButtonExtractShowFolder";
             this.ButtonExtractShowFolder.Size = new System.Drawing.Size(140, 140);
             this.ButtonExtractShowFolder.TabIndex = 8;
@@ -2255,15 +2254,14 @@ namespace PortraitManager
             this.LayoutGalleryRight.Margin = new System.Windows.Forms.Padding(8, 0, 0, 0);
             this.LayoutGalleryRight.Name = "LayoutGalleryRight";
             this.LayoutGalleryRight.RowCount = 6;
-            this.LayoutGalleryRight.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 15F));
-            this.LayoutGalleryRight.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 19F));
-            this.LayoutGalleryRight.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 19F));
-            this.LayoutGalleryRight.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 19F));
-            this.LayoutGalleryRight.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 19F));
-            this.LayoutGalleryRight.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 9F));
+            this.LayoutGalleryRight.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.AutoSize));
+            this.LayoutGalleryRight.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 20F));
+            this.LayoutGalleryRight.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 20F));
+            this.LayoutGalleryRight.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 20F));
+            this.LayoutGalleryRight.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 20F));
+            this.LayoutGalleryRight.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 20F));
             this.LayoutGalleryRight.Size = new System.Drawing.Size(140, 404);
             this.LayoutGalleryRight.TabIndex = 6;
-            this.LayoutGalleryRight.Paint += new System.Windows.Forms.PaintEventHandler(this.LayoutGalleryRight_Paint);
             // 
             // ButtonGalleryBack
             // 
@@ -2301,7 +2299,7 @@ namespace PortraitManager
             this.ButtonGalleryChange.Dock = System.Windows.Forms.DockStyle.Fill;
             this.ButtonGalleryChange.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.ButtonGalleryChange.Location = new System.Drawing.Point(0, 0);
-            this.ButtonGalleryChange.Margin = new System.Windows.Forms.Padding(0);
+            this.ButtonGalleryChange.Margin = new System.Windows.Forms.Padding(0, 0, 0, 8);
             this.ButtonGalleryChange.Name = "ButtonGalleryChange";
             this.ButtonGalleryChange.Size = new System.Drawing.Size(140, 134);
             this.ButtonGalleryChange.TabIndex = 2;
@@ -2316,7 +2314,7 @@ namespace PortraitManager
             this.ButtonGalleryDelete.Dock = System.Windows.Forms.DockStyle.Fill;
             this.ButtonGalleryDelete.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.ButtonGalleryDelete.Location = new System.Drawing.Point(0, 0);
-            this.ButtonGalleryDelete.Margin = new System.Windows.Forms.Padding(0);
+            this.ButtonGalleryDelete.Margin = new System.Windows.Forms.Padding(0, 0, 0, 8);
             this.ButtonGalleryDelete.Name = "ButtonGalleryDelete";
             this.ButtonGalleryDelete.Size = new System.Drawing.Size(140, 134);
             this.ButtonGalleryDelete.TabIndex = 3;
@@ -2331,7 +2329,7 @@ namespace PortraitManager
             this.ButtonGalleryShowFolder.Dock = System.Windows.Forms.DockStyle.Fill;
             this.ButtonGalleryShowFolder.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.ButtonGalleryShowFolder.Location = new System.Drawing.Point(0, 0);
-            this.ButtonGalleryShowFolder.Margin = new System.Windows.Forms.Padding(0);
+            this.ButtonGalleryShowFolder.Margin = new System.Windows.Forms.Padding(0, 0, 0, 8);
             this.ButtonGalleryShowFolder.Name = "ButtonGalleryShowFolder";
             this.ButtonGalleryShowFolder.Size = new System.Drawing.Size(140, 134);
             this.ButtonGalleryShowFolder.TabIndex = 4;

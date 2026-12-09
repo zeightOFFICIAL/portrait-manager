@@ -113,13 +113,13 @@ namespace PortraitManager
             PrivateFontCollection activeFontCollection = (_currentLanguage == 'r') ? _fontCollectionCyrillic : _fontCollection;
             Font ThemeFont(float points) => UiFont(activeFontCollection.Families[0], points, cyrillic: _currentLanguage == 'r');
             _galleryCardFont = UiFont(_fontCollectionCyrillic.Families[0], 12, cyrillic: true);
-            _archiveCardFont = UiFont(_fontCollection.Families[0], 13);
+            _archiveCardFont = UiFont(_fontCollection.Families[0], 12);
 
             Font = UiFont(Control.DefaultFont.FontFamily, Control.DefaultFont.Size);
             LabelSelectPathBackToStart.Font = UiFont(Font.FontFamily, 48);
             LabelSelectPathNextToMain.Font = LabelSelectPathBackToStart.Font;
             if (_galleryHelpButton != null)
-                _galleryHelpButton.Font = UiFont(_fontCollection.Families[0], 10f);
+                _galleryHelpButton.Font = UiFont(_fontCollection.Families[0], 21f);
 
             Font bebasNeueMainPage = ThemeFont(44),
                  bebasNeueMainPage2 = ThemeFont(30),
@@ -309,6 +309,20 @@ namespace PortraitManager
                     btn.Text = TextVariables.BUTTON_SELECT_LOCAL;
             }
 
+            // Labels ending in an emoji (📁 🌐 🔄 ▉ ▞) draw a vector icon in its place; the theme
+            // font has none, and how Windows substitutes them varies. A label without one stays text.
+            foreach (var btn in webLocalButtons)
+                if (btn != null) UiIcons.AttachText(btn, btn.Name.IndexOf("Web", StringComparison.OrdinalIgnoreCase) >= 0 ? UiIcon.Globe : UiIcon.Folder);
+            UiIcons.AttachText(LabelSelectPathChoosePath, UiIcon.Folder);
+            UiIcons.AttachText(LabelSelectPathResetPath, UiIcon.Refresh);
+            UiIcons.AttachText(ButtonGalleryShowFolder, UiIcon.Folder);
+            UiIcons.AttachText(ButtonExtractShowFolder, UiIcon.Folder);
+            UiIcons.AttachText(ButtonExtractAll, UiIcon.ExtractAll);
+            UiIcons.AttachText(ButtonExtractSelected, UiIcon.ExtractSelected);
+            // Gallery actions are dimmed, not hidden, until a card is selected.
+            foreach (var action in new Button[] { ButtonGalleryClone, ButtonGalleryChange, ButtonGalleryDelete })
+                UiIcons.AttachText(action, null);
+
             // Zoom buttons draw vector icons (UiIcons): the theme font has no emoji glyphs.
             foreach (var zb in new Button[] { ButtonKingLrgZoomIn, ButtonKingMedZoomIn, ButtonKingSmlZoomIn, ButtonKingSml2ZoomIn })
                 if (zb != null) UiIcons.Attach(zb, UiIcon.ZoomIn, TextVariables.ICON_ZOOM_IN);
@@ -441,30 +455,27 @@ namespace PortraitManager
             ButtonKingAction_Create_Click(sender, e);
         }
 
-        // Floats directly on the Form (not inside LayoutGalleryPage) so it isn't subject to the page's
-        // TableLayoutPanel cell grid; visibility is tied to the page itself via VisibleChanged so it
-        // shows and hides in step with Browse Gallery without touching every navigation handler.
+        // The first island of the gallery's right column, like the view switch on the Create page:
+        // a fixed design height (scaled with the window) stretched to the column width.
         private void GalleryHelpButtonInit()
         {
             _galleryHelpButton = new Button
             {
-                Size = new Size(UiPixels(24), UiPixels(24)),
-                Location = new Point(UiPixels(8), UiPixels(8)),
-                Anchor = AnchorStyles.Top | AnchorStyles.Left,
+                Name = "ButtonGalleryHelp",
+                Size = new Size(140, 40),
+                Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Top,
+                Margin = new Padding(0, 0, 0, 8),
                 Text = "?",
-                Font = UiFont(_fontCollection.Families[0], 10f),
+                Font = UiFont(_fontCollection.Families[0], 21f),
                 FlatStyle = FlatStyle.Flat,
                 Cursor = Cursors.Hand,
                 TabStop = false,
-                Visible = false
             };
             _galleryHelpButton.FlatAppearance.BorderSize = 1;
             _galleryHelpButton.Click += GalleryHelpButton_Click;
-
-            Controls.Add(_galleryHelpButton);
-            _galleryHelpButton.BringToFront();
-
-            LayoutGalleryPage.VisibleChanged += (s, e) => _galleryHelpButton.Visible = LayoutGalleryPage.Visible;
+            _galleryHelpButton.MouseEnter += PortraitButton_MouseEnter;
+            _galleryHelpButton.MouseLeave += PortraitButton_MouseLeave;
+            LayoutGalleryRight.Controls.Add(_galleryHelpButton, 0, 0);
         }
 
         private void GalleryHelpButton_Click(object sender, EventArgs e)

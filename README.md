@@ -208,6 +208,10 @@ Small technical notes that aren't covered above, but worth knowing if something 
     * Zoom and view buttons now use vector icons that stay sharp at every window size
     * Added Ctrl+V: paste a copied image, image file or image link into a portrait. The portrait hints and the Side by side previews mention it
     * Game definitions now live in one embedded data file
+    * The right-hand buttons of Create, Gallery and Extract are now separate islands; the view switch and the gallery help sit on top of them
+    * Gallery actions stay visible, dimmed until a portrait is selected, and the gallery fills its width with larger previews
+    * Portrait hints show their instructions in plain text, and folder, web and extract buttons use vector icons
+    * Pack names no longer cover the previews on Extract, messages and questions have a title, and the creation notice matches the dialogs
 * 1.5 (current)
     * Major visual, conceptual and functional overhaul
     * Added full support for Pillars of Eternity, Pillars of Eternity: Deadfire, Tyranny and Wasteland 3

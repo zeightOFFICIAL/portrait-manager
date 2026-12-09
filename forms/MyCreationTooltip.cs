@@ -136,14 +136,14 @@ namespace PortraitManager.forms
         private void PanelCloseButton_MouseEnter(object sender, EventArgs e)
         {
             _closeXColor = Color.White;
-            PanelCloseButton.BackColor = Color.FromArgb(60, 60, 60);
+            PanelCloseButton.BackColor = Color.Black;
             PanelCloseButton.Invalidate();
         }
 
         private void PanelCloseButton_MouseLeave(object sender, EventArgs e)
         {
             _closeXColor = Color.Silver;
-            PanelCloseButton.BackColor = Color.FromArgb(24, 24, 24);
+            PanelCloseButton.BackColor = Color.FromArgb(60, 60, 60);
             PanelCloseButton.Invalidate();
         }
 

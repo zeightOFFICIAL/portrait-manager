@@ -1930,11 +1930,6 @@ namespace PortraitManager
             DrawCropFrame(sender as Control, e, PanelKingSml2, LabelKingCreatePortraitSml2, "SML2");
         }
 
-        private void LayoutKingRight_Paint(object sender, PaintEventArgs e)
-        {
-            DrawGroupBorder(sender as Control, e, null);
-        }
-
         private void LabelExtract_Click(object sender, EventArgs e)
         {
             _activeMenuIndex = 5;
@@ -1945,7 +1940,7 @@ namespace PortraitManager
 
             PanelExtractContainer.BackColor = gameBack;
             PanelExtractOverlay.BackColor = gameBack;
-            LayoutExtractRight.BackColor = gameBack;
+            LayoutExtractRight.BackColor = Color.Black;   // the gaps between the islands show the page
             LayoutExtractRight.ForeColor = gameFore;
             _overlayHovered = false;
 
@@ -2379,14 +2374,6 @@ namespace PortraitManager
                 default: activeTab = LabelGalleryTab; break;
             }
             DrawGroupBorder((Control)sender, e, activeTab);
-        }
-
-        private void LayoutGalleryRight_Paint(object sender, PaintEventArgs e)
-        {
-            Color foreColor;
-            try { foreColor = GameTypes[_gameSelected].ForeColor; } catch { foreColor = Color.FromArgb(60, 60, 60); }
-            ControlPaint.DrawBorder(e.Graphics, ((TableLayoutPanel)sender).ClientRectangle,
-                foreColor, ButtonBorderStyle.Solid);
         }
 
         private void PanelGalleryOverlay_Paint(object sender, PaintEventArgs e)
@@ -3145,14 +3132,6 @@ namespace PortraitManager
                 if (ext == ".zip" || ext == ".7z" || ext == ".rar")
                     LoadArchiveThumbnails(path);
             }
-        }
-
-        private void LayoutExtractRight_Paint(object sender, PaintEventArgs e)
-        {
-            Color foreColor;
-            try { foreColor = GameTypes[_gameSelected].ForeColor; } catch { foreColor = Color.FromArgb(60, 60, 60); }
-            ControlPaint.DrawBorder(e.Graphics, ((TableLayoutPanel)sender).ClientRectangle,
-                foreColor, ButtonBorderStyle.Solid);
         }
 
         private void LabelSelectPathChoosePath_Click(object sender, EventArgs e)

@@ -339,8 +339,14 @@ Backup laden oder mit dem aktuellen Portrait weiterarbeiten?</value>
   <data name="DIALOG_BUTTON_CLOSE" xml:space="preserve">
     <value>Schließen</value>
   </data>
+  <data name="DIALOG_TITLE_MESSAGE" xml:space="preserve">
+    <value>Hinweis</value>
+  </data>
+  <data name="DIALOG_TITLE_INQUIRY" xml:space="preserve">
+    <value>Bitte bestätigen</value>
+  </data>
   <data name="WEBDIALOG_TIP" xml:space="preserve">
-    <value>Tipp: Du kannst auch eine Bilddatei direkt auf das Portrait-Feld ziehen.</value>
+    <value>Tipp: Du kannst auch eine Bilddatei auf das Portrait-Feld ziehen oder ein kopiertes Bild dort mit Strg+V einfügen.</value>
   </data>
   <data name="BUTTON_KINGCREATEPAGELRG_D" xml:space="preserve">
     <value>⍞ Voll</value>

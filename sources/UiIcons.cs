@@ -11,7 +11,7 @@ using System.Windows.Forms;
 
 namespace PortraitManager
 {
-    internal enum UiIcon { ZoomIn, ZoomOut, ZoomReset, SingleView, SideBySide, Magnify }
+    internal enum UiIcon { ZoomIn, ZoomOut, ZoomReset, SingleView, SideBySide, Magnify, Folder, Globe, Refresh, ExtractAll, ExtractSelected }
 
     internal static class UiIcons
     {
@@ -47,6 +47,19 @@ namespace PortraitManager
                         break;
                     case UiIcon.SideBySide:
                         Portraits(g, brush, bounds, new[] { 1f, 0.72f, 0.5f });
+                        break;
+                    case UiIcon.Folder:
+                        Folder(g, pen, box);
+                        break;
+                    case UiIcon.Globe:
+                        Globe(g, pen, box);
+                        break;
+                    case UiIcon.Refresh:
+                        Refresh(g, pen, brush, box);
+                        break;
+                    case UiIcon.ExtractAll:
+                    case UiIcon.ExtractSelected:
+                        Quadrants(g, pen, brush, box, icon == UiIcon.ExtractAll);
                         break;
                 }
             }
@@ -143,6 +156,216 @@ namespace PortraitManager
                 using (var path = Rounded(new RectangleF(x, baseline - height, width, height), radius))
                     g.FillPath(brush, path);
                 x += width + tallest * gapShare;
+            }
+        }
+
+        // Outline folder with a tab on the top left (📁).
+        private static void Folder(Graphics g, Pen pen, RectangleF box)
+        {
+            float s = box.Width, x = box.X, y = box.Y, h = pen.Width / 2f;
+            using (var path = new GraphicsPath())
+            {
+                path.AddLine(x + h, y + s * 0.86f, x + h, y + s * 0.14f);
+                path.AddLine(x + h, y + s * 0.14f, x + s * 0.38f, y + s * 0.14f);
+                path.AddLine(x + s * 0.38f, y + s * 0.14f, x + s * 0.48f, y + s * 0.27f);
+                path.AddLine(x + s * 0.48f, y + s * 0.27f, x + s - h, y + s * 0.27f);
+                path.AddLine(x + s - h, y + s * 0.27f, x + s - h, y + s * 0.86f);
+                path.CloseFigure();
+                g.DrawPath(pen, path);
+            }
+            g.DrawLine(pen, x + h, y + s * 0.38f, x + s - h, y + s * 0.38f);
+        }
+
+        // Circle with a meridian and three parallels (🌐).
+        private static void Globe(Graphics g, Pen pen, RectangleF box)
+        {
+            float s = box.Width, r = s / 2f - pen.Width / 2f;
+            var c = new PointF(box.X + s / 2f, box.Y + s / 2f);
+            g.DrawEllipse(pen, c.X - r, c.Y - r, 2 * r, 2 * r);
+            g.DrawEllipse(pen, c.X - r * 0.45f, c.Y - r, r * 0.9f, 2 * r);
+            g.DrawLine(pen, c.X - r, c.Y, c.X + r, c.Y);
+            float d = r * 0.5f, half = (float)Math.Sqrt(r * r - d * d);
+            g.DrawLine(pen, c.X - half, c.Y - d, c.X + half, c.Y - d);
+            g.DrawLine(pen, c.X - half, c.Y + d, c.X + half, c.Y + d);
+        }
+
+        // Rounded square holding two arrows chasing each other clockwise (🔄).
+        private static void Refresh(Graphics g, Pen pen, Brush brush, RectangleF box)
+        {
+            float s = box.Width, inset = pen.Width / 2f;
+            using (var frame = Rounded(new RectangleF(box.X + inset, box.Y + inset, s - 2 * inset, s - 2 * inset), s * 0.18f))
+                g.DrawPath(pen, frame);
+            var c = new PointF(box.X + s / 2f, box.Y + s / 2f);
+            float r = s * 0.24f, h = s * 0.17f;
+            foreach (float start in new[] { 200f, 20f })
+            {
+                const float sweep = 125f;
+                g.DrawArc(pen, c.X - r, c.Y - r, 2 * r, 2 * r, start, sweep);
+                double a = (start + sweep) * Math.PI / 180;
+                var tip = new PointF(c.X + r * (float)Math.Cos(a), c.Y + r * (float)Math.Sin(a));
+                // Clockwise tangent on screen (y grows downwards).
+                var dir = new PointF(-(float)Math.Sin(a), (float)Math.Cos(a));
+                var normal = new PointF(-dir.Y, dir.X);
+                g.FillPolygon(brush, new[]
+                {
+                    new PointF(tip.X + dir.X * h * 0.6f, tip.Y + dir.Y * h * 0.6f),
+                    new PointF(tip.X - dir.X * h * 0.4f + normal.X * h * 0.55f, tip.Y - dir.Y * h * 0.4f + normal.Y * h * 0.55f),
+                    new PointF(tip.X - dir.X * h * 0.4f - normal.X * h * 0.55f, tip.Y - dir.Y * h * 0.4f - normal.Y * h * 0.55f),
+                });
+            }
+        }
+
+        // Four squares: all filled (▉, everything) or top-right and bottom-left filled (▞, a selection).
+        private static void Quadrants(Graphics g, Pen pen, Brush brush, RectangleF box, bool all)
+        {
+            float s = box.Width, gap = s * 0.14f, cell = (s - gap) / 2f, inset = pen.Width / 2f;
+            for (int row = 0; row < 2; row++)
+                for (int col = 0; col < 2; col++)
+                {
+                    var r = new RectangleF(box.X + col * (cell + gap), box.Y + row * (cell + gap), cell, cell);
+                    if (all || row != col) g.FillRectangle(brush, r);
+                    else g.DrawRectangle(pen, r.X + inset, r.Y + inset, r.Width - 2 * inset, r.Height - 2 * inset);
+                }
+        }
+
+        // ---- Text followed by an icon -------------------------------------------------------------
+        // Strings such as "Choose 📁" end with an emoji the theme font lacks. A control attached here
+        // keeps its Text (code and accessibility read it) but paints the words itself, wrapped and
+        // centered as a flat button would, with the vector icon in place of the trailing emoji.
+        // Controls attached with no icon only take over painting while disabled, to draw them dimmed.
+
+        private sealed class Painted
+        {
+            public UiIcon? Icon;
+            public bool Hovered;
+        }
+
+        private static readonly System.Collections.Generic.Dictionary<Control, Painted> PaintedText =
+            new System.Collections.Generic.Dictionary<Control, Painted>();
+
+        public static void AttachText(Control control, UiIcon? icon)
+        {
+            if (PaintedText.TryGetValue(control, out Painted known))
+            {
+                known.Icon = icon;
+                control.Invalidate();
+                return;
+            }
+            var state = new Painted { Icon = icon };
+            PaintedText[control] = state;
+            control.Paint += PaintText;
+            control.MouseEnter += (s, e) => { state.Hovered = true; control.Invalidate(); };
+            control.MouseLeave += (s, e) => { state.Hovered = false; control.Invalidate(); };
+            control.TextChanged += (s, e) => control.Invalidate();
+            control.EnabledChanged += (s, e) => { state.Hovered = false; control.Invalidate(); };
+            control.Disposed += (s, e) => PaintedText.Remove(control);
+            control.Invalidate();
+        }
+
+        // The words of a label without a trailing emoji or symbol, and whether one was there.
+        internal static string WithoutTrailingSymbol(string text, out bool hadSymbol)
+        {
+            hadSymbol = false;
+            string trimmed = (text ?? string.Empty).TrimEnd();
+            int cut = trimmed.LastIndexOfAny(new[] { ' ', '\n' });
+            string last = trimmed.Substring(cut + 1);
+            if (last.Length == 0) return trimmed;
+            foreach (char ch in last)
+                if (char.IsLetterOrDigit(ch)) return trimmed;
+            hadSymbol = true;
+            return cut < 0 ? string.Empty : trimmed.Substring(0, cut).TrimEnd();
+        }
+
+        internal static Color Dimmed(Color fore, Color back) =>
+            Color.FromArgb((fore.R * 2 + back.R * 3) / 5, (fore.G * 2 + back.G * 3) / 5, (fore.B * 2 + back.B * 3) / 5);
+
+        private static Color SurfaceBehind(Control c)
+        {
+            for (Control p = c; p != null; p = p.Parent)
+                if (p.BackColor.A == 255) return p.BackColor;
+            return Color.Black;
+        }
+
+        private static void PaintText(object sender, PaintEventArgs e)
+        {
+            var c = (Control)sender;
+            if (!PaintedText.TryGetValue(c, out Painted state)) return;
+            if (state.Icon == null && c.Enabled) return;
+
+            var button = c as ButtonBase;
+            Color back = SurfaceBehind(c);
+            if (button != null && state.Hovered && c.Enabled && !button.FlatAppearance.MouseOverBackColor.IsEmpty)
+                back = button.FlatAppearance.MouseOverBackColor;
+            Color fore = c.Enabled ? c.ForeColor : Dimmed(c.ForeColor, back);
+
+            Graphics g = e.Graphics;
+            Rectangle area = c.ClientRectangle;
+            using (var b = new SolidBrush(back)) g.FillRectangle(b, area);
+            if (button != null && button.FlatStyle == FlatStyle.Flat && button.FlatAppearance.BorderSize > 0)
+            {
+                Color border = button.FlatAppearance.BorderColor.IsEmpty ? button.ForeColor : button.FlatAppearance.BorderColor;
+                if (!c.Enabled) border = Dimmed(border, back);
+                int w = button.FlatAppearance.BorderSize;
+                ControlPaint.DrawBorder(g, area, border, w, ButtonBorderStyle.Solid, border, w, ButtonBorderStyle.Solid,
+                                        border, w, ButtonBorderStyle.Solid, border, w, ButtonBorderStyle.Solid);
+                area.Inflate(-w - 3, -w - 3);
+            }
+            area = new Rectangle(area.X + c.Padding.Left, area.Y + c.Padding.Top,
+                                 area.Width - c.Padding.Horizontal, area.Height - c.Padding.Vertical);
+
+            bool hadSymbol = false;
+            string words = state.Icon == null ? c.Text : WithoutTrailingSymbol(c.Text, out hadSymbol);
+            DrawWordsAndIcon(g, c.Font, words, hadSymbol ? state.Icon : null, area, fore);
+        }
+
+        private static void DrawWordsAndIcon(Graphics g, Font font, string text, UiIcon? icon, Rectangle area, Color color)
+        {
+            const TextFormatFlags flags = TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine;
+            int Measure(string s) => s.Length == 0 ? 0 : TextRenderer.MeasureText(g, s, font, Size.Empty, flags).Width;
+            int space = Math.Max(1, Measure("a a") - Measure("aa"));
+            float em = font.SizeInPoints * g.DpiY / 72f;
+            int iconSize = Math.Max(6, (int)Math.Round(em * 0.7f));
+            int lineHeight = font.Height;
+
+            // Greedy wrap, the icon counting as one more word, as the emoji did.
+            var lines = new System.Collections.Generic.List<string>();
+            var widths = new System.Collections.Generic.List<int>();
+            int iconLine = -1;
+            foreach (string paragraph in text.Replace("\r", string.Empty).Split('\n'))
+            {
+                string line = string.Empty;
+                foreach (string word in paragraph.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries))
+                {
+                    string candidate = line.Length == 0 ? word : line + " " + word;
+                    if (line.Length > 0 && Measure(candidate) > area.Width) { lines.Add(line); line = word; }
+                    else line = candidate;
+                }
+                lines.Add(line);
+            }
+            for (int i = 0; i < lines.Count; i++) widths.Add(Measure(lines[i]));
+            if (icon != null)
+            {
+                int last = lines.Count - 1;
+                int withIcon = widths[last] + (widths[last] > 0 ? space : 0) + iconSize;
+                if (withIcon <= area.Width || widths[last] == 0) { iconLine = last; widths[last] = withIcon; }
+                else { lines.Add(string.Empty); widths.Add(iconSize); iconLine = lines.Count - 1; }
+            }
+
+            FontFamily family = font.FontFamily;
+            float ascent = em * family.GetCellAscent(font.Style) / family.GetEmHeight(font.Style);
+            int top = area.Top + (area.Height - lines.Count * lineHeight) / 2;
+            for (int i = 0; i < lines.Count; i++)
+            {
+                int x = area.Left + (area.Width - widths[i]) / 2, y = top + i * lineHeight;
+                if (lines[i].Length > 0)
+                    TextRenderer.DrawText(g, lines[i], font, new Point(x, y), color, flags);
+                if (i != iconLine) continue;
+                int textWidth = Measure(lines[i]);
+                int iconX = x + textWidth + (textWidth > 0 ? space : 0);
+                // Center the icon on the capitals: from the baseline up about a third of the em.
+                float centerY = y + ascent - em * 0.35f;
+                var bounds = new Rectangle(iconX, (int)Math.Round(centerY - iconSize / 2f), iconSize, iconSize);
+                Draw(g, icon.Value, bounds, color, 1f);
             }
         }
 

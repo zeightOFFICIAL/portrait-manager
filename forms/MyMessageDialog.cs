@@ -37,8 +37,33 @@ namespace PortraitManager.forms
             FontInit();
             TextInit();
             LabelMesg.Text = message;
+            InsertTitle(this, LayoutRoot, TextVariables.DIALOG_TITLE_MESSAGE, _fontCollection.Families[0]);
 
             Focus();
+        }
+
+        // Title, body, buttons, as in the name and web dialogs: a title row in the theme font is
+        // put above the root table's rows, and the dialog grows by its height so the body keeps its room.
+        internal static void InsertTitle(Form dialog, TableLayoutPanel root, string text, FontFamily family)
+        {
+            var title = new Label
+            {
+                Name = "LabelTitle",
+                Text = text,
+                AutoSize = true,
+                Anchor = AnchorStyles.None,
+                BackColor = Color.Transparent,
+                ForeColor = Color.White,
+                Font = new Font(family, 18f),
+                Margin = new Padding(0, 0, 0, 6),
+            };
+            root.SuspendLayout();
+            root.RowCount += 1;
+            root.RowStyles.Insert(0, new RowStyle(SizeType.AutoSize));
+            foreach (Control child in root.Controls) root.SetRow(child, root.GetRow(child) + 1);
+            root.Controls.Add(title, 1, 0);
+            root.ResumeLayout();
+            dialog.Height += title.PreferredHeight + title.Margin.Vertical;
         }
 
         private void FontInit()

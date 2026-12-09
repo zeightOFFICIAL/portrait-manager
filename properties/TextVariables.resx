@@ -398,8 +398,14 @@ Load the backup, or keep working from the present portrait?</value>
   <data name="DIALOG_BUTTON_CLOSE" xml:space="preserve">
     <value>Close</value>
   </data>
+  <data name="DIALOG_TITLE_MESSAGE" xml:space="preserve">
+    <value>Notice</value>
+  </data>
+  <data name="DIALOG_TITLE_INQUIRY" xml:space="preserve">
+    <value>Please confirm</value>
+  </data>
   <data name="WEBDIALOG_TIP" xml:space="preserve">
-    <value>Tip: you can also drop an image file directly onto the portrait panel.</value>
+    <value>Tip: you can also drop an image file onto the portrait panel, or copy an image and press Ctrl+V there.</value>
   </data>
   <data name="BUTTON_KINGCREATEPAGELRG_D" xml:space="preserve">
     <value>⍞ Full</value>

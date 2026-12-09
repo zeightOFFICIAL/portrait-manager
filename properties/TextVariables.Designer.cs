@@ -404,6 +404,24 @@ namespace PortraitManager.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Please confirm.
+        /// </summary>
+        internal static string DIALOG_TITLE_INQUIRY {
+            get {
+                return ResourceManager.GetString("DIALOG_TITLE_INQUIRY", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Notice.
+        /// </summary>
+        internal static string DIALOG_TITLE_MESSAGE {
+            get {
+                return ResourceManager.GetString("DIALOG_TITLE_MESSAGE", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to archive  LMB 🖱️ RMB  folder.
         /// </summary>
         internal static string EXTRACT_HINT_OVERLAY {
@@ -1380,7 +1398,7 @@ namespace PortraitManager.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Tip: you can also drop an image file directly onto the portrait panel..
+        ///   Looks up a localized string similar to Tip: you can also drop an image file onto the portrait panel, or copy an image and press Ctrl+V there..
         /// </summary>
         internal static string WEBDIALOG_TIP {
             get {

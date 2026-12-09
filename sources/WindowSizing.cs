@@ -195,7 +195,6 @@ namespace PortraitManager
                 _flagRus.Left = ClientSize.Width - UiPixels(20);
                 _flagDe.Left = ClientSize.Width - UiPixels(43);
                 _flagEng.Left = ClientSize.Width - UiPixels(66);
-                _galleryHelpButton.Location = new Point(UiPixels(8), UiPixels(8));
                 _applyingWindowScale = true;
                 ResizeCrop(PortraitGroupSelection.Large, frameHeights[PicKingLrg]);
                 ResizeCrop(PortraitGroupSelection.Medium, frameHeights[PicKingMed]);

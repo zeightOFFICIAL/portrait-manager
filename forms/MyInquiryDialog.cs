@@ -39,6 +39,7 @@ namespace PortraitManager.forms
             FontInit();
             TextInit();
             LabelInquiryMesg.Text = message;
+            MyMessageDialog.InsertTitle(this, LayoutRoot, TextVariables.DIALOG_TITLE_INQUIRY, _fontCollection.Families[0]);
             Focus();
         }
 

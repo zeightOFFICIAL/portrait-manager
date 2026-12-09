@@ -237,21 +237,32 @@ namespace PortraitManager
         {
             bool gallery = card is RadioButton;
             int maxSize = UiPixels(_gameSelected == 'l' ? 115 : 140);
+            int galleryCardWidth = 0;
             if (gallery)
             {
-                // Ignore the scroll bar: it comes and goes as cards are added or resized, and would
-                // otherwise give cards different sizes depending on when they were sized.
-                int galleryWidth = FlowLayoutPanelGallery.ClientSize.Width +
-                    (FlowLayoutPanelGallery.VerticalScroll.Visible ? SystemInformation.VerticalScrollBarWidth : 0);
-                float columnWidth = galleryWidth / 3.5f - UiPixels(26);
-                maxSize = Math.Max(UiPixels(100), (int)(columnWidth * Math.Max(1f, (float)source.Height / source.Width)));
+                // Three columns centered in the gallery. Its scroll bar is hidden (ShowScrollBar) but
+                // WinForms may still reserve its width, so the row is sized to fit in the width less two
+                // bars: it then never wraps or scrolls sideways, whichever way the bar is counted, and
+                // card sizes do not depend on when they were sized.
+                int bar = SystemInformation.VerticalScrollBarWidth;
+                int full = FlowLayoutPanelGallery.Width;
+                int column = (full - 2 * bar) / 3;
+                galleryCardWidth = column - card.Margin.Horizontal;
+                int thumbWidth = galleryCardWidth - UiPixels(20);
+                maxSize = Math.Max(UiPixels(100), (int)(thumbWidth * Math.Max(1f, (float)source.Height / source.Width)));
+                int left = Math.Max(0, (full - 3 * column) / 2);
+                if (FlowLayoutPanelGallery.Padding.Left != left)
+                    FlowLayoutPanelGallery.Padding = new Padding(left, 0, 0, 0);
             }
 
             Size thumb = FitSize(source.Size, maxSize);
-            card.Size = new Size(Math.Max(thumb.Width + UiPixels(20), UiPixels(!gallery && _gameSelected == 'l' ? 126 : 145)),
-                                 thumb.Height + UiPixels(gallery ? 60 : 50));
+            int cardWidth = gallery ? Math.Max(thumb.Width + UiPixels(20), galleryCardWidth)
+                                    : Math.Max(thumb.Width + UiPixels(20), UiPixels(_gameSelected == 'l' ? 126 : 145));
             card.Padding = ScaledPadding(new Padding(8, 8, 8, 4));
             card.Font = gallery ? _galleryCardFont : _archiveCardFont;
+            // Room under the picture for a two-line name, so the name never covers the picture.
+            int nameHeight = gallery ? UiPixels(60) : card.Padding.Vertical + 2 * card.Font.Height + card.Font.Height / 2 + 6;
+            card.Size = new Size(cardWidth, thumb.Height + nameHeight);
             if (card.Image?.Size == thumb) return;
             Image old = card.Image;
             card.Image = new Bitmap(source, thumb);
@@ -2843,49 +2854,29 @@ namespace PortraitManager
         private void UpdateGalleryRightPanel()
         {
             bool hasEntries = _galleryEntries != null && _galleryEntries.Count > 0;
+            bool selected = hasEntries && !string.IsNullOrEmpty(_selectedGalleryEntry);
+            bool showDelete = !_isCustomNpcMode && _galleryTabSelected != "companions" &&
+                               _galleryTabSelected != "characters" && _galleryTabSelected != "nonplayer";
 
-            if (string.IsNullOrEmpty(_selectedGalleryEntry))
+            // The actions stay in place, dimmed until a card is selected, so the column never jumps.
+            // Islands: help, Clone + Change, Delete, Folder, Back (gaps are the buttons' bottom margins).
+            Color gameBack = Color.Black, gameFore = Color.White;
+            try { gameBack = GameTypes[_gameSelected].BackColor; gameFore = GameTypes[_gameSelected].ForeColor; } catch { }
+            foreach (var action in new[] { ButtonGalleryClone, ButtonGalleryChange, ButtonGalleryDelete })
             {
-                ButtonGalleryDelete.Visible = false;
-                ButtonGalleryClone.Visible = false;
-                ButtonGalleryChange.Visible = false;
-                ButtonGalleryShowFolder.Visible = true;
-                ButtonGalleryBack.Visible = true;
-
-                LayoutGalleryRight.RowStyles[0].Height = 0;
-                LayoutGalleryRight.RowStyles[1].Height = 0;
-                LayoutGalleryRight.RowStyles[2].Height = 0;
-                LayoutGalleryRight.RowStyles[3].Height = 0;
-                LayoutGalleryRight.RowStyles[4].Height = 50;
-                LayoutGalleryRight.RowStyles[5].Height = 50;
+                action.Visible = action != ButtonGalleryDelete || showDelete;
+                if (action.Enabled == selected) continue;
+                action.Enabled = selected;
+                action.BackColor = gameBack;   // a hover inversion must not outlive the disabled state
+                action.ForeColor = gameFore;
             }
-            else
-            {
-
-                bool showDelete = !_isCustomNpcMode && _galleryTabSelected != "companions" &&
-                                   _galleryTabSelected != "characters" && _galleryTabSelected != "nonplayer";
-                ButtonGalleryDelete.Visible = showDelete;
-                ButtonGalleryClone.Visible = hasEntries;
-                ButtonGalleryChange.Visible = hasEntries;
-                ButtonGalleryShowFolder.Visible = false;
-                ButtonGalleryBack.Visible = true;
-                LayoutGalleryRight.RowStyles[0].Height = 0;
-                if (showDelete)
-                {
-                    LayoutGalleryRight.RowStyles[1].Height = 29;
-                    LayoutGalleryRight.RowStyles[2].Height = 29;
-                    LayoutGalleryRight.RowStyles[3].Height = 28;
-                }
-                else
-                {
-
-                    LayoutGalleryRight.RowStyles[1].Height = 43;
-                    LayoutGalleryRight.RowStyles[2].Height = 43;
-                    LayoutGalleryRight.RowStyles[3].Height = 0;
-                }
-                LayoutGalleryRight.RowStyles[4].Height = 0;
-                LayoutGalleryRight.RowStyles[5].Height = 14;
-            }
+            ButtonGalleryShowFolder.Visible = true;
+            ButtonGalleryBack.Visible = true;
+            LayoutGalleryRight.RowStyles[1].Height = 20;
+            LayoutGalleryRight.RowStyles[2].Height = 20;
+            LayoutGalleryRight.RowStyles[3].Height = showDelete ? 20 : 0;
+            LayoutGalleryRight.RowStyles[4].Height = 20;
+            LayoutGalleryRight.RowStyles[5].Height = 20;
 
             UpdateGalleryOverlay();
         }
@@ -3609,7 +3600,7 @@ namespace PortraitManager
             LayoutKingPortraitGroupMedium.BackColor = selection == PortraitGroupSelection.Medium ? gameType.BackColor : Color.Transparent;
             LayoutKingPortraitGroupSmall.BackColor = selection == PortraitGroupSelection.Small ? gameType.BackColor : Color.Transparent;
             LayoutKingPortraitGroupSml2.BackColor = selection == PortraitGroupSelection.Sml2 ? gameType.BackColor : Color.Transparent;
-            LayoutKingRight.BackColor = gameType.BackColor;
+            LayoutKingRight.BackColor = Color.Black;   // the gaps between the islands show the page
             LayoutKingRight.ForeColor = gameType.ForeColor;
 
             Color selBack = gameType.BackColor;
@@ -3785,6 +3776,62 @@ namespace PortraitManager
             finally { try { to.ResumeLayout(); } catch { } }
         }
 
+        // Slot hints: the first paragraph (slot name, size, where the game shows it) in the theme
+        // font, the instructions after the blank line in the plain sans font of the path page.
+        private readonly Dictionary<Label, string> _slotHints = new Dictionary<Label, string>();
+
+        private Font SlotHintBodyFont => UiFont(FontFamily.GenericSansSerif, 8.25f);
+
+        private void SetSlotHint(Label label, string text)
+        {
+            if (!_slotHints.ContainsKey(label)) label.Paint += SlotHint_Paint;
+            _slotHints[label] = text;
+            label.Text = string.Empty;
+            label.AccessibleName = text;
+            label.Invalidate();
+        }
+
+        internal static void SplitSlotHint(string text, out string lead, out string body)
+        {
+            string normalized = (text ?? string.Empty).Replace("\r", string.Empty).Trim();
+            int split = normalized.IndexOf("\n\n", StringComparison.Ordinal);
+            lead = split < 0 ? normalized : normalized.Substring(0, split).Trim();
+            body = split < 0 ? string.Empty : normalized.Substring(split).Trim();
+        }
+
+        private const TextFormatFlags SlotHintFlags =
+            TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix | TextFormatFlags.TextBoxControl;
+
+        // Height the hint needs at the label's width, for the layout check in tests.
+        private int SlotHintHeight(Label label, Graphics g)
+        {
+            if (!_slotHints.TryGetValue(label, out string text)) return 0;
+            SplitSlotHint(text, out string lead, out string body);
+            int width = label.ClientSize.Width - label.Padding.Horizontal;
+            int height = TextRenderer.MeasureText(g, lead, label.Font, new Size(width, int.MaxValue), SlotHintFlags).Height;
+            if (body.Length == 0) return label.Padding.Top + height;
+            Font bodyFont = SlotHintBodyFont;
+            return label.Padding.Top + height + bodyFont.Height / 2 +
+                   TextRenderer.MeasureText(g, body, bodyFont, new Size(width, int.MaxValue), SlotHintFlags).Height;
+        }
+
+        private void SlotHint_Paint(object sender, PaintEventArgs e)
+        {
+            var label = (Label)sender;
+            if (!_slotHints.TryGetValue(label, out string text)) return;
+            SplitSlotHint(text, out string lead, out string body);
+            var area = new Rectangle(label.Padding.Left, label.Padding.Top,
+                                     label.ClientSize.Width - label.Padding.Horizontal,
+                                     label.ClientSize.Height - label.Padding.Vertical);
+            int leadHeight = TextRenderer.MeasureText(e.Graphics, lead, label.Font, new Size(area.Width, int.MaxValue), SlotHintFlags).Height;
+            TextRenderer.DrawText(e.Graphics, lead, label.Font, new Rectangle(area.X, area.Y, area.Width, leadHeight), label.ForeColor, SlotHintFlags);
+            if (body.Length == 0) return;
+            Font bodyFont = SlotHintBodyFont;
+            int top = area.Y + leadHeight + bodyFont.Height / 2;
+            TextRenderer.DrawText(e.Graphics, body, bodyFont, new Rectangle(area.X, top, area.Width, Math.Max(0, area.Bottom - top)),
+                                  label.ForeColor, SlotHintFlags);
+        }
+
         private void UpdatePortraitButtonsStyle()
         {
             Color selBack = Color.Black;
@@ -3821,7 +3868,7 @@ namespace PortraitManager
                         if (prop != null)
                         {
                             var val = prop.GetValue(null) as string;
-                            if (!string.IsNullOrEmpty(val)) lbl.Text = val;
+                            if (!string.IsNullOrEmpty(val)) SetSlotHint(lbl, val);
                         }
                     }
                 }

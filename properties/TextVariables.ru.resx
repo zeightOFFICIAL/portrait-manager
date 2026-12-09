@@ -398,8 +398,14 @@ Artemii "Zeight" Saganenko ©2023-2026</value>
   <data name="DIALOG_BUTTON_CLOSE" xml:space="preserve">
     <value>Закрыть</value>
   </data>
+  <data name="DIALOG_TITLE_MESSAGE" xml:space="preserve">
+    <value>Уведомление</value>
+  </data>
+  <data name="DIALOG_TITLE_INQUIRY" xml:space="preserve">
+    <value>Подтверждение</value>
+  </data>
   <data name="WEBDIALOG_TIP" xml:space="preserve">
-    <value>Совет: изображение также можно перетащить прямо на панель портрета.</value>
+    <value>Совет: изображение также можно перетащить на панель портрета или вставить туда скопированное изображение (Ctrl+V).</value>
   </data>
   <data name="BUTTON_KINGCREATEPAGELRG_D" xml:space="preserve">
     <value>⍞ Бол1</value>

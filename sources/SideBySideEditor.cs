@@ -10,8 +10,15 @@ namespace PortraitManager
     public partial class MainForm
     {
         private readonly Panel _cropHost = new Panel { Dock = DockStyle.Fill, Margin = Padding.Empty };
-        // Docked left in its cell: compact, aligned with the right column, clear of the language flags.
-        private readonly ViewSwitch _viewSwitch = new ViewSwitch { Name = "SwitchCropView", Dock = DockStyle.Left };
+        // The first island of the right column, its top level with the crop panel. A fixed design
+        // height (scaled with the window) stretched to the column width; hidden, its row collapses.
+        private readonly ViewSwitch _viewSwitch = new ViewSwitch
+        {
+            Name = "SwitchCropView",
+            Size = new Size(138, 40),
+            Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Top,
+            Margin = new Padding(0, 0, 0, 8),
+        };
         private readonly ToolTip _editorTips = new ToolTip { InitialDelay = 300, ReshowDelay = 100 };
         private ComparisonRow _comparisonRow;
 
@@ -20,9 +27,7 @@ namespace PortraitManager
             LayoutKingCreatePortrait.Controls.Remove(LayoutKingPortraitGroups);
             LayoutKingCreatePortrait.Controls.Add(_cropHost, 1, 2);
             _cropHost.Controls.Add(LayoutKingPortraitGroups);
-            // Line up with the right column and sit on the panel like the slot tabs.
-            _viewSwitch.Margin = new Padding(LayoutKingRight.Margin.Left, 0, LayoutKingRight.Margin.Right, 6);
-            LayoutKingCreatePortrait.Controls.Add(_viewSwitch, 2, 1);
+            LayoutKingRight.Controls.Add(_viewSwitch, 0, 0);
             _viewSwitch.ModeRequested += SetSideBySide;
             _viewSwitch.HoverChanged += segment => _editorTips.SetToolTip(_viewSwitch,
                 segment < 0 ? null : segment == 0 ? TextVariables.SINGLE_VIEW : TextVariables.SIDE_BY_SIDE);
@@ -487,14 +492,6 @@ namespace PortraitManager
             }
 
             public bool SideBySide => _sideBySide;
-
-            // Two segments a little wider than tall, whatever height the layout row gives.
-            protected override void OnSizeChanged(EventArgs e)
-            {
-                base.OnSizeChanged(e);
-                int width = (int)Math.Round(Height * 2.4);
-                if (Height > 0 && Width != width) Width = width;
-            }
 
             public void Apply(Color back, Color fore, bool sideBySide)
             {

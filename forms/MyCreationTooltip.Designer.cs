@@ -48,7 +48,7 @@ namespace PortraitManager.forms
             this.LabelTitle.AutoSize = false;
             this.LabelTitle.BackColor = System.Drawing.Color.Transparent;
             this.LabelTitle.Font = new System.Drawing.Font(this.Font, System.Drawing.FontStyle.Bold);
-            this.LabelTitle.ForeColor = System.Drawing.Color.FromArgb(130, 230, 130);
+            this.LabelTitle.ForeColor = System.Drawing.Color.White;
             this.LabelTitle.Location = new System.Drawing.Point(8, 6);
             this.LabelTitle.Name = "LabelTitle";
             this.LabelTitle.Size = new System.Drawing.Size(310, 20);
@@ -58,7 +58,7 @@ namespace PortraitManager.forms
             //
             this.LabelName.AutoSize = false;
             this.LabelName.BackColor = System.Drawing.Color.Transparent;
-            this.LabelName.ForeColor = System.Drawing.Color.Gainsboro;
+            this.LabelName.ForeColor = System.Drawing.Color.White;
             this.LabelName.Location = new System.Drawing.Point(8, 30);
             this.LabelName.Name = "LabelName";
             this.LabelName.Size = new System.Drawing.Size(310, 18);
@@ -68,7 +68,7 @@ namespace PortraitManager.forms
             //
             this.LabelInfo.AutoSize = false;
             this.LabelInfo.BackColor = System.Drawing.Color.Transparent;
-            this.LabelInfo.ForeColor = System.Drawing.Color.Silver;
+            this.LabelInfo.ForeColor = System.Drawing.Color.Gainsboro;
             this.LabelInfo.Location = new System.Drawing.Point(8, 50);
             this.LabelInfo.Name = "LabelInfo";
             this.LabelInfo.Size = new System.Drawing.Size(310, 16);
@@ -76,20 +76,20 @@ namespace PortraitManager.forms
             //
             // LinkLabelOpenFolder
             //
-            this.LinkLabelOpenFolder.ActiveLinkColor = System.Drawing.Color.White;
+            this.LinkLabelOpenFolder.ActiveLinkColor = System.Drawing.Color.Silver;
             this.LinkLabelOpenFolder.AutoSize = true;
             this.LinkLabelOpenFolder.BackColor = System.Drawing.Color.Transparent;
-            this.LinkLabelOpenFolder.LinkColor = System.Drawing.Color.DeepSkyBlue;
+            this.LinkLabelOpenFolder.LinkColor = System.Drawing.Color.White;
             this.LinkLabelOpenFolder.Location = new System.Drawing.Point(8, 68);
             this.LinkLabelOpenFolder.Name = "LinkLabelOpenFolder";
             this.LinkLabelOpenFolder.TabIndex = 3;
             this.LinkLabelOpenFolder.TabStop = true;
-            this.LinkLabelOpenFolder.VisitedLinkColor = System.Drawing.Color.DeepSkyBlue;
+            this.LinkLabelOpenFolder.VisitedLinkColor = System.Drawing.Color.White;
             this.LinkLabelOpenFolder.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.LinkLabelOpenFolder_LinkClicked);
             //
             // PanelCloseButton
             //
-            this.PanelCloseButton.BackColor = System.Drawing.Color.FromArgb(24, 24, 24);
+            this.PanelCloseButton.BackColor = System.Drawing.Color.FromArgb(60, 60, 60);
             this.PanelCloseButton.Cursor = System.Windows.Forms.Cursors.Hand;
             this.PanelCloseButton.Location = new System.Drawing.Point(326, 4);
             this.PanelCloseButton.Name = "PanelCloseButton";
@@ -104,7 +104,7 @@ namespace PortraitManager.forms
             //
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.BackColor = System.Drawing.Color.FromArgb(24, 24, 24);
+            this.BackColor = System.Drawing.Color.FromArgb(60, 60, 60);
             this.ClientSize = new System.Drawing.Size(360, 94);
             this.ControlBox = false;
             this.Controls.Add(this.PanelCloseButton);

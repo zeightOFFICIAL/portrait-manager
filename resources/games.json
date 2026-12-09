@@ -1,0 +1,223 @@
+{
+  "about": "Game profiles for Zeight Portrait Manager, embedded in the executable. Everything outside 'reference' is read by the app (sources/GameProfiles.cs). 'reference' records how the code currently handles each game's files, for a person adding or checking a game; the app does not read it, so change the code and the reference together. Sizes are pixels; aspect is height / width.",
+  "games": [
+    {
+      "id": "k",
+      "developer": "Owlcat Games",
+      "fullName": "Pathfinder: Kingmaker",
+      "shortName": "Kingmaker",
+      "windowTitle": "Zeight Portrait Manager: Owlcat (Kingmaker)",
+      "family": "owlcat",
+      "layout": "folderPerSet",
+      "cropMode": "fill",
+      "sideBySide": true,
+      "titleFontSize": 34,
+      "colors": { "fore": "#DAA520", "back": "#091C0B" },
+      "art": { "title": "path_title", "menuBackground": "path_menu_page", "placeholder": "path_placeholder", "icon": "taskbar_icon_path" },
+      "text": { "name": "NAME_KING", "pathHelp": "TEXT_EXPLAIN_PATH_KING", "galleryHelp": "GALLERY_HELP_KING" },
+      "install": { "method": "owlcatLocalLow", "folder": "Pathfinder Kingmaker" },
+      "playerPortraitsDir": "Portraits",
+      "slots": [
+        { "key": "LARGE", "file": "Fulllength.png", "width": 692, "height": 1024, "aspect": 1.4797, "frameHeight": 360, "hint": "HINT_KING_LRG", "tab": "BUTTON_KINGCREATEPAGELRG" },
+        { "key": "MEDIUM", "file": "Medium.png", "width": 330, "height": 432, "aspect": 1.3091, "frameHeight": 360, "hint": "HINT_KING_MED", "tab": "BUTTON_KINGCREATEPAGEMID" },
+        { "key": "SMALL", "file": "Small.png", "width": 185, "height": 242, "aspect": 1.3081, "frameHeight": 360, "hint": "HINT_KING_SML", "tab": "BUTTON_KINGCREATEPAGESML" }
+      ],
+      "reference": {
+        "installPath": "%USERPROFILE%\\AppData\\LocalLow\\Owlcat Games\\Pathfinder Kingmaker",
+        "newSetName": "PortraitManager - ssmmhh_ddMM, or the custom name; one folder per set",
+        "galleryTabs": [ "player", "companions", "characters" ],
+        "companionSource": "edvin76's CustomNpcPortraits mod creates the folders the first time a character is met",
+        "customNpcRoot": "Portraits - Npc",
+        "customNpcSubfolders": [ "npc", "companions" ],
+        "characterRoots": [ "Portraits - All Additions", "Portraits - Npc" ],
+        "companionFolderPrefix": "CompanionCustomPortrait - ",
+        "backup": "first in-place change copies each original file to <file>.backup",
+        "importMatch": "a folder holding Fulllength.png, Medium.png and Small.png"
+      }
+    },
+    {
+      "id": "w",
+      "developer": "Owlcat Games",
+      "fullName": "Pathfinder: Wrath of the Righteous",
+      "shortName": "Wrath of the Righteous",
+      "windowTitle": "Zeight Portrait Manager: Owlcat (Wotr)",
+      "family": "owlcat",
+      "layout": "folderPerSet",
+      "cropMode": "fill",
+      "sideBySide": true,
+      "titleFontSize": 22,
+      "colors": { "fore": "#FF1493", "back": "#14061E" },
+      "art": { "title": "wotr_title", "menuBackground": "wotr_start_page", "placeholder": "wotr_placeholder", "icon": "taskbar_icon_wotr" },
+      "text": { "name": "NAME_WOTR", "pathHelp": "TEXT_EXPLAIN_PATH_WOTR", "galleryHelp": "GALLERY_HELP_WOTR" },
+      "install": { "method": "owlcatLocalLow", "folder": "Pathfinder Wrath Of The Righteous" },
+      "playerPortraitsDir": "Portraits",
+      "slots": [
+        { "key": "LARGE", "file": "Fulllength.png", "width": 692, "height": 1024, "aspect": 1.4797, "frameHeight": 360, "hint": "HINT_KING_LRG", "tab": "BUTTON_KINGCREATEPAGELRG" },
+        { "key": "MEDIUM", "file": "Medium.png", "width": 330, "height": 432, "aspect": 1.3091, "frameHeight": 360, "hint": "HINT_KING_MED", "tab": "BUTTON_KINGCREATEPAGEMID" },
+        { "key": "SMALL", "file": "Small.png", "width": 185, "height": 242, "aspect": 1.3081, "frameHeight": 360, "hint": "HINT_KING_SML", "tab": "BUTTON_KINGCREATEPAGESML" }
+      ],
+      "reference": {
+        "installPath": "%USERPROFILE%\\AppData\\LocalLow\\Owlcat Games\\Pathfinder Wrath Of The Righteous",
+        "newSetName": "PortraitManager - ssmmhh_ddMM, or the custom name; one folder per set",
+        "galleryTabs": [ "player", "companions", "characters" ],
+        "companionSource": "edvin76's CustomNpcPortraits mod; the main character's portrait only sticks through the 'CustomNpcPortraits - <name>' companion entry",
+        "customNpcRoot": "Portraits - Npc",
+        "customNpcSubfolders": [ "npc", "companions" ],
+        "characterRoots": [ "Portraits - Npc", "Portraits - Army", "Portraits - Tactical" ],
+        "companionFolderPrefix": "CustomNpcPortraits - ",
+        "backup": "first in-place change copies each original file to <file>.backup",
+        "importMatch": "a folder holding Fulllength.png, Medium.png and Small.png"
+      }
+    },
+    {
+      "id": "r",
+      "developer": "Owlcat Games",
+      "fullName": "Warhammer 40K: Rogue Trader",
+      "shortName": "Rogue Trader",
+      "windowTitle": "Zeight Portrait Manager: Owlcat (RT)",
+      "family": "owlcat",
+      "layout": "folderPerSet",
+      "cropMode": "fill",
+      "sideBySide": true,
+      "titleFontSize": 25,
+      "colors": { "fore": "#FFBB00", "back": "#05002A" },
+      "art": { "title": "rt_title", "menuBackground": "rt_start_page", "placeholder": "rt_placeholder", "icon": "taskbar_icon_rt" },
+      "text": { "name": "NAME_ROGUE", "pathHelp": "TEXT_EXPLAIN_PATH_ROGUE", "galleryHelp": "GALLERY_HELP_ROGUE" },
+      "install": { "method": "owlcatLocalLow", "folder": "Warhammer 40000 Rogue Trader" },
+      "playerPortraitsDir": "Portraits",
+      "slots": [
+        { "key": "LARGE", "file": "Fulllength.png", "width": 1080, "height": 1480, "aspect": 1.3703, "frameHeight": 360, "hint": "HINT_RT_LRG", "tab": "BUTTON_KINGCREATEPAGELRG" },
+        { "key": "MEDIUM", "file": "Medium.png", "width": 448, "height": 600, "aspect": 1.3392, "frameHeight": 360, "hint": "HINT_RT_MED", "tab": "BUTTON_KINGCREATEPAGEMID" },
+        { "key": "SMALL", "file": "Small.png", "width": 260, "height": 336, "aspect": 1.2923, "frameHeight": 360, "hint": "HINT_RT_SML", "tab": "BUTTON_KINGCREATEPAGESML" }
+      ],
+      "reference": {
+        "installPath": "%USERPROFILE%\\AppData\\LocalLow\\Owlcat Games\\Warhammer 40000 Rogue Trader",
+        "newSetName": "PortraitManager - ssmmhh_ddMM, or the custom name; one folder per set",
+        "galleryTabs": [ "player" ],
+        "companionSource": "none: no CustomNpcPortraits equivalent exists",
+        "importMatch": "a folder holding Fulllength.png, Medium.png and Small.png"
+      }
+    },
+    {
+      "id": "p",
+      "developer": "Obsidian Entertainment",
+      "fullName": "Pillars of Eternity",
+      "shortName": "Pillars of Eternity",
+      "windowTitle": "Zeight Portrait Manager: Obsidian (PoE)",
+      "family": "obsidian",
+      "layout": "suffixedFiles",
+      "cropMode": "uniform",
+      "sideBySide": true,
+      "titleFontSize": 34,
+      "colors": { "fore": "#32FAC8", "back": "#07211B" },
+      "art": { "title": "poe_title", "menuBackground": "poe_start_page", "placeholder": "poe_placeholder", "icon": "taskbar_icon_poe" },
+      "text": { "name": "NAME_PILLARS", "pathHelp": "TEXT_EXPLAIN_PATH_POE", "galleryHelp": "GALLERY_HELP_POE" },
+      "install": { "method": "pillars" },
+      "playerPortraitsDir": "PillarsOfEternity_Data\\data\\art\\gui\\portraits\\player\\male",
+      "slots": [
+        { "key": "LARGE", "file": "_lg", "width": 210, "height": 330, "aspect": 1.5714, "frameHeight": 360, "hint": "HINT_PILLARS_LRG", "tab": "BUTTON_KINGCREATEPAGELRG" },
+        { "key": "SMALL", "file": "_sm", "width": 76, "height": 96, "aspect": 1.2631, "frameHeight": 345, "hint": "HINT_PILLARS_SML", "tab": "BUTTON_KINGCREATEPAGESML" }
+      ],
+      "reference": {
+        "installDetection": "Steam (registry, then libraryfolders.vdf) folder 'Pillars of Eternity', GOG registry, Epic Games folder; valid when PillarsOfEternity_Data\\data\\art\\gui\\portraits exists",
+        "newSetName": "PortraitManager - ssmmhh_ddMM, or the custom name, as a file prefix: <name>_lg.png, <name>_sm.png",
+        "femaleCopy": "every file is also copied to ...\\player\\female",
+        "galleryTabs": [ "player", "nonplayer" ],
+        "nonPlayerRoot": "PillarsOfEternity_Data\\data\\art\\gui\\portraits",
+        "nonPlayerSubfolders": [ "companion", "npcs" ],
+        "backup": "first in-place change copies each original file to <file>.backup",
+        "importMatch": "<key>_lg.png with a matching <key>_sm.png"
+      }
+    },
+    {
+      "id": "d",
+      "developer": "Obsidian Entertainment",
+      "fullName": "Pillars of Eternity: Deadfire",
+      "shortName": "Deadfire",
+      "windowTitle": "Zeight Portrait Manager: Obsidian (PoED)",
+      "family": "obsidian",
+      "layout": "suffixedFiles",
+      "cropMode": "uniform",
+      "sideBySide": true,
+      "titleFontSize": 27,
+      "colors": { "fore": "#32FAC8", "back": "#07211B" },
+      "art": { "title": "poed_title", "menuBackground": "poed_start_page", "placeholder": "poed_placeholder", "icon": "taskbar_icon_poed" },
+      "text": { "name": "NAME_DEADFIRE", "pathHelp": "TEXT_EXPLAIN_PATH_POED", "galleryHelp": "GALLERY_HELP_POED" },
+      "install": { "method": "deadfire" },
+      "playerPortraitsDir": "PillarsOfEternityII_Data\\gui\\portraits\\player\\male",
+      "slots": [
+        { "key": "LARGE", "file": "_lg", "width": 210, "height": 330, "aspect": 1.5714, "frameHeight": 360, "hint": "HINT_PILLARS_LRG", "tab": "BUTTON_KINGCREATEPAGELRG_D" },
+        { "key": "MEDIUM", "file": "_convo", "width": 90, "height": 141, "aspect": 1.5667, "frameHeight": 360, "hint": "HINT_PILLARS_MED", "tab": "BUTTON_KINGCREATEPAGEMID_D" },
+        { "key": "SMALL", "file": "_sm", "width": 76, "height": 96, "aspect": 1.2631, "frameHeight": 340, "hint": "HINT_PILLARS_SML", "tab": "BUTTON_KINGCREATEPAGESML_D" },
+        { "key": "SML2", "file": "_si", "width": 76, "height": 96, "aspect": 1.2631, "frameHeight": 340, "hint": "HINT_PILLARS_SML2", "tab": "BUTTON_KINGCREATEPAGESML2_D" }
+      ],
+      "reference": {
+        "installDetection": "Steam (registry, then libraryfolders.vdf) folder 'Pillars of Eternity II', GOG registry, Epic Games folder; valid when PillarsOfEternityII_Data\\gui\\portraits exists",
+        "newSetName": "PortraitManager - ssmmhh_ddMM, or the custom name, as a file prefix: <name>_lg.png, _convo.png, _sm.png, _si.png",
+        "femaleCopy": "every file is also copied to ...\\player\\female",
+        "galleryTabs": [ "player", "companions", "characters" ],
+        "nonPlayerRoot": "PillarsOfEternityII_Data\\gui\\portraits",
+        "nonPlayerSubfolders": [ "companion", "npcs" ],
+        "backup": "first in-place change copies each original file to <file>.backup",
+        "importMatch": "<key>_lg.png with matching _sm, _si and _convo files"
+      }
+    },
+    {
+      "id": "t",
+      "developer": "Obsidian Entertainment",
+      "fullName": "Tyranny",
+      "shortName": "Tyranny",
+      "windowTitle": "Zeight Portrait Manager: Obsidian (Tyranny)",
+      "family": "obsidian",
+      "layout": "suffixedFiles",
+      "cropMode": "uniform",
+      "sideBySide": true,
+      "titleFontSize": 34,
+      "colors": { "fore": "#F82222", "back": "#2B0303" },
+      "art": { "title": "tyr_title", "menuBackground": "tyr_start_page", "placeholder": "tyr_placeholder", "icon": "taskbar_icon_tyr" },
+      "text": { "name": "NAME_TYR", "pathHelp": "TEXT_EXPLAIN_PATH_TYR", "galleryHelp": "GALLERY_HELP_TYR" },
+      "install": { "method": "tyranny" },
+      "playerPortraitsDir": "Data\\data\\art\\gui\\portraits\\player\\male",
+      "slots": [
+        { "key": "LARGE", "file": "_lg", "width": 210, "height": 330, "aspect": 1.5714, "frameHeight": 360, "hint": "HINT_PILLARS_LRG", "tab": "BUTTON_KINGCREATEPAGELRG" },
+        { "key": "SMALL", "file": "_sm", "width": 76, "height": 96, "aspect": 1.2631, "frameHeight": 360, "hint": "HINT_PILLARS_SML", "tab": "BUTTON_KINGCREATEPAGESML" }
+      ],
+      "reference": {
+        "installDetection": "Steam (registry, then libraryfolders.vdf) folders 'Tyranny' and 'Tyranny - Bastard’s Wound', GOG registry, Epic Games folder; valid when Data\\data\\art\\gui\\portraits exists",
+        "newSetName": "PortraitManager - ssmmhh_ddMM, or the custom name, as a file prefix: <name>_lg.png, <name>_sm.png",
+        "femaleCopy": "every file is also copied to ...\\player\\female",
+        "galleryTabs": [ "player", "nonplayer" ],
+        "nonPlayerRoot": "Data\\data\\art\\gui\\portraits",
+        "nonPlayerSubfolders": [ "companion" ],
+        "backup": "first in-place change copies each original file to <file>.backup",
+        "importMatch": "<key>_lg.png with a matching <key>_sm.png"
+      }
+    },
+    {
+      "id": "l",
+      "developer": "inXile Entertainment",
+      "fullName": "Wasteland 3",
+      "shortName": "Wasteland 3",
+      "windowTitle": "Zeight Portrait Manager: inXile (W3)",
+      "family": "inxile",
+      "layout": "singleFile",
+      "cropMode": "uniform",
+      "sideBySide": false,
+      "titleFontSize": 34,
+      "colors": { "fore": "#B0C8D2", "back": "#233232" },
+      "art": { "title": "waste_title", "menuBackground": "waste_start_page", "placeholder": "waste_placeholder", "icon": "taskbar_icon_waste" },
+      "text": { "name": "NAME_WASTE", "pathHelp": "TEXT_EXPLAIN_PATH_WASTE", "galleryHelp": "GALLERY_HELP_WASTE" },
+      "install": { "method": "documents", "folder": "My Games\\Wasteland3\\" },
+      "playerPortraitsDir": "Custom Portraits",
+      "slots": [
+        { "key": "SMALL", "file": "", "width": 256, "height": 256, "aspect": 1.0, "frameHeight": 256, "hint": "HINT_WASTE_SML", "tab": "BUTTON_KINGCREATEPAGESML" }
+      ],
+      "reference": {
+        "newSetName": "PortraitManager - ssmmhh_ddMM, or the custom name: <name>.png",
+        "galleryTabs": [ "player" ],
+        "companionSource": "none: the Custom Portraits folder is player-only",
+        "importMatch": "any near-square PNG, at any resolution"
+      }
+    }
+  ]
+}

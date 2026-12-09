@@ -309,30 +309,14 @@ namespace PortraitManager
 
             try
             {
-                bool isObsidianOrWaste = isObsidian || isWasteland;
-
-                string FileName(string sizeSuffix)
-                {
-                    if (uid != null)
-                    {
-                        if (isWasteland) return uid + ".png";
-                        return uid + "_" + sizeSuffix + ".png";
-                    }
-                    if (isObsidianOrWaste) return "player_male_" + sizeSuffix + ".png";
-                    if (sizeSuffix == "med") return "Medium.png";
-                    if (sizeSuffix == "sm" || sizeSuffix == "sml") return "Small.png";
-                    if (sizeSuffix == "si") return "Small.png";
-                    return "Fulllength.png";
-                }
-
-                void SaveAndCopy(Image orig, PictureBox pb, Panel panel, int w, int h, string sizeSuffix)
+                void SaveAndCopy(Image orig, PictureBox pb, Panel panel, int w, int h, string slotKey)
                 {
                     if (orig == null) return;
-                    string fileName = FileName(sizeSuffix);
+                    string fileName = CreatedPortraitFileName(gameType.Profile, uid, slotKey);
                     string savePath = Path.Combine(outDir, fileName);
                     // Save from the frame the picture was placed in; a hidden tab's frame can be distorted by layout.
                     Size frame = IntendedFrame(panel);
-                    if (_gameSelected == 'k' || _gameSelected == 'w' || _gameSelected == 'r')
+                    if (gameType.Profile.FillCrop)
                         ImageControl.PortraitCrop.SaveFillCrop(orig, pb, panel, w, h, savePath, frame);
                     else
                         ImageControl.PortraitCrop.SaveUniformCrop(orig, pb, panel, w, h, savePath, frame);
@@ -348,19 +332,18 @@ namespace PortraitManager
                         PicKingLrg, PanelKingLrg,
                         (int)gameType.GetPortraitSpecific("LARGE_WIDTH"),
                         (int)gameType.GetPortraitSpecific("LARGE_HEIGHT"),
-                        "lg");
+                        "LARGE");
                 }
 
                 if (HasPortraitSpecific(gameType, "MEDIUM_WIDTH") &&
                     HasPortraitSpecific(gameType, "MEDIUM_HEIGHT"))
                 {
-                    string medSuffix = (_gameSelected == 'd') ? "convo" : "med";
                     SaveAndCopy(
                         _originalImageMed ?? PicKingMed.Image,
                         PicKingMed, PanelKingMed,
                         (int)gameType.GetPortraitSpecific("MEDIUM_WIDTH"),
                         (int)gameType.GetPortraitSpecific("MEDIUM_HEIGHT"),
-                        medSuffix);
+                        "MEDIUM");
                 }
 
                 if (HasPortraitSpecific(gameType, "SMALL_WIDTH") &&
@@ -371,7 +354,7 @@ namespace PortraitManager
                         PicKingSml, PanelKingSml,
                         (int)gameType.GetPortraitSpecific("SMALL_WIDTH"),
                         (int)gameType.GetPortraitSpecific("SMALL_HEIGHT"),
-                        "sm");
+                        "SMALL");
                 }
 
                 if (HasPortraitSpecific(gameType, "SML2_WIDTH") &&
@@ -382,7 +365,7 @@ namespace PortraitManager
                         PicKingSml2, PanelKingSml2,
                         (int)gameType.GetPortraitSpecific("SML2_WIDTH"),
                         (int)gameType.GetPortraitSpecific("SML2_HEIGHT"),
-                        "si");
+                        "SML2");
                 }
 
                 if (ValidateCreatedPortrait(outDir, uid, femaleDir))
@@ -526,31 +509,116 @@ namespace PortraitManager
             if (e.Data.GetDataPresent(DataFormats.FileDrop))
             {
                 var files = e.Data.GetData(DataFormats.FileDrop) as string[];
-                if (files != null && files.Length > 0 && File.Exists(files[0]))
-                {
-                    try
-                    {
-                        using (Image fileImg = Image.FromFile(files[0]))
-                        {
-                            StoreOriginalImage(pic, new Bitmap(fileImg));
-                        }
-                        FitImageToPanel(pic);
-                        MarkGroupInitialized(pic);
-                    }
-                    catch (Exception ex)
-                    {
-                        using (var dlg = new forms.MyMessageDialog(string.Format(TextVariables.MESG_IMAGE_LOAD_FAILED, ex.Message)))
-                        {
-                            dlg.StartPosition = FormStartPosition.CenterParent;
-                            dlg.ShowDialog(this);
-                        }
-                    }
-                }
+                if (files != null && files.Length > 0)
+                    LoadPortraitFromFile(pic, files[0]);
                 return;
             }
 
-            string url = e.Data.GetData(DataFormats.UnicodeText) as string
-                      ?? e.Data.GetData(DataFormats.Text) as string;
+            LoadPortraitFromUrl(pic, e.Data.GetData(DataFormats.UnicodeText) as string
+                                   ?? e.Data.GetData(DataFormats.Text) as string);
+        }
+
+        // Shared by drag-and-drop and Ctrl+V.
+        private void LoadPortraitFromFile(PictureBox pic, string path)
+        {
+            if (!File.Exists(path)) return;
+            try
+            {
+                using (Image fileImg = Image.FromFile(path))
+                {
+                    StoreOriginalImage(pic, new Bitmap(fileImg));
+                }
+                FitImageToPanel(pic);
+                MarkGroupInitialized(pic);
+            }
+            catch (Exception ex)
+            {
+                using (var dlg = new forms.MyMessageDialog(string.Format(TextVariables.MESG_IMAGE_LOAD_FAILED, ex.Message)))
+                {
+                    dlg.StartPosition = FormStartPosition.CenterParent;
+                    dlg.ShowDialog(this);
+                }
+            }
+        }
+
+        // Ctrl+V on the Create page. Pastes into the preview under the cursor in side by side,
+        // otherwise into the slot shown in the single view. Accepts a copied image, an image
+        // file copied in Explorer, or a copied image link.
+        private bool TryPastePortrait()
+        {
+            if (!LayoutKingCreatePortrait.Visible || ActiveControl is TextBoxBase) return false;
+            PictureBox pic = GetPasteTarget();
+            if (pic == null) return false;
+
+            try
+            {
+                if (Clipboard.ContainsFileDropList())
+                {
+                    var files = Clipboard.GetFileDropList();
+                    if (files.Count == 0) return false;
+                    LoadPortraitFromFile(pic, files[0]);
+                }
+                else
+                {
+                    Image image = ReadClipboardImage();
+                    if (image != null)
+                    {
+                        StoreOriginalImage(pic, image);
+                        FitImageToPanel(pic);
+                        MarkGroupInitialized(pic);
+                    }
+                    else if (Clipboard.ContainsText())
+                        LoadPortraitFromUrl(pic, Clipboard.GetText());
+                    else
+                        return false;
+                }
+            }
+            catch (System.Runtime.InteropServices.ExternalException)
+            {
+                return false;   // another program holds the clipboard
+            }
+            _comparisonRow?.Invalidate(true);
+            return true;
+        }
+
+        private PictureBox GetPasteTarget()
+        {
+            if (_comparisonRow != null)
+            {
+                Point cursor = Cursor.Position;
+                foreach (Control pane in _comparisonRow.Controls)
+                    if (pane.RectangleToScreen(pane.ClientRectangle).Contains(cursor))
+                        return ((ComparisonPane)pane).Picture;
+                return null;
+            }
+            switch (_activeKingPortraitGroup)
+            {
+                case PortraitGroupSelection.Large: return PicKingLrg;
+                case PortraitGroupSelection.Medium: return PicKingMed;
+                case PortraitGroupSelection.Sml2: return PicKingSml2;
+                default: return PicKingSml;
+            }
+        }
+
+        // Browsers put a "PNG" stream next to the bitmap; it keeps transparency, which the bitmap loses.
+        private static Image ReadClipboardImage()
+        {
+            IDataObject data = Clipboard.GetDataObject();
+            if (data == null) return null;
+            try
+            {
+                if (data.GetDataPresent("PNG") && data.GetData("PNG") is Stream png)
+                    using (png)
+                    using (Image tmp = Image.FromStream(png))
+                        return new Bitmap(tmp);
+            }
+            catch (ArgumentException) { }   // not a readable PNG; fall back to the bitmap
+            return Clipboard.ContainsImage() ? Clipboard.GetImage() : null;
+        }
+
+        // Shared by drag-and-drop and Ctrl+V. Ignores text that is not an http(s) image link.
+        private void LoadPortraitFromUrl(PictureBox pic, string url)
+        {
             if (string.IsNullOrWhiteSpace(url)) return;
             url = url.Trim();
 
@@ -671,68 +739,32 @@ namespace PortraitManager
             if (!GameTypes.TryGetValue(CoreSettings.Default.GameType, out var gameType))
                 return false;
 
-            bool isObsidian = _gameSelected == 'p' || _gameSelected == 'd' || _gameSelected == 't';
-            bool isWasteland = _gameSelected == 'l';
-            bool obsidianNaming = isObsidian || isWasteland;
-
-            string FileName(string sizeSuffix)
-            {
-                if (uid != null)
-                {
-                    if (isWasteland) return uid + ".png";
-                    return uid + "_" + sizeSuffix + ".png";
-                }
-                if (obsidianNaming) return "player_male_" + sizeSuffix + ".png";
-                if (sizeSuffix == "med") return "Medium.png";
-                if (sizeSuffix == "sm" || sizeSuffix == "sml") return "Small.png";
-                if (sizeSuffix == "si") return "Small.png";
-                return "Fulllength.png";
-            }
-
-            string MedSuffix()
-            {
-                return (_gameSelected == 'd') ? "convo" : "med";
-            }
-
+            // Naming follows the selected game, as Create does.
+            GameProfile naming = ProfileOrDefault(_gameSelected);
             bool valid = true;
-
-            if (HasPortraitSpecific(gameType, "LARGE_WIDTH") &&
-                HasPortraitSpecific(gameType, "LARGE_HEIGHT"))
+            foreach (string slotKey in new[] { "LARGE", "MEDIUM", "SMALL", "SML2" })
             {
-                string name = FileName("lg");
-                valid &= File.Exists(Path.Combine(outDir, name));
-                if (femaleDir != null)
-                    valid &= File.Exists(Path.Combine(femaleDir, name));
-            }
-
-            if (HasPortraitSpecific(gameType, "MEDIUM_WIDTH") &&
-                HasPortraitSpecific(gameType, "MEDIUM_HEIGHT"))
-            {
-                string name = FileName(MedSuffix());
-                valid &= File.Exists(Path.Combine(outDir, name));
-                if (femaleDir != null)
-                    valid &= File.Exists(Path.Combine(femaleDir, name));
-            }
-
-            if (HasPortraitSpecific(gameType, "SMALL_WIDTH") &&
-                HasPortraitSpecific(gameType, "SMALL_HEIGHT"))
-            {
-                string name = FileName("sm");
-                valid &= File.Exists(Path.Combine(outDir, name));
-                if (femaleDir != null)
-                    valid &= File.Exists(Path.Combine(femaleDir, name));
-            }
-
-            if (HasPortraitSpecific(gameType, "SML2_WIDTH") &&
-                HasPortraitSpecific(gameType, "SML2_HEIGHT"))
-            {
-                string name = FileName("si");
+                if (!HasPortraitSpecific(gameType, slotKey + "_WIDTH") ||
+                    !HasPortraitSpecific(gameType, slotKey + "_HEIGHT"))
+                    continue;
+                string name = CreatedPortraitFileName(naming, uid, slotKey);
                 valid &= File.Exists(Path.Combine(outDir, name));
                 if (femaleDir != null)
                     valid &= File.Exists(Path.Combine(femaleDir, name));
             }
 
             return valid;
+        }
+
+        // The file Create writes for a slot, from games.json: the slot's file name in a folder per
+        // set, or the set name plus the slot's suffix, or the set name alone for one-file games.
+        // Without a set name, prefix games fall back to player_male (Wasteland 3: player_male_sm).
+        private static string CreatedPortraitFileName(GameProfile game, string uid, string slotKey)
+        {
+            string file = game.Slot(slotKey).File;
+            if (game.Layout == "folderPerSet") return file;
+            if (uid != null) return uid + file + ".png";
+            return "player_male" + (game.Layout == "singleFile" ? "_sm" : file) + ".png";
         }
 
         private void RestoreKingPortraitEditorsToPlaceholder()
@@ -2576,6 +2608,11 @@ namespace PortraitManager
             if (e.KeyCode == Keys.Enter)
             {
                 e.Handled = true;
+            }
+            else if (e.KeyData == (Keys.Control | Keys.V) && TryPastePortrait())
+            {
+                e.Handled = true;
+                e.SuppressKeyPress = true;
             }
         }
         private void LabelSelectPathNextToMain_Click(object sender, EventArgs e)

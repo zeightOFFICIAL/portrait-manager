@@ -37,6 +37,8 @@ namespace PortraitManager.sources
         public Color BackColor;
 
         private readonly Dictionary<string, float> PortraitSpecifics;
+        // The game's entry in resources/games.json.
+        public readonly GameProfile Profile;
         public string DefaultDirectory;
 
         public GameType(string newFullGameName, string newShortGameName, string newWindowTitleText,
@@ -44,7 +46,8 @@ namespace PortraitManager.sources
                          Icon newApplicationIcon,
                          Color newForeColor, Color newBackColor,
                          string newDefaultDirectory,
-                         Dictionary<string, float> newPortraitSpecifics)
+                         Dictionary<string, float> newPortraitSpecifics,
+                         GameProfile newProfile)
         {
             FullGameName = newFullGameName;
             ShortGameName = newShortGameName;
@@ -60,6 +63,7 @@ namespace PortraitManager.sources
 
             DefaultDirectory = newDefaultDirectory;
             PortraitSpecifics = newPortraitSpecifics;
+            Profile = newProfile;
         }
 
         public float GetPortraitSpecific(string key)

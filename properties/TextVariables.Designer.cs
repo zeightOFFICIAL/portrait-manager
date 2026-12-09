@@ -541,7 +541,7 @@ namespace PortraitManager.Properties {
         /// <summary>
         ///   Looks up a localized string similar to Fulllength (692×1024) — used on the character paper-doll and level-up screen.
         ///
-        ///Choose a local image from your computer or select a web image from the internet. You can also drag-and-drop either a local image file or a web image link into this area..
+        ///Choose a local or web image, drag an image file or link into this area, or copy an image and press Ctrl+V to paste it..
         /// </summary>
         internal static string HINT_KING_LRG {
             get {
@@ -552,7 +552,7 @@ namespace PortraitManager.Properties {
         /// <summary>
         ///   Looks up a localized string similar to Medium (330×432) — used in the party bar and character screen. 
         ///
-        ///Choose a local image from your computer or select a web image from the internet. You can also drag-and-drop either a local image file or a web image link into this area..
+        ///Choose a local or web image, drag an image file or link into this area, or copy an image and press Ctrl+V to paste it..
         /// </summary>
         internal static string HINT_KING_MED {
             get {
@@ -563,7 +563,7 @@ namespace PortraitManager.Properties {
         /// <summary>
         ///   Looks up a localized string similar to Portrait / Small (185×242) — used in dialogues and the companion list. 
         ///
-        ///Choose a local image from your computer or select a web image from the internet. You can also drag-and-drop either a local image file or a web image link into this area..
+        ///Choose a local or web image, drag an image file or link into this area, or copy an image and press Ctrl+V to paste it..
         /// </summary>
         internal static string HINT_KING_SML {
             get {
@@ -583,7 +583,7 @@ namespace PortraitManager.Properties {
         /// <summary>
         ///   Looks up a localized string similar to Full portrait (210×330) — used on the character screen and paper-doll.
         ///
-        ///Choose a local image from your computer or select a web image from the internet. You can also drag-and-drop either a local image file or a web image link into this area..
+        ///Choose a local or web image, drag an image file or link into this area, or copy an image and press Ctrl+V to paste it..
         /// </summary>
         internal static string HINT_PILLARS_LRG {
             get {
@@ -594,7 +594,7 @@ namespace PortraitManager.Properties {
         /// <summary>
         ///   Looks up a localized string similar to Full2 / Conversation (90×141) — used in conversation screens.
         ///
-        ///Choose a local image from your computer or select a web image from the internet. You can also drag-and-drop either a local image file or a web image link into this area..
+        ///Choose a local or web image, drag an image file or link into this area, or copy an image and press Ctrl+V to paste it..
         /// </summary>
         internal static string HINT_PILLARS_MED {
             get {
@@ -605,7 +605,7 @@ namespace PortraitManager.Properties {
         /// <summary>
         ///   Looks up a localized string similar to Portrait / Small (76×96) — used in dialogues and the companion list.
         ///
-        ///Choose a local image from your computer or select a web image from the internet. You can also drag-and-drop either a local image file or a web image link into this area..
+        ///Choose a local or web image, drag an image file or link into this area, or copy an image and press Ctrl+V to paste it..
         /// </summary>
         internal static string HINT_PILLARS_SML {
             get {
@@ -616,7 +616,7 @@ namespace PortraitManager.Properties {
         /// <summary>
         ///   Looks up a localized string similar to Portrait 2 (76×96) — used in additional interface elements.
         ///
-        ///Choose a local image from your computer or select a web image from the internet. You can also drag-and-drop either a local image file or a web image link into this area..
+        ///Choose a local or web image, drag an image file or link into this area, or copy an image and press Ctrl+V to paste it..
         /// </summary>
         internal static string HINT_PILLARS_SML2 {
             get {
@@ -625,9 +625,18 @@ namespace PortraitManager.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Drag to move, scroll to zoom. Copy an image and press Ctrl+V to paste it here..
+        /// </summary>
+        internal static string HINT_PREVIEW_PASTE {
+            get {
+                return ResourceManager.GetString("HINT_PREVIEW_PASTE", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Fulllength (1080×1480) — used on the character paper-doll and level-up screen.
         ///
-        ///Choose a local image from your computer or select a web image from the internet. You can also drag-and-drop either a local image file or a web image link into this area..
+        ///Choose a local or web image, drag an image file or link into this area, or copy an image and press Ctrl+V to paste it..
         /// </summary>
         internal static string HINT_RT_LRG {
             get {
@@ -638,7 +647,7 @@ namespace PortraitManager.Properties {
         /// <summary>
         ///   Looks up a localized string similar to Medium (448×600) — used in the party bar and character screen.
         ///
-        ///Choose a local image from your computer or select a web image from the internet. You can also drag-and-drop either a local image file or a web image link into this area..
+        ///Choose a local or web image, drag an image file or link into this area, or copy an image and press Ctrl+V to paste it..
         /// </summary>
         internal static string HINT_RT_MED {
             get {
@@ -649,7 +658,7 @@ namespace PortraitManager.Properties {
         /// <summary>
         ///   Looks up a localized string similar to Portrait / Small (260×336) — used in dialogues and the companion list.
         ///
-        ///Choose a local image from your computer or select a web image from the internet. You can also drag-and-drop either a local image file or a web image link into this area..
+        ///Choose a local or web image, drag an image file or link into this area, or copy an image and press Ctrl+V to paste it..
         /// </summary>
         internal static string HINT_RT_SML {
             get {
@@ -660,7 +669,7 @@ namespace PortraitManager.Properties {
         /// <summary>
         ///   Looks up a localized string similar to Portrait (256×256) — used for character portraits.
         ///
-        ///Choose a local image from your computer or select a web image from the internet. You can also drag-and-drop either a local image file or a web image link into this area..
+        ///Choose a local or web image, drag an image file or link into this area, or copy an image and press Ctrl+V to paste it..
         /// </summary>
         internal static string HINT_WASTE_SML {
             get {
@@ -1151,6 +1160,24 @@ namespace PortraitManager.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Side by side.
+        /// </summary>
+        internal static string SIDE_BY_SIDE {
+            get {
+                return ResourceManager.GetString("SIDE_BY_SIDE", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Single view.
+        /// </summary>
+        internal static string SINGLE_VIEW {
+            get {
+                return ResourceManager.GetString("SINGLE_VIEW", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Pathfinder: Kingmaker stores its portraits in the local application data folder, under: AppData\LocalLow\Owlcat Games\Pathfinder Kingmaker\Portraits\. The program automatically detects this path through your Windows user profile. 
         ///
         ///- You can alter companions and NPC portraits via Browse Gallery, only if you have installed CustomNPC..
@@ -1369,8 +1396,5 @@ namespace PortraitManager.Properties {
                 return ResourceManager.GetString("WEBDIALOG_TITLE", resourceCulture);
             }
         }
-
-        internal static string SIDE_BY_SIDE => ResourceManager.GetString("SIDE_BY_SIDE", resourceCulture);
-        internal static string SINGLE_VIEW => ResourceManager.GetString("SINGLE_VIEW", resourceCulture);
     }
 }

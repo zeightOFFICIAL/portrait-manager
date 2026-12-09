@@ -3175,7 +3175,7 @@ namespace PortraitManager
                 AdjustPortraitPanelAspect(
                     PanelKingLrg,
                     GetPortraitSpecificOrDefault(gameType, "LARGE_AR", 1.3f),
-                    360f, frameHeightBefore);
+                    gameType.Profile.Slot("LARGE").FrameHeight, frameHeightBefore);
             }
             else if (selection == PortraitGroupSelection.Medium)
             {
@@ -3184,31 +3184,24 @@ namespace PortraitManager
                     AdjustPortraitPanelAspect(
                         PanelKingMed,
                         GetPortraitSpecificOrDefault(gameType, "MEDIUM_AR", 1.3f),
-                        360f, frameHeightBefore);
+                        gameType.Profile.Slot("MEDIUM").FrameHeight, frameHeightBefore);
                 }
             }
             else if (selection == PortraitGroupSelection.Small)
             {
                 if (!HasPortraitSpecific(gameType, "SMALL_WIDTH")) return;
-
-                float smlHeight = (_gameSelected == 'l') ? 256f
-                    : (_gameSelected == 'p') ? 345f
-                    : (_gameSelected == 'd') ? 340f
-                    : 360f;
                 AdjustPortraitPanelAspect(
                     PanelKingSml,
                     GetPortraitSpecificOrDefault(gameType, "SMALL_AR", 1.4f),
-                    smlHeight, frameHeightBefore);
+                    gameType.Profile.Slot("SMALL").FrameHeight, frameHeightBefore);
             }
             else if (selection == PortraitGroupSelection.Sml2)
             {
                 if (!HasPortraitSpecific(gameType, "SML2_WIDTH")) return;
-
-                float sml2Height = (_gameSelected == 'd') ? 340f : 360f;
                 AdjustPortraitPanelAspect(
                     PanelKingSml2,
                     GetPortraitSpecificOrDefault(gameType, "SML2_AR", 1.4f),
-                    sml2Height, frameHeightBefore);
+                    gameType.Profile.Slot("SML2").FrameHeight, frameHeightBefore);
             }
         }
 
@@ -3798,42 +3791,12 @@ namespace PortraitManager
             Color selFore = Color.White;
             try { selBack = GameTypes[_gameSelected].BackColor; selFore = GameTypes[_gameSelected].ForeColor; } catch { }
 
-            string lrgKey, medKey, smlKey, sml2Key;
-            if (_gameSelected == 'r')
-            {
-                lrgKey = "HINT_RT_LRG";
-                medKey = "HINT_RT_MED";
-                smlKey = "HINT_RT_SML";
-                sml2Key = null;
-            }
-            else if (_gameSelected == 'p' || _gameSelected == 't')
-            {
-                lrgKey = "HINT_PILLARS_LRG";
-                medKey = null;
-                smlKey = "HINT_PILLARS_SML";
-                sml2Key = null;
-            }
-            else if (_gameSelected == 'd')
-            {
-                lrgKey = "HINT_PILLARS_LRG";
-                medKey = "HINT_PILLARS_MED";
-                smlKey = "HINT_PILLARS_SML";
-                sml2Key = "HINT_PILLARS_SML2";
-            }
-            else if (_gameSelected == 'l')
-            {
-                lrgKey = null;
-                medKey = null;
-                smlKey = "HINT_WASTE_SML";
-                sml2Key = null;
-            }
-            else
-            {
-                lrgKey = "HINT_KING_LRG";
-                medKey = "HINT_KING_MED";
-                smlKey = "HINT_KING_SML";
-                sml2Key = null;
-            }
+            // Hint keys come from games.json; a slot the game lacks has none.
+            GameProfile profile = ProfileOrDefault(_gameSelected);
+            string lrgKey = profile.Slot("LARGE")?.Hint;
+            string medKey = profile.Slot("MEDIUM")?.Hint;
+            string smlKey = profile.Slot("SMALL")?.Hint;
+            string sml2Key = profile.Slot("SML2")?.Hint;
 
             var hintLabels = new (System.Windows.Forms.Label lbl, string key)[]
             {

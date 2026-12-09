@@ -53,7 +53,7 @@ Ships as one `.exe` with all of its libraries built in, plus two small language 
 Drag any edge or corner of the window to resize it. The window grows and shrinks in small steps and keeps its 75:52 aspect ratio, including while you edit a portrait. A crop you have framed stays put when the size changes. The app remembers the size you choose.
 
 #### Create new portraits
-Load an image from a local file or a web URL - drag-and-drop works too, either straight onto the portrait panel or as a pasted link. Zoom, pan and reset the crop with the mouse; each panel is shaped to the exact aspect ratio the game expects for that size, so what you see previewed is what gets written to disk. Press Create and Portrait Manager crops, resizes and saves every required size for that game in one pass, then shows a toast confirming where it landed with a one-click "open folder" link.
+Load an image from a local file or a web URL - drag-and-drop works too, either straight onto the portrait panel or as a pasted link. Or copy an image (from a browser, an image editor, or a file in Explorer) and press Ctrl+V: it goes into the portrait shown in the single view, or into the preview under the mouse in Side by side. Zoom, pan and reset the crop with the mouse; each panel is shaped to the exact aspect ratio the game expects for that size, so what you see previewed is what gets written to disk. Press Create and Portrait Manager crops, resizes and saves every required size for that game in one pass, then shows a toast confirming where it landed with a one-click "open folder" link.
 
 Choose **Side by side** to frame all of a game's portraits in one row. All previews share one scale, so they keep the size relation of the exported files. Each preview shows its name and export dimensions. Drag a portrait to pan, use the mouse wheel or the zoom-in and zoom-out buttons to zoom, and use the reset button to restore that crop. Switch to **Single view** to replace a source image. You can create the set from either view. Wasteland 3 has one portrait and uses the single editor.
 
@@ -206,6 +206,8 @@ Small technical notes that aren't covered above, but worth knowing if something 
     * Added a Side by side view that frames all of a game's portraits in one row at a shared scale, with zoom, pan and reset per portrait
     * The single view now frames each crop with its name, export size and display scale
     * Zoom and view buttons now use vector icons that stay sharp at every window size
+    * Added Ctrl+V: paste a copied image, image file or image link into a portrait. The portrait hints and the Side by side previews mention it
+    * Game definitions now live in one embedded data file
 * 1.5 (current)
     * Major visual, conceptual and functional overhaul
     * Added full support for Pillars of Eternity, Pillars of Eternity: Deadfire, Tyranny and Wasteland 3

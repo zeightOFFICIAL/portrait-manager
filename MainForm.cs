@@ -265,20 +265,13 @@ namespace PortraitManager
             LabelSettingsPage.Text = TextVariables.BUTTON_SETTINGS;
             LabelExit.Text = TextVariables.BUTTON_EXIT;
 
-            if (_gameSelected == 'd')
-            {
-                LabelKingCreatePortraitLarge.Text = TextVariables.BUTTON_KINGCREATEPAGELRG_D;
-                LabelKingCreatePortraitMedium.Text = TextVariables.BUTTON_KINGCREATEPAGEMID_D;
-                LabelKingCreatePortraitSmall.Text = TextVariables.BUTTON_KINGCREATEPAGESML_D;
-                LabelKingCreatePortraitSml2.Text = TextVariables.BUTTON_KINGCREATEPAGESML2_D;
-            }
-            else
-            {
-                LabelKingCreatePortraitLarge.Text = TextVariables.BUTTON_KINGCREATEPAGELRG;
-                LabelKingCreatePortraitMedium.Text = TextVariables.BUTTON_KINGCREATEPAGEMID;
-                LabelKingCreatePortraitSmall.Text = TextVariables.BUTTON_KINGCREATEPAGESML;
-                LabelKingCreatePortraitSml2.Text = TextVariables.BUTTON_KINGCREATEPAGESML2;
-            }
+            // Slot tab names come from games.json; a slot the game lacks keeps the generic name.
+            GameProfile tabProfile = GameTypes.TryGetValue(_gameSelected, out GameType tabGame) ? tabGame.Profile : null;
+            string TabText(string slot, string fallbackKey) => ProfileText(tabProfile?.Slot(slot)?.Tab ?? fallbackKey);
+            LabelKingCreatePortraitLarge.Text = TabText("LARGE", "BUTTON_KINGCREATEPAGELRG");
+            LabelKingCreatePortraitMedium.Text = TabText("MEDIUM", "BUTTON_KINGCREATEPAGEMID");
+            LabelKingCreatePortraitSmall.Text = TabText("SMALL", "BUTTON_KINGCREATEPAGESML");
+            LabelKingCreatePortraitSml2.Text = TabText("SML2", "BUTTON_KINGCREATEPAGESML2");
 
             ButtonKingCreateNewPortrait.Text = TextVariables.BUTTON_CREATE_NEW;
             RefreshComparisonAppearance();
@@ -400,60 +393,27 @@ namespace PortraitManager
                 flag?.Invalidate();
         }
 
-        private static string GetPathExplainText(char gameSelected)
+        // Profile of the given game, or Kingmaker's when no game is chosen yet (the earlier default).
+        private static GameProfile ProfileOrDefault(char gameSelected)
         {
-            switch (gameSelected)
-            {
-                case 'w': return TextVariables.TEXT_EXPLAIN_PATH_WOTR;
-                case 'r': return TextVariables.TEXT_EXPLAIN_PATH_ROGUE;
-                case 'p': return TextVariables.TEXT_EXPLAIN_PATH_POE;
-                case 'd': return TextVariables.TEXT_EXPLAIN_PATH_POED;
-                case 't': return TextVariables.TEXT_EXPLAIN_PATH_TYR;
-                case 'l': return TextVariables.TEXT_EXPLAIN_PATH_WASTE;
-                default: return TextVariables.TEXT_EXPLAIN_PATH_KING;
-            }
+            return (GameTypes.TryGetValue(gameSelected, out GameType game) ? game : GameTypes['k']).Profile;
         }
 
-        private static string GetGameDisplayName(char gameSelected)
+        // A TextVariables string by the key games.json names, in the current UI language.
+        private static string ProfileText(string key)
         {
-            switch (gameSelected)
-            {
-                case 'w': return TextVariables.NAME_WOTR;
-                case 'r': return TextVariables.NAME_ROGUE;
-                case 'p': return TextVariables.NAME_PILLARS;
-                case 'd': return TextVariables.NAME_DEADFIRE;
-                case 't': return TextVariables.NAME_TYR;
-                case 'l': return TextVariables.NAME_WASTE;
-                default: return TextVariables.NAME_KING;
-            }
+            return TextVariables.ResourceManager.GetString(key, TextVariables.Culture);
         }
 
-        // Matches the per-game font size each LabelStartXXX_Click / LabelSelectPathNextToMain_Click handler
-        // applies to LabelSelectPathTitle (longer names get a smaller size so they still fit the title area).
-        private static float GetGameTitleFontSize(char gameSelected)
-        {
-            switch (gameSelected)
-            {
-                case 'w': return 22f;
-                case 'r': return 25f;
-                case 'd': return 27f;
-                default: return 34f;
-            }
-        }
+        private static string GetPathExplainText(char gameSelected) => ProfileText(ProfileOrDefault(gameSelected).Text.PathHelp);
 
-        private static string GetGalleryHelpText(char gameSelected)
-        {
-            switch (gameSelected)
-            {
-                case 'w': return TextVariables.GALLERY_HELP_WOTR;
-                case 'r': return TextVariables.GALLERY_HELP_ROGUE;
-                case 'p': return TextVariables.GALLERY_HELP_POE;
-                case 'd': return TextVariables.GALLERY_HELP_POED;
-                case 't': return TextVariables.GALLERY_HELP_TYR;
-                case 'l': return TextVariables.GALLERY_HELP_WASTE;
-                default: return TextVariables.GALLERY_HELP_KING;
-            }
-        }
+        private static string GetGameDisplayName(char gameSelected) => ProfileText(ProfileOrDefault(gameSelected).Text.Name);
+
+        // Longer names get a smaller size so they still fit the title area. The LabelStartXXX_Click
+        // handlers set the same sizes directly.
+        private static float GetGameTitleFontSize(char gameSelected) => ProfileOrDefault(gameSelected).TitleFontSize;
+
+        private static string GetGalleryHelpText(char gameSelected) => ProfileText(ProfileOrDefault(gameSelected).Text.GalleryHelp);
 
         private void RefreshCustomNameButtonText()
         {

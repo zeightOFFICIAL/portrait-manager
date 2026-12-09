@@ -12,7 +12,7 @@ namespace PortraitManager
         private readonly Panel _cropHost = new Panel { Dock = DockStyle.Fill, Margin = Padding.Empty };
         // Docked left in its cell: compact, aligned with the right column, clear of the language flags.
         private readonly ViewSwitch _viewSwitch = new ViewSwitch { Name = "SwitchCropView", Dock = DockStyle.Left };
-        private readonly ToolTip _viewSwitchTips = new ToolTip { InitialDelay = 300, ReshowDelay = 100 };
+        private readonly ToolTip _editorTips = new ToolTip { InitialDelay = 300, ReshowDelay = 100 };
         private ComparisonRow _comparisonRow;
 
         private void InitializeSideBySideEditor()
@@ -24,9 +24,9 @@ namespace PortraitManager
             _viewSwitch.Margin = new Padding(LayoutKingRight.Margin.Left, 0, LayoutKingRight.Margin.Right, 6);
             LayoutKingCreatePortrait.Controls.Add(_viewSwitch, 2, 1);
             _viewSwitch.ModeRequested += SetSideBySide;
-            _viewSwitch.HoverChanged += segment => _viewSwitchTips.SetToolTip(_viewSwitch,
+            _viewSwitch.HoverChanged += segment => _editorTips.SetToolTip(_viewSwitch,
                 segment < 0 ? null : segment == 0 ? TextVariables.SINGLE_VIEW : TextVariables.SIDE_BY_SIDE);
-            Disposed += (s, e) => _viewSwitchTips.Dispose();
+            Disposed += (s, e) => _editorTips.Dispose();
             LayoutKingCreatePortrait.VisibleChanged += (s, e) =>
             {
                 if (!LayoutKingCreatePortrait.Visible) CloseComparison();
@@ -42,7 +42,7 @@ namespace PortraitManager
 
         private void OpenComparison()
         {
-            if (!GameTypes.TryGetValue(_gameSelected, out GameType game) || _gameSelected == 'l') return;
+            if (!GameTypes.TryGetValue(_gameSelected, out GameType game) || !game.Profile.SideBySide) return;
             var selected = _activeKingPortraitGroup;
             _comparisonRow = new ComparisonRow(this) { Name = "ComparisonRow", Dock = DockStyle.Fill, Margin = Padding.Empty, BackColor = game.BackColor };
             AddSlot(PortraitGroupSelection.Large, "LARGE", PicKingLrg, LabelKingCreatePortraitLarge);
@@ -73,6 +73,7 @@ namespace PortraitManager
             if (_comparisonRow == null) return;
             var row = _comparisonRow;
             _comparisonRow = null;
+            foreach (ComparisonPane pane in row.Controls) _editorTips.SetToolTip(pane.Preview, null);
             row.Dispose();
             LayoutKingPortraitGroups.Visible = true;
             flowLayoutPanel1.Visible = true;
@@ -81,7 +82,7 @@ namespace PortraitManager
 
         private void RefreshComparisonAppearance()
         {
-            _viewSwitch.Visible = GameTypes.TryGetValue(_gameSelected, out GameType game) && _gameSelected != 'l';
+            _viewSwitch.Visible = GameTypes.TryGetValue(_gameSelected, out GameType game) && game.Profile.SideBySide;
             if (game == null) return;
             _viewSwitch.Apply(game.BackColor, game.ForeColor, _comparisonRow != null);
             _viewSwitch.AccessibleName = _comparisonRow == null ? TextVariables.SIDE_BY_SIDE : TextVariables.SINGLE_VIEW;
@@ -90,7 +91,11 @@ namespace PortraitManager
             _comparisonRow.BackColor = game.BackColor;
             _comparisonRow.ForeColor = game.ForeColor;
             _comparisonRow.Font = LegendSizeFont;   // also keeps the font alive for painting
-            foreach (ComparisonPane pane in _comparisonRow.Controls) pane.RefreshAppearance(game);
+            foreach (ComparisonPane pane in _comparisonRow.Controls)
+            {
+                pane.RefreshAppearance(game);
+                _editorTips.SetToolTip(pane.Preview, TextVariables.HINT_PREVIEW_PASTE);
+            }
             LayoutComparison();
             _comparisonRow.Invalidate();
         }
@@ -291,6 +296,9 @@ namespace PortraitManager
             private SizeF _dragScale;
             private bool _dragging;
 
+            public PictureBox Picture => _picture;   // the single view's picture this pane edits
+            public Control Preview => _canvas;
+
             public ComparisonPane(MainForm editor, PictureBox picture, Label tab, Size output)
             {
                 _editor = editor;
@@ -415,7 +423,7 @@ namespace PortraitManager
             private bool GetPreviewGeometry(out Image image, out RectangleF source, out Rectangle destination)
             {
                 image = _editor.GetOriginalImage(_picture) ?? _picture.Image;
-                bool fill = _gameSelected == 'k' || _gameSelected == 'w' || _gameSelected == 'r';
+                bool fill = GameTypes.TryGetValue(_gameSelected, out GameType game) && game.Profile.FillCrop;
                 source = image == null ? RectangleF.Empty : ImageControl.PortraitCrop.SourceRegion(image, _picture, _viewport, _output, fill, _editor.IntendedFrame(_viewport));
                 destination = Frame;
                 var size = Size.Round(source.Size);

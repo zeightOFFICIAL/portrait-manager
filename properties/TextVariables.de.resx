@@ -159,17 +159,17 @@ Artemii "Zeight" Saganenko ©2023-2026</value>
   <data name="HINT_KING_LRG" xml:space="preserve">
     <value>Ganzkörper (692×1024) — wird auf dem Charakterbild und im Levelaufstiegs-Bildschirm verwendet.
 
-Wähle ein lokales oder Web-Bild. Auch per Drag &amp; Drop möglich.</value>
+Wähle ein lokales oder Web-Bild. Auch per Drag &amp; Drop oder Einfügen mit Strg+V möglich.</value>
   </data>
   <data name="HINT_KING_MED" xml:space="preserve">
     <value>Mittel (330×432) — wird in der Gruppenleiste und im Charakterbildschirm verwendet.
 
-Wähle ein lokales oder Web-Bild. Auch per Drag &amp; Drop möglich.</value>
+Wähle ein lokales oder Web-Bild. Auch per Drag &amp; Drop oder Einfügen mit Strg+V möglich.</value>
   </data>
   <data name="HINT_KING_SML" xml:space="preserve">
     <value>Portrait / Klein (185×242) — wird in Dialogen und der Begleiterliste verwendet.
 
-Wähle ein lokales oder Web-Bild. Auch per Drag &amp; Drop möglich.</value>
+Wähle ein lokales oder Web-Bild. Auch per Drag &amp; Drop oder Einfügen mit Strg+V möglich.</value>
   </data>
   <data name="HINT_KING_ZOOM" xml:space="preserve">
     <value>Verwende + und −, um das Bild zu vergrößern oder zu verkleinern, falls das Mausrad nicht funktioniert.</value>
@@ -177,37 +177,37 @@ Wähle ein lokales oder Web-Bild. Auch per Drag &amp; Drop möglich.</value>
   <data name="HINT_RT_LRG" xml:space="preserve">
     <value>Ganzkörper (1080×1480) — wird auf dem Charakterbild und im Levelaufstiegs-Bildschirm verwendet.
 
-Wähle ein lokales oder Web-Bild. Auch per Drag &amp; Drop möglich.</value>
+Wähle ein lokales oder Web-Bild. Auch per Drag &amp; Drop oder Einfügen mit Strg+V möglich.</value>
   </data>
   <data name="HINT_RT_MED" xml:space="preserve">
     <value>Mittel (448×600) — wird in der Gruppenleiste und im Charakterbildschirm verwendet.
 
-Wähle ein lokales oder Web-Bild. Auch per Drag &amp; Drop möglich.</value>
+Wähle ein lokales oder Web-Bild. Auch per Drag &amp; Drop oder Einfügen mit Strg+V möglich.</value>
   </data>
   <data name="HINT_RT_SML" xml:space="preserve">
     <value>Portrait / Klein (260×336) — wird in Dialogen und der Begleiterliste verwendet.
 
-Wähle ein lokales oder Web-Bild. Auch per Drag &amp; Drop möglich.</value>
+Wähle ein lokales oder Web-Bild. Auch per Drag &amp; Drop oder Einfügen mit Strg+V möglich.</value>
   </data>
   <data name="HINT_PILLARS_LRG" xml:space="preserve">
     <value>Vollportrait (210×330) — wird im Charakterbildschirm und auf dem Charakterbild verwendet.
 
-Wähle ein lokales Bild von deinem Computer oder ein Webbild aus dem Internet. Du kannst auch eine lokale Bilddatei oder einen Web-Bildlink per Drag &amp; Drop in diesen Bereich ziehen.</value>
+Wähle ein lokales Bild von deinem Computer oder ein Webbild aus dem Internet. Du kannst auch eine Bilddatei oder einen Link hierher ziehen oder ein Bild mit Strg+V einfügen.</value>
   </data>
   <data name="HINT_PILLARS_SML" xml:space="preserve">
     <value>Portrait / Klein (76×96) — wird in Dialogen und der Begleiterliste verwendet.
 
-Wähle ein lokales Bild von deinem Computer oder ein Webbild aus dem Internet. Du kannst auch eine lokale Bilddatei oder einen Web-Bildlink per Drag &amp; Drop in diesen Bereich ziehen.</value>
+Wähle ein lokales Bild von deinem Computer oder ein Webbild aus dem Internet. Du kannst auch eine Bilddatei oder einen Link hierher ziehen oder ein Bild mit Strg+V einfügen.</value>
   </data>
   <data name="HINT_PILLARS_MED" xml:space="preserve">
     <value>Voll2 / Dialog (90×141) — wird in Dialogbildschirmen verwendet.
 
-Wähle ein lokales Bild von deinem Computer oder ein Webbild aus dem Internet. Du kannst auch eine lokale Bilddatei oder einen Web-Bildlink per Drag &amp; Drop in diesen Bereich ziehen.</value>
+Wähle ein lokales Bild von deinem Computer oder ein Webbild aus dem Internet. Du kannst auch eine Bilddatei oder einen Link hierher ziehen oder ein Bild mit Strg+V einfügen.</value>
   </data>
   <data name="HINT_PILLARS_SML2" xml:space="preserve">
     <value>Portrait 2 (76×96) — wird für zusätzliche Oberflächenelemente verwendet.
 
-Wähle ein lokales Bild von deinem Computer oder ein Webbild aus dem Internet. Du kannst auch eine lokale Bilddatei oder einen Web-Bildlink per Drag &amp; Drop in diesen Bereich ziehen.</value>
+Wähle ein lokales Bild von deinem Computer oder ein Webbild aus dem Internet. Du kannst auch eine Bilddatei oder einen Link hierher ziehen oder ein Bild mit Strg+V einfügen.</value>
   </data>
   <data name="WEBDIALOG_TITLE" xml:space="preserve">
     <value>Bild aus Web laden</value>
@@ -417,7 +417,7 @@ Stelle sicher, dass das richtige Spiel ausgewählt ist.</value>
   <data name="HINT_WASTE_SML" xml:space="preserve">
     <value>Portrait (256×256) — wird für Charakterportraits verwendet.
 
-Wähle ein lokales Bild von deinem Computer oder ein Webbild aus dem Internet. Du kannst auch eine lokale Bilddatei oder einen Web-Bildlink per Drag &amp; Drop in diesen Bereich ziehen.</value>
+Wähle ein lokales Bild von deinem Computer oder ein Webbild aus dem Internet. Du kannst auch eine Bilddatei oder einen Link hierher ziehen oder ein Bild mit Strg+V einfügen.</value>
   </data>
   <data name="WEBDIALOG_ERR_EMPTY_URL" xml:space="preserve">
     <value>Bitte gib eine Webadresse ein, bevor du auf Laden klickst.</value>
@@ -524,4 +524,5 @@ mit Namen ✎</value>
   </data>
   <data name="SIDE_BY_SIDE" xml:space="preserve"><value>Nebeneinander</value></data>
   <data name="SINGLE_VIEW" xml:space="preserve"><value>Einzelansicht</value></data>
+  <data name="HINT_PREVIEW_PASTE" xml:space="preserve"><value>Ziehen zum Verschieben, Mausrad zum Zoomen. Ein kopiertes Bild mit Strg+V hier einfügen.</value></data>
 </root>

@@ -29,7 +29,7 @@ The C# sources use language version 7.3 (`LangVersion`), so newer syntax such as
 | Side-by-side editor | `sources/SideBySideEditor.cs`. The constructor calls `InitializeSideBySideEditor`, which places a `ViewSwitch` above the crop panel. In side-by-side mode, `OpenComparison` puts one `ComparisonPane` per slot in a `ComparisonRow` that uses a single shared scale. Each pane edits the bounds of the single view's `PicKing*` picture, so switching views and Create use the same crop. Wasteland 3 (`l`) has only one slot and hides the switch. `DrawCropFrame` and `DrawLegendFrame` draw the titled frame legends in both views. |
 | Icons | `sources/UiIcons.cs` draws vector icons for the zoom buttons and the view switch. Bebas Neue has no emoji, and GDI does not fall back to another font for missing glyphs. `UiIcons.Attach` clears a button's `Text` and paints the icon in its `ForeColor`. |
 | Gallery and pack import | `LoadGalleryImages`, `LoadArchiveThumbnails`, and `ExtractPortraitsFromArchive` in `Functions.cs` select game-specific loaders and writers. ZIP uses framework compression. RAR and 7z use SharpCompress, with an optional native 7-Zip path for 7z. Preserve cancellation and UI-thread dispatch when changing thumbnail loading. |
-| Game definitions and discovery | `Variables.cs` declares the seven profiles using `sources/GameTypeClass.cs`. `sources/SystemWorks.cs` contains install detection, native 7-Zip discovery, filesystem helpers, and font registration. |
+| Game definitions and discovery | `resources/games.json`, embedded as `PortraitManager.games.json`, holds the seven profiles. `sources/GameProfiles.cs` loads it with `DataContractJsonSerializer` into the `GameTypes` dictionary in `Variables.cs`, using `sources/GameTypeClass.cs`. See [Game profiles](#game-profiles). `sources/SystemWorks.cs` contains install detection, native 7-Zip discovery, filesystem helpers, and font registration. |
 | Dialogs | `forms/` contains the web-image and name dialogs, confirmation and message dialogs, and the creation notification. Each has its own designer and resource file. |
 | Resources and preferences | `properties/Resources.resx` links application artwork and fonts in `resources/`. Edit UI strings in the neutral, German, and Russian `TextVariables*.resx` files together. Regenerate the corresponding designer when adding a resource key. `CoreSettings.settings` defines the persisted game ID, path, language, window width (`WindowWidth`), and default size (`LargeInterface`). |
 | Documentation and historical assets | `README.md` describes the game workflows and portrait sizes. Version 1.5 has been released. Log user-facing changes as short bullets under the `1.5.1 (in development)` changelog entry, and do not edit the entries of released versions. `media/` holds listing and README images. `deprecated/` contains historical assets. |
@@ -48,7 +48,19 @@ The single-character IDs are persisted settings. Use the existing mapping when r
 
 Gallery entries can represent a directory or a filename prefix. Follow the selected game and gallery tab when resolving a target for Change, Clone, or Delete. Companion and NPC editing can involve both first-edit `.backup` files and mod-provided default portraits.
 
-Each crop slot's aspect ratio comes from the profile's `LARGE_AR`, `MEDIUM_AR`, `SMALL_AR`, and `SML2_AR` (height / width) in `Variables.cs`. `AdjustPortraitPanelAspect` in `Functions.cs` sizes the crop frame to exactly that shape, so the frame shows what will be saved. A frame that would be wider than its table cell is narrowed and shortened to match. Owlcat games save with `PortraitCrop.SaveFillCrop`; Obsidian and inXile games with `PortraitCrop.SaveUniformCrop`.
+Each crop slot's aspect ratio comes from the slot's `aspect` (height / width) in `resources/games.json`, exposed as `LARGE_AR`, `MEDIUM_AR`, `SMALL_AR`, and `SML2_AR`. `AdjustPortraitPanelAspect` in `Functions.cs` sizes the crop frame to exactly that shape, so the frame shows what will be saved. A frame that would be wider than its table cell is narrowed and shortened to match. Owlcat games save with `PortraitCrop.SaveFillCrop`; Obsidian and inXile games with `PortraitCrop.SaveUniformCrop`.
+
+## Game profiles
+
+`resources/games.json` describes each game. Outside each game's `reference` block, the app reads every field:
+
+- Names, window title, colors, and artwork and text keys. `Resources` and `TextVariables` resolve the keys.
+- The install detection method, the player portrait folder, the layout, and the crop mode (`fill` or `uniform`). Also the side-by-side flag and the title font size.
+- Each slot: its file name or suffix, output size, `aspect`, single-view frame height, hint key, and tab key.
+
+Create, created-file validation, the crop frames, the slot hints and tabs, the side-by-side previews, and the start-page texts read these fields. The gallery, import, extraction, backup, and companion code still branch on the game ID. The `reference` block records what that code does for each game. The app does not read `reference`, so update it whenever you change that code. The `LabelStartXXX_Click` handlers also set the title font sizes directly.
+
+A new game still needs a start-menu button, artwork in `Resources.resx`, its texts in all three `TextVariables*.resx` files, and a review of every `_gameSelected` branch. A new Owlcat game with the Rogue Trader layout would mostly need the same branches as `r`.
 
 ## Window sizing
 

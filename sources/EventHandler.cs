@@ -1465,7 +1465,7 @@ namespace PortraitManager
 
         private void LabelCreatePortrait_MouseLeave(object sender, EventArgs e)
         {
-            LabelCreatePortrait.Text = LabelCreatePortrait.Text.Replace(TextVariables.MENU_HOVER_MARKER, "");
+            LabelCreatePortrait.Text = UiIcons.WithoutLeadingIcon(LabelCreatePortrait.Text);
             LabelCreatePortrait.ForeColor = Color.White;
         }
 
@@ -1477,7 +1477,7 @@ namespace PortraitManager
 
         private void LabelExtract_MouseLeave(object sender, EventArgs e)
         {
-            LabelExtract.Text = LabelExtract.Text.Replace(TextVariables.MENU_HOVER_MARKER, "");
+            LabelExtract.Text = UiIcons.WithoutLeadingIcon(LabelExtract.Text);
             LabelExtract.ForeColor = Color.White;
         }
 
@@ -1489,7 +1489,7 @@ namespace PortraitManager
 
         private void LabelBrowse_MouseLeave(object sender, EventArgs e)
         {
-            LabelBrowse.Text = LabelBrowse.Text.Replace(TextVariables.MENU_HOVER_MARKER, "");
+            LabelBrowse.Text = UiIcons.WithoutLeadingIcon(LabelBrowse.Text);
             LabelBrowse.ForeColor = Color.White;
         }
 
@@ -1512,7 +1512,7 @@ namespace PortraitManager
 
         private void LabelSettingsPage_MouseLeave(object sender, EventArgs e)
         {
-            LabelSettingsPage.Text = LabelSettingsPage.Text.Replace(TextVariables.MENU_HOVER_MARKER, "");
+            LabelSettingsPage.Text = UiIcons.WithoutLeadingIcon(LabelSettingsPage.Text);
             LabelSettingsPage.ForeColor = Color.White;
         }
 
@@ -1524,7 +1524,7 @@ namespace PortraitManager
 
         private void LabelExit_MouseLeave(object sender, EventArgs e)
         {
-            LabelExit.Text = LabelExit.Text.Replace(TextVariables.MENU_HOVER_MARKER, "");
+            LabelExit.Text = UiIcons.WithoutLeadingIcon(LabelExit.Text);
             LabelExit.ForeColor = Color.White;
         }
 

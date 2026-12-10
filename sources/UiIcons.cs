@@ -1,4 +1,4 @@
-/*
+﻿/*
     Zeight Portrait Manager
     Vector icons drawn at the control's current size, so they stay sharp at every window
     scale and follow the theme colors. The theme font (BebasNeue) has no emoji, and GDI
@@ -11,7 +11,7 @@ using System.Windows.Forms;
 
 namespace PortraitManager
 {
-    internal enum UiIcon { ZoomIn, ZoomOut, ZoomReset, SingleView, SideBySide, Magnify, Folder, Globe, Refresh, ExtractAll, ExtractSelected }
+    internal enum UiIcon { ZoomIn, ZoomOut, ZoomReset, SingleView, SideBySide, Magnify, Folder, Globe, Refresh, ExtractAll, ExtractSelected, FullLength, HalfLength, Head, HeadAlt, MenuMarker }
 
     internal static class UiIcons
     {
@@ -60,6 +60,15 @@ namespace PortraitManager
                     case UiIcon.ExtractAll:
                     case UiIcon.ExtractSelected:
                         Quadrants(g, pen, brush, box, icon == UiIcon.ExtractAll);
+                        break;
+                    case UiIcon.FullLength:
+                    case UiIcon.HalfLength:
+                    case UiIcon.Head:
+                    case UiIcon.HeadAlt:
+                        Person(g, pen, brush, bounds, fill, icon);
+                        break;
+                    case UiIcon.MenuMarker:
+                        Marker(g, pen, brush, box);
                         break;
                 }
             }
@@ -226,6 +235,196 @@ namespace PortraitManager
                     if (all || row != col) g.FillRectangle(brush, r);
                     else g.DrawRectangle(pen, r.X + inset, r.Y + inset, r.Width - 2 * inset, r.Height - 2 * inset);
                 }
+        }
+
+        // A portrait frame with a figure seen from ever closer: full length (⍞), half length (⌻),
+        // the head (⌼), and the head in a double frame for a second small slot (▣).
+        // Uses the full height of the bounds, the frame being taller than wide.
+        private static void Person(Graphics g, Pen pen, Brush brush, Rectangle bounds, float fill, UiIcon icon)
+        {
+            float h = bounds.Height * fill, w = h * 0.76f;
+            if (w > bounds.Width * fill) { w = bounds.Width * fill; h = w / 0.76f; }
+            if (h < 6) return;
+            float stroke = Math.Max(1f, h * 0.075f);
+            pen.Width = stroke;
+            var frame = new RectangleF(bounds.X + (bounds.Width - w) / 2f + stroke / 2f, bounds.Y + (bounds.Height - h) / 2f + stroke / 2f,
+                                       w - stroke, h - stroke);
+            using (var path = Rounded(frame, Math.Max(1f, h * 0.08f))) g.DrawPath(pen, path);
+
+            var inner = RectangleF.Inflate(frame, -stroke * 1.25f, -stroke * 1.25f);
+            if (icon == UiIcon.HeadAlt)
+            {
+                using (var thin = (Pen)pen.Clone())
+                {
+                    thin.Width = stroke * 0.6f;
+                    g.DrawRectangle(thin, inner.X, inner.Y, inner.Width, inner.Height);
+                }
+                inner = RectangleF.Inflate(inner, -stroke * 1.1f, -stroke * 1.1f);
+            }
+            if (inner.Height < 3) return;
+
+            // The figure in units of its height: head on top, torso, two legs.
+            float scale, top;
+            switch (icon)
+            {
+                case UiIcon.FullLength: scale = inner.Height * 0.9f; top = inner.Height * 0.06f; break;
+                case UiIcon.HalfLength: scale = inner.Height * 1.5f; top = inner.Height * 0.12f; break;
+                default: scale = inner.Height * 3f; top = inner.Height * 0.1f; break;
+            }
+            float cx = inner.X + inner.Width / 2f, y0 = inner.Y + top;
+            var state = g.Save();
+            g.SetClip(inner);
+            float headR = 0.12f * scale;
+            g.FillEllipse(brush, cx - headR, y0, 2 * headR, 2 * headR);
+            float torsoTop = y0 + 0.27f * scale, torsoW = 0.5f * scale;
+            float torsoH = (icon == UiIcon.FullLength ? 0.36f : 0.6f) * scale;
+            float r = Math.Min(torsoW * 0.36f, torsoH / 2f);
+            using (var torso = new GraphicsPath())
+            {
+                var t = new RectangleF(cx - torsoW / 2f, torsoTop, torsoW, torsoH);
+                torso.AddArc(t.X, t.Y, 2 * r, 2 * r, 180, 90);
+                torso.AddArc(t.Right - 2 * r, t.Y, 2 * r, 2 * r, 270, 90);
+                torso.AddLine(t.Right, t.Y + r, t.Right, t.Bottom);
+                torso.AddLine(t.Right, t.Bottom, t.X, t.Bottom);
+                torso.CloseFigure();
+                g.FillPath(brush, torso);
+            }
+            if (icon == UiIcon.FullLength)
+            {
+                float legTop = torsoTop + torsoH - 0.01f * scale, legW = 0.17f * scale, gap = 0.05f * scale;
+                float legH = y0 + 0.99f * scale - legTop;
+                g.FillRectangle(brush, cx - gap / 2f - legW, legTop, legW, legH);
+                g.FillRectangle(brush, cx + gap / 2f, legTop, legW, legH);
+            }
+            g.Restore(state);
+        }
+
+        // A diamond outline holding a smaller filled diamond (◈).
+        private static void Marker(Graphics g, Pen pen, Brush brush, RectangleF box)
+        {
+            float s = box.Width, cx = box.X + s / 2f, cy = box.Y + s / 2f;
+            pen.Width = Math.Max(1.2f, s * 0.1f);
+            float r = s / 2f - pen.Width / 2f, k = r * 0.42f;
+            g.DrawPolygon(pen, new[] { new PointF(cx, cy - r), new PointF(cx + r, cy), new PointF(cx, cy + r), new PointF(cx - r, cy) });
+            g.FillPolygon(brush, new[] { new PointF(cx, cy - k), new PointF(cx + k, cy), new PointF(cx, cy + k), new PointF(cx - k, cy) });
+        }
+
+        // ---- An icon before the text ------------------------------------------------------------
+        // The slot tabs ("⍞ Full") and the hovered menu items ("◈BROWSE") start with a symbol that
+        // only font fallback draws. An attached label swaps that symbol for blank space, which it
+        // still lays out and draws as text, and a vector icon is painted in that space.
+
+        private static readonly System.Collections.Generic.Dictionary<Control, UiIcon> Leading =
+            new System.Collections.Generic.Dictionary<Control, UiIcon>();
+
+        internal static UiIcon? IconForSymbol(char symbol)
+        {
+            switch (symbol)
+            {
+                case '⍞': return UiIcon.FullLength;
+                case '⌻': return UiIcon.HalfLength;
+                case '⌼': return UiIcon.Head;
+                case '▣': return UiIcon.HeadAlt;
+                case '◈': return UiIcon.MenuMarker;
+                default: return null;
+            }
+        }
+
+        // The words of a label without its leading symbol or the blank space that replaced it.
+        internal static string WithoutLeadingIcon(string text) =>
+            (text ?? string.Empty).TrimStart('⍞', '⌻', '⌼', '▣', '◈', ' ', ' ', ' ');
+
+        public static void AttachLeading(Label label)
+        {
+            label.TextChanged -= SwapLeadingSymbol;
+            label.TextChanged += SwapLeadingSymbol;
+            label.Paint -= PaintLeading;
+            label.Paint += PaintLeading;
+            label.FontChanged -= RefreshGap;
+            label.FontChanged += RefreshGap;
+            label.Disposed -= ForgetLeading;
+            label.Disposed += ForgetLeading;
+            SwapLeadingSymbol(label, EventArgs.Empty);
+        }
+
+        private static void ForgetLeading(object sender, EventArgs e) => Leading.Remove((Control)sender);
+
+        private static void SwapLeadingSymbol(object sender, EventArgs e)
+        {
+            var label = (Label)sender;
+            string text = label.Text ?? string.Empty;
+            UiIcon? icon = text.Length > 0 ? IconForSymbol(text[0]) : null;
+            if (icon == null)
+            {
+                if (!text.StartsWith(" ", StringComparison.Ordinal)) Leading.Remove(label);
+                return;
+            }
+            Leading[label] = icon.Value;
+            string rest = WithoutLeadingIcon(text);
+            label.AccessibleName = rest;
+            label.Text = GapFor(label.Font) + rest;   // raises TextChanged again; the blank space is not a symbol
+        }
+
+        // The cyrillic theme font has wider spaces than the latin one; the space keeps about 1.1 em either way.
+        private static string GapFor(Font font)
+        {
+            const TextFormatFlags tight = TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine;
+            int space = TextRenderer.MeasureText(" a", font, Size.Empty, tight).Width - TextRenderer.MeasureText("a", font, Size.Empty, tight).Width;
+            float em = font.SizeInPoints * 96f / 72f;
+            int count = space <= 0 ? 5 : (int)Math.Ceiling(em * 1.08f / space);
+            return new string(' ', Math.Max(2, Math.Min(12, count)));
+        }
+
+        // The window scale changes the font, but not the share of a space in it; a new family can.
+        private static void RefreshGap(object sender, EventArgs e)
+        {
+            var label = (Label)sender;
+            if (!Leading.ContainsKey(label)) return;
+            string gap = GapFor(label.Font);
+            string rest = WithoutLeadingIcon(label.Text);
+            if (label.Text != gap + rest) label.Text = gap + rest;
+        }
+
+        private static void PaintLeading(object sender, PaintEventArgs e)
+        {
+            var label = (Label)sender;
+            if (!Leading.TryGetValue(label, out UiIcon icon)) return;
+            string rest = WithoutLeadingIcon(label.Text);
+            if (rest.Length == label.Text.Length) return;
+            Graphics g = e.Graphics;
+            Font font = label.Font;
+            const TextFormatFlags tight = TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine;
+            const TextFormatFlags padded = TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine;
+            int full = TextRenderer.MeasureText(g, label.Text, font, Size.Empty, tight).Width;
+            int words = rest.Length == 0 ? 0 : TextRenderer.MeasureText(g, rest, font, Size.Empty, tight).Width;
+            int gap = full - words;
+            int sidePad = (TextRenderer.MeasureText(g, label.Text, font, Size.Empty, padded).Width - full) / 2;
+
+            var area = new Rectangle(label.Padding.Left, label.Padding.Top,
+                                     label.ClientSize.Width - label.Padding.Horizontal, label.ClientSize.Height - label.Padding.Vertical);
+            const ContentAlignment center = ContentAlignment.TopCenter | ContentAlignment.MiddleCenter | ContentAlignment.BottomCenter;
+            const ContentAlignment right = ContentAlignment.TopRight | ContentAlignment.MiddleRight | ContentAlignment.BottomRight;
+            const ContentAlignment middle = ContentAlignment.MiddleLeft | ContentAlignment.MiddleCenter | ContentAlignment.MiddleRight;
+            const ContentAlignment bottom = ContentAlignment.BottomLeft | ContentAlignment.BottomCenter | ContentAlignment.BottomRight;
+            ContentAlignment a = label.TextAlign;
+            int x = (a & center) != 0 ? area.X + (area.Width - full) / 2
+                  : (a & right) != 0 ? area.Right - sidePad - full
+                  : area.X + sidePad;
+            int lineTop = (a & middle) != 0 ? area.Y + (area.Height - font.Height) / 2
+                        : (a & bottom) != 0 ? area.Bottom - font.Height
+                        : area.Y;
+
+            // Center the icon on the capitals, as for a trailing icon.
+            float em = font.SizeInPoints * g.DpiY / 72f;
+            FontFamily family = font.FontFamily;
+            float ascent = em * family.GetCellAscent(font.Style) / family.GetEmHeight(font.Style);
+            float centerY = lineTop + ascent - em * 0.35f;
+            // The icon takes most of the space; the rest separates it from the words.
+            int room = (int)Math.Round(gap * 0.86f);
+            int size = Math.Min(room, (int)Math.Round(em * (icon == UiIcon.MenuMarker ? 0.62f : 0.92f)));
+            int iconX = x + (room - size) / 2;
+            var iconBounds = new Rectangle(iconX, (int)Math.Round(centerY - size / 2f), size, size);
+            Draw(g, icon, iconBounds, label.ForeColor, 1f);
         }
 
         // ---- Text followed by an icon -------------------------------------------------------------

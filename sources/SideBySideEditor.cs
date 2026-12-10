@@ -213,7 +213,7 @@ namespace PortraitManager
             int top = crop.Top - titleHeight / 2 - LegendGap;
             int bottom = crop.Bottom + sizeHeight / 2 + LegendGap;
             var frame = Rectangle.FromLTRB(crop.Left - FrameInset, top, crop.Right + FrameInset, bottom);
-            string title = tab.Text.TrimStart('⍞', '⌻', '⌼', '▣', ' ');
+            string title = UiIcons.WithoutLeadingIcon(tab.Text);
             DrawLegendFrame(e.Graphics, frame, title, titleFont, SizeLegend(output, (double)crop.Height / output.Height), sizeFont, game.ForeColor);
         }
 
@@ -402,7 +402,7 @@ namespace PortraitManager
             {
                 BackColor = game.BackColor;
                 ForeColor = game.ForeColor;
-                _title = _tab.Text.TrimStart('⍞', '⌻', '⌼', '▣', ' ');
+                _title = UiIcons.WithoutLeadingIcon(_tab.Text);
                 // Fonts are assigned to controls so ReleaseUnusedUiFonts keeps them alive for OnPaint.
                 Font = _editor.LegendTitleFont;
                 _canvas.Font = _editor.LegendSizeFont;

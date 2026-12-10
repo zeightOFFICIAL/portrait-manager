@@ -314,6 +314,10 @@ namespace PortraitManager
             foreach (var btn in webLocalButtons)
                 if (btn != null) UiIcons.AttachText(btn, btn.Name.IndexOf("Web", StringComparison.OrdinalIgnoreCase) >= 0 ? UiIcon.Globe : UiIcon.Folder);
             UiIcons.AttachText(LabelSelectPathChoosePath, UiIcon.Folder);
+            // Slot tabs (⍞ ⌻ ⌼ ▣) and the menu's hover marker (◈) start with a symbol: a vector icon replaces it.
+            foreach (var leading in new[] { LabelKingCreatePortraitLarge, LabelKingCreatePortraitMedium, LabelKingCreatePortraitSmall,
+                                            LabelKingCreatePortraitSml2, LabelCreatePortrait, LabelExtract, LabelBrowse, LabelSettingsPage, LabelExit })
+                UiIcons.AttachLeading(leading);
             UiIcons.AttachText(LabelSelectPathResetPath, UiIcon.Refresh);
             UiIcons.AttachText(ButtonGalleryShowFolder, UiIcon.Folder);
             UiIcons.AttachText(ButtonExtractShowFolder, UiIcon.Folder);

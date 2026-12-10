@@ -211,6 +211,7 @@ Small technical notes that aren't covered above, but worth knowing if something 
     * The right-hand buttons of Create, Gallery and Extract are now separate islands; the view switch and the gallery help sit on top of them
     * Gallery actions stay visible, dimmed until a portrait is selected, and the gallery fills its width with larger previews
     * Portrait hints show their instructions in plain text, and folder, web and extract buttons use vector icons
+    * Portrait tabs and the main menu's hover marker use vector icons; the tab icons show how close each slot frames the character
     * Pack names no longer cover the previews on Extract, messages and questions have a title, and the creation notice matches the dialogs
 * 1.5 (current)
     * Major visual, conceptual and functional overhaul

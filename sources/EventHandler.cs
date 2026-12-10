@@ -3063,7 +3063,6 @@ namespace PortraitManager
             catch { gameFore = Color.White; gameBack = Color.FromArgb(12, 12, 12); }
 
             string title = TextVariables.BUTTON_SELECT_ARCHIVE;
-            string folderIcon = "\U0001F4C1";
             string hint = TextVariables.EXTRACT_HINT_OVERLAY;
             string hintSub = TextVariables.EXTRACT_HINT_SUB;
 
@@ -3071,11 +3070,12 @@ namespace PortraitManager
             using (Font hintFont = new Font(_fontCollection.Families[0], 12 * UiScale))
             using (Font hintSubFont = new Font(_fontCollection.Families[0], 9 * UiScale))
             {
-                string titleLine = title + "\n" + folderIcon;
                 TextFormatFlags tf = TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter;
 
-                Size titleSize = TextRenderer.MeasureText(e.Graphics, titleLine, titleFont,
-                    new Size(rect.Width, 0), tf);
+                // The title, then a folder icon a line below it (it was a 📁 emoji on a second line).
+                Size titleTextSize = TextRenderer.MeasureText(e.Graphics, title, titleFont, new Size(rect.Width, 0), tf);
+                int folderSize = (int)Math.Round(titleFont.Height * 0.8f);
+                Size titleSize = new Size(titleTextSize.Width, titleTextSize.Height + titleFont.Height);
                 Size hintSize = TextRenderer.MeasureText(e.Graphics, hint, hintFont,
                     new Size(rect.Width, 0), tf);
                 Size hintSubSize = TextRenderer.MeasureText(e.Graphics, hintSub, hintSubFont,
@@ -3086,11 +3086,14 @@ namespace PortraitManager
 
                 Color titleColor = _overlayHovered ? gameFore : Color.White;
 
-                Rectangle titleRect = new Rectangle(0, yStart, rect.Width, titleSize.Height);
-                TextRenderer.DrawText(e.Graphics, titleLine, titleFont, titleRect, titleColor, tf);
+                Rectangle titleRect = new Rectangle(0, yStart, rect.Width, titleTextSize.Height);
+                TextRenderer.DrawText(e.Graphics, title, titleFont, titleRect, titleColor, tf);
+                var folderRect = new Rectangle((rect.Width - folderSize) / 2,
+                    yStart + titleTextSize.Height + (titleFont.Height - folderSize) / 2, folderSize, folderSize);
+                UiIcons.Draw(e.Graphics, UiIcon.Folder, folderRect, titleColor, 0.8f);
 
                 Rectangle hintRect = new Rectangle(0, yStart + titleSize.Height + 16, rect.Width, hintSize.Height);
-                TextRenderer.DrawText(e.Graphics, hint, hintFont, hintRect, Color.Gray, tf);
+                UiIcons.DrawCenteredLine(e.Graphics, hint, hintFont, hintRect, Color.Gray);
 
                 Rectangle hintSubRect = new Rectangle(0, yStart + titleSize.Height + 16 + hintSize.Height + 6,
                     rect.Width, hintSubSize.Height);

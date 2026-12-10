@@ -64,6 +64,7 @@ namespace PortraitManager.forms
                 ButtonCancel.Font = new Font(family, 14f);
             }
             catch { }
+            MyMessageDialog.FitTextBorder(PanelTextBorder, TextBoxName);
         }
 
         private void TextInit()

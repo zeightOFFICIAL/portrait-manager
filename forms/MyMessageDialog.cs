@@ -42,6 +42,20 @@ namespace PortraitManager.forms
             Focus();
         }
 
+        // The name and web dialogs wrap their text box in a 1 px white frame. A single-line text box
+        // is as tall as its font needs, taller than the designed frame, which cut off its bottom edge;
+        // the frame follows the box instead, including when the dialog is scaled with the window.
+        internal static void FitTextBorder(Panel frame, TextBox box)
+        {
+            void Fit()
+            {
+                frame.Padding = new Padding(1);
+                frame.Height = box.PreferredHeight + 2;
+            }
+            box.FontChanged += (s, e) => Fit();
+            Fit();
+        }
+
         // Title, body, buttons, as in the name and web dialogs: a title row in the theme font is
         // put above the root table's rows, and the dialog grows by its height so the body keeps its room.
         internal static void InsertTitle(Form dialog, TableLayoutPanel root, string text, FontFamily family)

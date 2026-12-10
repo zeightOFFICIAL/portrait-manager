@@ -323,9 +323,16 @@ namespace PortraitManager
             UiIcons.AttachText(ButtonExtractShowFolder, UiIcon.Folder);
             UiIcons.AttachText(ButtonExtractAll, UiIcon.ExtractAll);
             UiIcons.AttachText(ButtonExtractSelected, UiIcon.ExtractSelected);
-            // Gallery actions are dimmed, not hidden, until a card is selected.
-            foreach (var action in new Button[] { ButtonGalleryClone, ButtonGalleryChange, ButtonGalleryDelete })
-                UiIcons.AttachText(action, null);
+            // "< Back", "Create +", "with name ✎", "Clone >", "Delete ✕": the symbol becomes a vector icon.
+            // Gallery actions are also dimmed, not hidden, until a card is selected.
+            foreach (var action in new Button[] { ButtonGalleryClone, ButtonGalleryChange, ButtonGalleryDelete,
+                                                  ButtonGalleryBack, ButtonExtractBack, ButtonKingBackToPathfinder,
+                                                  ButtonKingCreateNewPortrait, ButtonKingCustomName })
+                UiIcons.AttachText(action);
+            // The path page's arrows were ❮ ❯ in a system font.
+            UiIcons.Attach(LabelSelectPathBackToStart, UiIcon.ChevronLeft,
+                           UiIcons.WithoutLeadingSymbol(TextVariables.BUTTON_BACK_TO_PATHFINDER, out _), 1f);
+            UiIcons.Attach(LabelSelectPathNextToMain, UiIcon.ChevronRight, null, 1f);
 
             // Zoom buttons draw vector icons (UiIcons): the theme font has no emoji glyphs.
             foreach (var zb in new Button[] { ButtonKingLrgZoomIn, ButtonKingMedZoomIn, ButtonKingSmlZoomIn, ButtonKingSml2ZoomIn })

@@ -68,6 +68,7 @@ namespace PortraitManager.forms
         private void TextInit(string displayName)
         {
             LabelTitle.Text = TextVariables.TOAST_TITLE;
+            UiIcons.AttachLeading(LabelTitle);   // ✓ is drawn as a vector check mark
             LabelInfo.Text = TextVariables.TOAST_INFO;
             LinkLabelOpenFolder.Text = TextVariables.TOAST_OPEN_FOLDER;
             LabelName.Text = string.Format(TextVariables.TOAST_NAME_PREFIX, displayName);

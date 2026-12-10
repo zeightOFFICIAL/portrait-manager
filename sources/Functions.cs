@@ -263,10 +263,37 @@ namespace PortraitManager
             // Room under the picture for a two-line name, so the name never covers the picture.
             int nameHeight = gallery ? UiPixels(60) : card.Padding.Vertical + 2 * card.Font.Height + card.Font.Height / 2 + 6;
             card.Size = new Size(cardWidth, thumb.Height + nameHeight);
+            if (!gallery && !_extractCentered)
+            {
+                _extractCentered = true;
+                FlowLayoutPanelExtract.Layout += (s, e) => CenterExtractColumns();
+            }
             if (card.Image?.Size == thumb) return;
             Image old = card.Image;
             card.Image = new Bitmap(source, thumb);
             old?.Dispose();
+        }
+
+        // Pack cards keep a fixed width, so a row leaves spare room; it is split on both sides, as the
+        // gallery centers its grid. Uses the client width, which excludes a visible scroll bar.
+        private bool _extractCentered;
+
+        private void CenterExtractColumns()
+        {
+            Control first = null;
+            foreach (Control c in FlowLayoutPanelExtract.Controls)
+                if (c is CheckBox) { first = c; break; }
+            int left = 0;
+            if (first != null)
+            {
+                int client = FlowLayoutPanelExtract.ClientSize.Width, outer = first.Width + first.Margin.Horizontal;
+                int columns = Math.Max(1, client / Math.Max(1, outer));
+                // The bar is hidden (ShowScrollBar) yet may still be taken out of the client width:
+                // center on the full width when the row still fits beside it.
+                left = Math.Max(0, Math.Min((FlowLayoutPanelExtract.Width - columns * outer) / 2, client - columns * outer));
+            }
+            Padding p = FlowLayoutPanelExtract.Padding;
+            if (p.Left != left) FlowLayoutPanelExtract.Padding = new Padding(left, p.Top, 0, p.Bottom);
         }
 
         private void ResizeThumbnailCards()

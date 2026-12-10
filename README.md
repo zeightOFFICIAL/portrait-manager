@@ -212,6 +212,8 @@ Small technical notes that aren't covered above, but worth knowing if something 
     * Gallery actions stay visible, dimmed until a portrait is selected, and the gallery fills its width with larger previews
     * Portrait hints show their instructions in plain text, and folder, web and extract buttons use vector icons
     * Portrait tabs and the main menu's hover marker use vector icons; the tab icons show how close each slot frames the character
+    * Back, Create, Clone, Change and Delete buttons, the path page arrows, the pack overlay and the creation notice draw vector icons instead of text symbols
+    * "Create with name" fits at the smallest window size, the name and web dialogs show the full input frame, and pack previews are centered
     * Pack names no longer cover the previews on Extract, messages and questions have a title, and the creation notice matches the dialogs
 * 1.5 (current)
     * Major visual, conceptual and functional overhaul

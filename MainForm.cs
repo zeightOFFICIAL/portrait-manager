@@ -466,20 +466,18 @@ namespace PortraitManager
             ButtonKingAction_Create_Click(sender, e);
         }
 
-        // The "?" island at the top of the right column on the Gallery, Create and Extract pages:
-        // a fixed design height (scaled with the window) stretched to the column width. Runs before
-        // InitializeWindowSize, so the new rows and sizes are recorded and scaled like designed ones.
+        // The "?" island at the bottom of the right column on the Gallery, Create and Extract pages,
+        // under Back: a fixed design height (scaled with the window) stretched to the column width.
+        // Runs before InitializeWindowSize, so the new rows and sizes are recorded and scaled like
+        // designed ones. The rows above keep their indices.
         private void HelpButtonsInit()
         {
             _galleryHelpButton = NewHelpButton("ButtonGalleryHelp", () => GetGalleryHelpText(_gameSelected));
-            LayoutGalleryRight.Controls.Add(_galleryHelpButton, 0, 0);
-
-            // Create: above the view switch. Extract: above Extract everything; its row heights are
-            // set by index elsewhere, which is why those indices start at 1 (ExtractRow).
+            AppendBottomRow(LayoutGalleryRight, _galleryHelpButton);
             _createHelpButton = NewHelpButton("ButtonCreateHelp", () => TextVariables.CREATE_HELP);
-            InsertTopRow(LayoutKingRight, _createHelpButton);
+            AppendBottomRow(LayoutKingRight, _createHelpButton);
             _extractHelpButton = NewHelpButton("ButtonExtractHelp", () => TextVariables.EXTRACT_HELP);
-            InsertTopRow(LayoutExtractRight, _extractHelpButton);
+            AppendBottomRow(LayoutExtractRight, _extractHelpButton);
         }
 
         private Button NewHelpButton(string name, Func<string> text)
@@ -488,8 +486,8 @@ namespace PortraitManager
             {
                 Name = name,
                 Size = new Size(140, 40),
-                Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Top,
-                Margin = new Padding(0, 0, 0, 8),
+                Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Bottom,
+                Margin = new Padding(0, 8, 0, 0),   // the gap to the island above it
                 Text = "?",
                 AccessibleName = "?",
                 Font = UiFont(_fontCollection.Families[0], 21f),
@@ -511,23 +509,16 @@ namespace PortraitManager
             return button;
         }
 
-        // Adds an AutoSize row above the table's rows and puts the control in it.
-        private static void InsertTopRow(TableLayoutPanel table, Control control)
+        // Adds an AutoSize row under the table's rows and puts the control in it.
+        private static void AppendBottomRow(TableLayoutPanel table, Control control)
         {
             table.SuspendLayout();
-            var placed = new List<Control>();
-            foreach (Control c in table.Controls) placed.Add(c);
-            placed.Sort((a, b) => table.GetRow(b).CompareTo(table.GetRow(a)));   // bottom row first
+            int row = table.RowCount;
             table.RowCount++;
-            table.RowStyles.Insert(0, new RowStyle(SizeType.AutoSize));
-            foreach (Control c in placed) table.SetRow(c, table.GetRow(c) + 1);
-            table.Controls.Add(control, 0, 0);
+            table.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            table.Controls.Add(control, 0, row);
             table.ResumeLayout();
         }
-
-        // The Extract column's rows below the "?" island: 0 Extract everything, 1 Extract selected,
-        // 2 Open folder, 3 Back.
-        private RowStyle ExtractRow(int index) => LayoutExtractRight.RowStyles[index + 1];
 
         /// <summary>
         /// Switches the active UI language. Not auto-detected: the user always picks it explicitly by

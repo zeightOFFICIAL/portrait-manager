@@ -214,7 +214,8 @@ Small technical notes that aren't covered above, but worth knowing if something 
     * Portrait tabs and the main menu's hover marker use vector icons; the tab icons show how close each slot frames the character
     * Back, Create, Clone, Change and Delete buttons, the path page arrows, the pack overlay and the creation notice draw vector icons instead of text symbols
     * "Create with name" fits at the smallest window size, the name and web dialogs show the full input frame, and pack previews are centered
-    * The Create and Extract pages have a "?" button with help for the page, like the gallery
+    * The Create and Extract pages have a "?" button with help for the page, and on every page it sits at the bottom of the right column
+    * Side by side, the smaller portraits are stacked beside the large one instead of standing in one row
     * Pack names no longer cover the previews on Extract, messages and questions have a title, and the creation notice matches the dialogs
 * 1.5 (current)
     * Major visual, conceptual and functional overhaul

@@ -1735,10 +1735,10 @@ namespace PortraitManager
             ButtonExtractShowFolder.Visible = true;
             ButtonExtractShowFolder.Text = TextVariables.BUTTON_EXTRACT_OPENFOLDER;
             ButtonExtractBack.Visible = true;
-            ExtractRow(0).Height = 0;
-            ExtractRow(1).Height = 0;
-            ExtractRow(2).Height = 70;
-            ExtractRow(3).Height = 30;
+            LayoutExtractRight.RowStyles[0].Height = 0;
+            LayoutExtractRight.RowStyles[1].Height = 0;
+            LayoutExtractRight.RowStyles[2].Height = 70;
+            LayoutExtractRight.RowStyles[3].Height = 30;
             _overlayHovered = false;
             Focus();
         }
@@ -1961,10 +1961,10 @@ namespace PortraitManager
             ButtonExtractShowFolder.Visible = true;
             ButtonExtractShowFolder.Text = TextVariables.BUTTON_EXTRACT_OPENFOLDER;
             ButtonExtractBack.Visible = true;
-            ExtractRow(0).Height = 0;
-            ExtractRow(1).Height = 0;
-            ExtractRow(2).Height = 70;
-            ExtractRow(3).Height = 30;
+            LayoutExtractRight.RowStyles[0].Height = 0;
+            LayoutExtractRight.RowStyles[1].Height = 0;
+            LayoutExtractRight.RowStyles[2].Height = 70;
+            LayoutExtractRight.RowStyles[3].Height = 30;
 
             _selectedArchivePath = null;
             ClearArchiveEntries();

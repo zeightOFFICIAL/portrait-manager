@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -119,19 +120,54 @@ namespace PortraitManager
             area.Height -= _comparisonRow.ScaleLineHeight;
             if (area.Width <= 0 || area.Height <= 0) return;
 
-            int RowWidth(double scale)
+            // Two columns: the largest slot on the left, the others stacked on the right, largest
+            // first. Slots that write the same size (Deadfire's two small portraits) share a line.
+            // Both columns are centered vertically, so the smaller previews sit beside the middle of
+            // the large one instead of on its baseline with empty space above them.
+            var lines = new List<List<ComparisonPane>>();
+            for (int i = 1; i < panes.Length; i++)
             {
-                int total = minGap * (panes.Length - 1);
-                foreach (var pane in panes) total += pane.MeasureWidth(pane.DisplaySize(scale), scale);
-                return total;
+                if (lines.Count > 0 && lines[lines.Count - 1][0].Output == panes[i].Output) lines[lines.Count - 1].Add(panes[i]);
+                else lines.Add(new List<ComparisonPane> { panes[i] });
             }
-            int RowHeight(double scale)
+
+            Size PaneSize(ComparisonPane pane, double scale)
             {
-                int height = 0;
-                foreach (var pane in panes) height = Math.Max(height, pane.ChromeHeight + pane.DisplaySize(scale).Height);
-                return height;
+                Size display = pane.DisplaySize(scale);
+                return new Size(pane.MeasureWidth(display, scale), pane.ChromeHeight + display.Height);
             }
-            bool Fits(double scale) => RowWidth(scale) <= area.Width && RowHeight(scale) <= area.Height;
+            Size LineSize(List<ComparisonPane> line, double scale)
+            {
+                int width = minGap * (line.Count - 1), height = 0;
+                foreach (var pane in line)
+                {
+                    Size size = PaneSize(pane, scale);
+                    width += size.Width;
+                    height = Math.Max(height, size.Height);
+                }
+                return new Size(width, height);
+            }
+            Size StackSize(double scale)
+            {
+                int width = 0, height = minGap * Math.Max(0, lines.Count - 1);
+                foreach (var line in lines)
+                {
+                    Size size = LineSize(line, scale);
+                    width = Math.Max(width, size.Width);
+                    height += size.Height;
+                }
+                return new Size(width, height);
+            }
+            Size BlockSize(double scale)
+            {
+                Size left = PaneSize(panes[0], scale), right = StackSize(scale);
+                return lines.Count == 0 ? left : new Size(left.Width + minGap + right.Width, Math.Max(left.Height, right.Height));
+            }
+            bool Fits(double scale)
+            {
+                Size block = BlockSize(scale);
+                return block.Width <= area.Width && block.Height <= area.Height;
+            }
 
             double low = 0.01, high = 4.0;
             if (Fits(high)) low = high;
@@ -142,20 +178,30 @@ namespace PortraitManager
                     if (Fits(mid)) low = mid; else high = mid;
                 }
 
-            // Spread the spare width evenly around the panes (it is left over when the height
-            // limits the scale), and center the row vertically when the width limits it.
-            // Portraits stand on one baseline so their buttons form one row.
-            int spare = Math.Max(0, area.Width - RowWidth(low));
-            int gap = minGap + spare / (panes.Length + 1);
-            int x = area.X + spare / (panes.Length + 1) + (spare % (panes.Length + 1)) / 2;
-            int rowHeight = RowHeight(low);
-            int bottom = area.Y + (area.Height - rowHeight) / 2 + rowHeight;
-            foreach (var pane in panes)
+            // Spare width (left over when the height limits the scale) goes evenly to the margins
+            // and the gap between the columns; each column is centered vertically in the panel.
+            Size large = PaneSize(panes[0], low), stack = StackSize(low);
+            int columns = lines.Count == 0 ? 1 : 2;
+            int spare = Math.Max(0, area.Width - BlockSize(low).Width);
+            int margin = spare / (columns + 1);
+            int x = area.X + margin + (spare % (columns + 1)) / 2;
+            panes[0].Arrange(panes[0].DisplaySize(low), low,
+                new Rectangle(new Point(x, area.Y + (area.Height - large.Height) / 2), large));
+
+            int stackLeft = x + large.Width + minGap + margin;
+            int y = area.Y + (area.Height - stack.Height) / 2;
+            foreach (var line in lines)
             {
-                Size display = pane.DisplaySize(low);
-                var size = new Size(pane.MeasureWidth(display, low), pane.ChromeHeight + display.Height);
-                pane.Arrange(display, low, new Rectangle(new Point(x, bottom - size.Height), size));
-                x += size.Width + gap;
+                Size lineSize = LineSize(line, low);
+                int lineX = stackLeft + (stack.Width - lineSize.Width) / 2;
+                foreach (var pane in line)
+                {
+                    Size size = PaneSize(pane, low);
+                    // Panes of one line stand on its baseline, so their buttons line up.
+                    pane.Arrange(pane.DisplaySize(low), low, new Rectangle(new Point(lineX, y + lineSize.Height - size.Height), size));
+                    lineX += size.Width + minGap;
+                }
+                y += lineSize.Height + minGap;
             }
             _comparisonRow.Scale = low;
         }

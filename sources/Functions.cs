@@ -1371,10 +1371,10 @@ namespace PortraitManager
                 ButtonExtractSelected.Visible = true;
                 ButtonExtractShowFolder.Visible = true;
                 ButtonExtractShowFolder.Text = TextVariables.BUTTON_EXTRACT_OPENFOLDERS;
-                ExtractRow(0).Height = 28.57F;
-                ExtractRow(1).Height = 28.57F;
-                ExtractRow(2).Height = 28.57F;
-                ExtractRow(3).Height = 14.29F;
+                LayoutExtractRight.RowStyles[0].Height = 28.57F;
+                LayoutExtractRight.RowStyles[1].Height = 28.57F;
+                LayoutExtractRight.RowStyles[2].Height = 28.57F;
+                LayoutExtractRight.RowStyles[3].Height = 14.29F;
                 ShowScrollBar(FlowLayoutPanelExtract.Handle, 3, false);
             }
             else

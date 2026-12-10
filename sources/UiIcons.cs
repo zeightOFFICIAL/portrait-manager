@@ -34,6 +34,13 @@ namespace PortraitManager
             using (var pen = new Pen(color, stroke) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
             using (var brush = new SolidBrush(color))
             {
+                // + < > and ✕ stand for typed symbols: square ends and a sharp point, like Bebas Neue's strokes.
+                if (icon == UiIcon.ChevronLeft || icon == UiIcon.ChevronRight || icon == UiIcon.Plus || icon == UiIcon.Cross)
+                {
+                    pen.StartCap = LineCap.Flat;
+                    pen.EndCap = LineCap.Flat;
+                    pen.LineJoin = LineJoin.Miter;
+                }
                 switch (icon)
                 {
                     case UiIcon.ZoomIn:
@@ -87,7 +94,7 @@ namespace PortraitManager
                         g.DrawLine(pen, box.Right - size * 0.2f, box.Y + size * 0.2f, box.X + size * 0.2f, box.Bottom - size * 0.2f);
                         break;
                     case UiIcon.Pencil:
-                        Pencil(g, pen, box);
+                        Pencil(g, pen, brush, box);
                         break;
                     case UiIcon.Check:
                         g.DrawLines(pen, new[] { new PointF(box.X + size * 0.12f, box.Y + size * 0.55f),
@@ -147,19 +154,29 @@ namespace PortraitManager
         }
 
         // A pencil at 45°, tip at the bottom left (✎).
-        private static void Pencil(Graphics g, Pen pen, RectangleF box)
+        // A diagonal outline reads thinner than a straight one of the same width, and this icon sits in
+        // smaller text than the folder and globe, so it gets a heavier line, a wider body and a solid point.
+        private static void Pencil(Graphics g, Pen pen, Brush brush, RectangleF box)
         {
-            float s = box.Width, w = s * 0.17f;
+            float s = box.Width, w = s * 0.2f;
+            pen.Width = Math.Max(1.6f, s * 0.14f);
+            pen.LineJoin = LineJoin.Miter;
             var state = g.Save();
             g.TranslateTransform(box.X + s / 2f, box.Y + s / 2f);
             g.RotateTransform(45f);
-            float len = s * 1.1f, top = -len / 2f, tipStart = len / 2f - s * 0.28f;
+            float len = s * 1.08f, top = -len / 2f + pen.Width / 2f, tip = len / 2f, tipStart = tip - s * 0.34f;
             g.DrawPolygon(pen, new[]
             {
                 new PointF(-w, top), new PointF(w, top), new PointF(w, tipStart),
-                new PointF(0, len / 2f), new PointF(-w, tipStart),
+                new PointF(0, tip), new PointF(-w, tipStart),
             });
-            g.DrawLine(pen, -w, top + s * 0.2f, w, top + s * 0.2f);
+            g.DrawLine(pen, -w, top + s * 0.22f, w, top + s * 0.22f);
+            // The graphite: the last third of the point, filled.
+            float k = 0.38f;
+            g.FillPolygon(brush, new[]
+            {
+                new PointF(-w * k, tip - (tip - tipStart) * k), new PointF(w * k, tip - (tip - tipStart) * k), new PointF(0, tip),
+            });
             g.Restore(state);
         }
 

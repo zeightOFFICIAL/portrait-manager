@@ -71,7 +71,7 @@ namespace PortraitManager
         private PictureBox _flagEng;
         private PictureBox _flagDe;
         private PictureBox _flagRus;
-        private Button _galleryHelpButton;
+        private Button _galleryHelpButton, _createHelpButton, _extractHelpButton;
         private string _customPortraitName;
 
         private string _selectedArchivePath;
@@ -118,8 +118,8 @@ namespace PortraitManager
             Font = UiFont(Control.DefaultFont.FontFamily, Control.DefaultFont.Size);
             LabelSelectPathBackToStart.Font = UiFont(Font.FontFamily, 48);
             LabelSelectPathNextToMain.Font = LabelSelectPathBackToStart.Font;
-            if (_galleryHelpButton != null)
-                _galleryHelpButton.Font = UiFont(_fontCollection.Families[0], 21f);
+            foreach (var help in new[] { _galleryHelpButton, _createHelpButton, _extractHelpButton })
+                if (help != null) help.Font = UiFont(_fontCollection.Families[0], 21f);
 
             Font bebasNeueMainPage = ThemeFont(44),
                  bebasNeueMainPage2 = ThemeFont(30),
@@ -466,37 +466,68 @@ namespace PortraitManager
             ButtonKingAction_Create_Click(sender, e);
         }
 
-        // The first island of the gallery's right column, like the view switch on the Create page:
-        // a fixed design height (scaled with the window) stretched to the column width.
-        private void GalleryHelpButtonInit()
+        // The "?" island at the top of the right column on the Gallery, Create and Extract pages:
+        // a fixed design height (scaled with the window) stretched to the column width. Runs before
+        // InitializeWindowSize, so the new rows and sizes are recorded and scaled like designed ones.
+        private void HelpButtonsInit()
         {
-            _galleryHelpButton = new Button
+            _galleryHelpButton = NewHelpButton("ButtonGalleryHelp", () => GetGalleryHelpText(_gameSelected));
+            LayoutGalleryRight.Controls.Add(_galleryHelpButton, 0, 0);
+
+            // Create: above the view switch. Extract: above Extract everything; its row heights are
+            // set by index elsewhere, which is why those indices start at 1 (ExtractRow).
+            _createHelpButton = NewHelpButton("ButtonCreateHelp", () => TextVariables.CREATE_HELP);
+            InsertTopRow(LayoutKingRight, _createHelpButton);
+            _extractHelpButton = NewHelpButton("ButtonExtractHelp", () => TextVariables.EXTRACT_HELP);
+            InsertTopRow(LayoutExtractRight, _extractHelpButton);
+        }
+
+        private Button NewHelpButton(string name, Func<string> text)
+        {
+            var button = new Button
             {
-                Name = "ButtonGalleryHelp",
+                Name = name,
                 Size = new Size(140, 40),
                 Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Top,
                 Margin = new Padding(0, 0, 0, 8),
                 Text = "?",
+                AccessibleName = "?",
                 Font = UiFont(_fontCollection.Families[0], 21f),
                 FlatStyle = FlatStyle.Flat,
                 Cursor = Cursors.Hand,
                 TabStop = false,
             };
-            _galleryHelpButton.FlatAppearance.BorderSize = 1;
-            _galleryHelpButton.Click += GalleryHelpButton_Click;
-            _galleryHelpButton.MouseEnter += PortraitButton_MouseEnter;
-            _galleryHelpButton.MouseLeave += PortraitButton_MouseLeave;
-            LayoutGalleryRight.Controls.Add(_galleryHelpButton, 0, 0);
+            button.FlatAppearance.BorderSize = 1;
+            button.Click += (s, e) =>
+            {
+                using (var dlg = new forms.MyMessageDialog(text(), TextVariables.DIALOG_TITLE_HELP))
+                {
+                    dlg.StartPosition = FormStartPosition.CenterParent;
+                    dlg.ShowDialog(this);
+                }
+            };
+            button.MouseEnter += PortraitButton_MouseEnter;
+            button.MouseLeave += PortraitButton_MouseLeave;
+            return button;
         }
 
-        private void GalleryHelpButton_Click(object sender, EventArgs e)
+        // Adds an AutoSize row above the table's rows and puts the control in it.
+        private static void InsertTopRow(TableLayoutPanel table, Control control)
         {
-            using (var dlg = new forms.MyMessageDialog(GetGalleryHelpText(_gameSelected)))
-            {
-                dlg.StartPosition = FormStartPosition.CenterParent;
-                dlg.ShowDialog(this);
-            }
+            table.SuspendLayout();
+            var placed = new List<Control>();
+            foreach (Control c in table.Controls) placed.Add(c);
+            placed.Sort((a, b) => table.GetRow(b).CompareTo(table.GetRow(a)));   // bottom row first
+            table.RowCount++;
+            table.RowStyles.Insert(0, new RowStyle(SizeType.AutoSize));
+            foreach (Control c in placed) table.SetRow(c, table.GetRow(c) + 1);
+            table.Controls.Add(control, 0, 0);
+            table.ResumeLayout();
         }
+
+        // The Extract column's rows below the "?" island: 0 Extract everything, 1 Extract selected,
+        // 2 Open folder, 3 Back.
+        private RowStyle ExtractRow(int index) => LayoutExtractRight.RowStyles[index + 1];
 
         /// <summary>
         /// Switches the active UI language. Not auto-detected: the user always picks it explicitly by

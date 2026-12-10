@@ -27,7 +27,8 @@ namespace PortraitManager.forms
     {
         private PrivateFontCollection _fontCollection;
 
-        public MyMessageDialog(string message)
+        // title: the heading above the message; null for the generic "Notice".
+        public MyMessageDialog(string message, string title = null)
         {
             InitializeComponent();
             SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint, true);
@@ -37,7 +38,7 @@ namespace PortraitManager.forms
             FontInit();
             TextInit();
             LabelMesg.Text = message;
-            InsertTitle(this, LayoutRoot, TextVariables.DIALOG_TITLE_MESSAGE, _fontCollection.Families[0]);
+            InsertTitle(this, LayoutRoot, title ?? TextVariables.DIALOG_TITLE_MESSAGE, _fontCollection.Families[0]);
 
             Focus();
         }
@@ -153,8 +154,21 @@ namespace PortraitManager.forms
                     Width = anchor.ClientSize.Width;
                     Left = anchor.PointToScreen(Point.Empty).X;
                 }
+                FitMessageHeight();
             }
             catch { }
+        }
+
+        // The designed height holds a short notice. A longer text (the page help) grows the dialog,
+        // keeping a line's worth of room around it, and the dialog stays centered where it was placed.
+        private void FitMessageHeight()
+        {
+            LayoutRoot.PerformLayout();
+            int need = LabelMesg.GetPreferredSize(new Size(LabelMesg.Width, 0)).Height + LabelMesg.Font.Height;
+            if (need <= LabelMesg.Height) return;
+            int grow = need - LabelMesg.Height;
+            Height += grow;
+            Top -= grow / 2;
         }
     }
 }

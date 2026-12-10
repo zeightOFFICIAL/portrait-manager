@@ -1735,10 +1735,10 @@ namespace PortraitManager
             ButtonExtractShowFolder.Visible = true;
             ButtonExtractShowFolder.Text = TextVariables.BUTTON_EXTRACT_OPENFOLDER;
             ButtonExtractBack.Visible = true;
-            LayoutExtractRight.RowStyles[0].Height = 0;
-            LayoutExtractRight.RowStyles[1].Height = 0;
-            LayoutExtractRight.RowStyles[2].Height = 70;
-            LayoutExtractRight.RowStyles[3].Height = 30;
+            ExtractRow(0).Height = 0;
+            ExtractRow(1).Height = 0;
+            ExtractRow(2).Height = 70;
+            ExtractRow(3).Height = 30;
             _overlayHovered = false;
             Focus();
         }
@@ -1817,7 +1817,7 @@ namespace PortraitManager
             LanguageFlagsInit();
             ParentLayoutsSetDockFill();
             FontInit();
-            GalleryHelpButtonInit();
+            HelpButtonsInit();
             InitializeWindowSize();
             TextInit();
             ParentLayoutsDisable();
@@ -1944,7 +1944,7 @@ namespace PortraitManager
             LayoutExtractRight.ForeColor = gameFore;
             _overlayHovered = false;
 
-            foreach (var btn in new[] { ButtonExtractAll, ButtonExtractSelected, ButtonExtractShowFolder, ButtonExtractBack })
+            foreach (var btn in new[] { _extractHelpButton, ButtonExtractAll, ButtonExtractSelected, ButtonExtractShowFolder, ButtonExtractBack })
             {
                 btn.FlatStyle = FlatStyle.Flat;
                 btn.FlatAppearance.BorderSize = 1;
@@ -1961,10 +1961,10 @@ namespace PortraitManager
             ButtonExtractShowFolder.Visible = true;
             ButtonExtractShowFolder.Text = TextVariables.BUTTON_EXTRACT_OPENFOLDER;
             ButtonExtractBack.Visible = true;
-            LayoutExtractRight.RowStyles[0].Height = 0;
-            LayoutExtractRight.RowStyles[1].Height = 0;
-            LayoutExtractRight.RowStyles[2].Height = 70;
-            LayoutExtractRight.RowStyles[3].Height = 30;
+            ExtractRow(0).Height = 0;
+            ExtractRow(1).Height = 0;
+            ExtractRow(2).Height = 70;
+            ExtractRow(3).Height = 30;
 
             _selectedArchivePath = null;
             ClearArchiveEntries();

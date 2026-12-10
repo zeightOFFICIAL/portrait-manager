@@ -1371,10 +1371,10 @@ namespace PortraitManager
                 ButtonExtractSelected.Visible = true;
                 ButtonExtractShowFolder.Visible = true;
                 ButtonExtractShowFolder.Text = TextVariables.BUTTON_EXTRACT_OPENFOLDERS;
-                LayoutExtractRight.RowStyles[0].Height = 28.57F;
-                LayoutExtractRight.RowStyles[1].Height = 28.57F;
-                LayoutExtractRight.RowStyles[2].Height = 28.57F;
-                LayoutExtractRight.RowStyles[3].Height = 14.29F;
+                ExtractRow(0).Height = 28.57F;
+                ExtractRow(1).Height = 28.57F;
+                ExtractRow(2).Height = 28.57F;
+                ExtractRow(3).Height = 14.29F;
                 ShowScrollBar(FlowLayoutPanelExtract.Handle, 3, false);
             }
             else
@@ -3907,7 +3907,7 @@ namespace PortraitManager
                 ButtonKingMedWeb, ButtonKingMedLocal, ButtonKingMedZoomIn, ButtonKingMedZoomOut, ButtonKingMedZoomReset,
                 ButtonKingSmlWeb, ButtonKingSmlLocal, ButtonKingSmlZoomIn, ButtonKingSmlZoomOut, ButtonKingSmlZoomReset,
                 ButtonKingSml2Web, ButtonKingSml2Local, ButtonKingSml2ZoomIn, ButtonKingSml2ZoomOut, ButtonKingSml2ZoomReset,
-                ButtonKingCreateNewPortrait, ButtonKingCustomName, ButtonKingBackToPathfinder
+                ButtonKingCreateNewPortrait, ButtonKingCustomName, ButtonKingBackToPathfinder, _createHelpButton
             };
 
             foreach (var btn in buttons)

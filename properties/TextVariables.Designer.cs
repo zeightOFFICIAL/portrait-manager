@@ -350,6 +350,19 @@ namespace PortraitManager.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Each tab is one portrait the game uses, and its frame shows exactly what will be saved.
+        ///
+        ///Load an image with Select local or Select web, drag a file or link onto the frame, or copy an image and press Ctrl+V. Zoom with the mouse wheel or the zoom buttons, and drag the picture to move it.
+        ///
+        ///In games with several portraits, the switch at the top shows them all side by side. Create saves the set to the game&apos;s portrait folder under an automatic name; Create with name asks for a name first..
+        /// </summary>
+        internal static string CREATE_HELP {
+            get {
+                return ResourceManager.GetString("CREATE_HELP", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Cancel.
         /// </summary>
         internal static string DIALOG_BUTTON_CANCEL {
@@ -404,6 +417,15 @@ namespace PortraitManager.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Help.
+        /// </summary>
+        internal static string DIALOG_TITLE_HELP {
+            get {
+                return ResourceManager.GetString("DIALOG_TITLE_HELP", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Please confirm.
         /// </summary>
         internal static string DIALOG_TITLE_INQUIRY {
@@ -418,6 +440,19 @@ namespace PortraitManager.Properties {
         internal static string DIALOG_TITLE_MESSAGE {
             get {
                 return ResourceManager.GetString("DIALOG_TITLE_MESSAGE", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Installs portraits from a pack someone shared.
+        ///
+        ///Click the panel to open an archive (.zip, .rar, .7z), right-click it to open a folder, or drop either onto it. Click sets to select them, then choose Extract selected, or Extract everything.
+        ///
+        ///Sets are copied into the game&apos;s portrait folder. A name that already exists there gets a suffix instead of being overwritten, and sets missing a size are reported. Open folders shows where they went..
+        /// </summary>
+        internal static string EXTRACT_HELP {
+            get {
+                return ResourceManager.GetString("EXTRACT_HELP", resourceCulture);
             }
         }
         

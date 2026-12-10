@@ -531,4 +531,21 @@ mit Namen ✎</value>
   <data name="SIDE_BY_SIDE" xml:space="preserve"><value>Nebeneinander</value></data>
   <data name="SINGLE_VIEW" xml:space="preserve"><value>Einzelansicht</value></data>
   <data name="HINT_PREVIEW_PASTE" xml:space="preserve"><value>Ziehen zum Verschieben, Mausrad zum Zoomen. Ein kopiertes Bild mit Strg+V hier einfügen.</value></data>
+  <data name="CREATE_HELP" xml:space="preserve">
+    <value>Jeder Reiter ist ein Portrait, das das Spiel verwendet; sein Rahmen zeigt genau, was gespeichert wird.
+
+Lade ein Bild mit Lokal wählen oder Web wählen, ziehe eine Datei oder einen Link auf den Rahmen, oder kopiere ein Bild und drücke Strg+V. Zoome mit dem Mausrad oder den Zoom-Schaltflächen und ziehe das Bild, um es zu verschieben.
+
+In Spielen mit mehreren Portraits zeigt der Schalter oben alle nebeneinander. Neu speichert den Satz unter einem automatischen Namen im Portraitordner des Spiels; Erstellen mit Namen fragt zuerst nach einem Namen.</value>
+  </data>
+  <data name="EXTRACT_HELP" xml:space="preserve">
+    <value>Installiert Portraits aus einem geteilten Paket.
+
+Klicke auf die Fläche, um ein Archiv (.zip, .rar, .7z) zu öffnen, klicke mit der rechten Maustaste für einen Ordner, oder ziehe eines von beiden darauf. Klicke Sätze an, um sie auszuwählen, und wähle dann Auswahl entpacken oder Alles extrahieren.
+
+Die Sätze werden in den Portraitordner des Spiels kopiert. Ein bereits vorhandener Name erhält ein Suffix, statt überschrieben zu werden, und Sätze mit fehlenden Größen werden gemeldet. Ordner öffnen zeigt, wohin sie kopiert wurden.</value>
+  </data>
+  <data name="DIALOG_TITLE_HELP" xml:space="preserve">
+    <value>Hilfe</value>
+  </data>
 </root>

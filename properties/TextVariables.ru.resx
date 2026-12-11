@@ -458,7 +458,7 @@ Artemii "Zeight" Saganenko ©2023-2026</value>
     <value>Не удалось загрузить изображение по этому адресу. {0}</value>
   </data>
   <data name="INQR_DELETE_PORTRAIT_SET" xml:space="preserve">
-    <value>Удалить этот набор портретов?</value>
+    <value>Переместить этот набор портретов в корзину?</value>
   </data>
   <data name="MESG_ARCHIVE_LOAD_FAILED" xml:space="preserve">
     <value>Не удалось загрузить архив: {0}</value>
@@ -606,5 +606,20 @@ Artemii "Zeight" Saganenko ©2023-2026</value>
   </data>
   <data name="DIALOG_TITLE_HELP" xml:space="preserve">
     <value>Справка</value>
+  </data>
+  <data name="MESG_UNEXPECTED_ERROR" xml:space="preserve">
+    <value>Что-то пошло не так: {0}
+
+Подробности сохранены в журнале:
+{1}</value>
+  </data>
+  <data name="MESG_IMAGE_TOO_LARGE" xml:space="preserve">
+    <value>Изображение больше {0} МБ и не было загружено.</value>
+  </data>
+  <data name="MESG_IMAGE_FORMAT_UNSUPPORTED" xml:space="preserve">
+    <value>Этот формат изображения не удаётся прочитать. Для WebP, HEIC и AVIF нужно соответствующее расширение Windows из Microsoft Store (WebP, HEIF или AV1 Image Extension).</value>
+  </data>
+  <data name="NAMEDIALOG_ERR_RESERVED" xml:space="preserve">
+    <value>Windows не допускает такое имя: оно зарезервировано (например, CON или NUL) или оканчивается точкой либо пробелом.</value>
   </data>
 </root>

@@ -3,6 +3,7 @@ using System;
 using System.Drawing;
 using System.Drawing.Text;
 using System.Windows.Forms;
+using PortraitManager.sources;
 
 namespace PortraitManager.forms
 {
@@ -10,6 +11,7 @@ namespace PortraitManager.forms
     {
         private PrivateFontCollection _fontCollection;
         public Image DownloadedImage { get; private set; }
+        private System.Threading.CancellationTokenSource _download;   // the running download, if any
 
         public MyWebDialog()
         {
@@ -121,8 +123,12 @@ namespace PortraitManager.forms
             }
         }
 
-        private void ButtonOK_Click(object sender, EventArgs e)
+        // Downloads off the UI thread; while it runs the Load button is disabled and Cancel,
+        // Esc or closing the dialog stops it. The server's content type and the decoder decide
+        // whether the link is an image, not its extension (many end in .php or have none).
+        private async void ButtonOK_Click(object sender, EventArgs e)
         {
+            if (_download != null) return;
             string url = TextBoxURL?.Text?.Trim();
 
             if (string.IsNullOrWhiteSpace(url))
@@ -131,91 +137,40 @@ namespace PortraitManager.forms
                 return;
             }
 
-            if (!IsUrlSafe(url))
+            if (!IsUrlSafe(url) || !Uri.IsWellFormedUriString(url, UriKind.Absolute))
             {
                 ShowError(TextVariables.WEBDIALOG_ERR_INVALID_URL);
                 return;
             }
 
+            var download = new System.Threading.CancellationTokenSource();
+            _download = download;
+            ButtonOK.Enabled = false;
+            UseWaitCursor = true;
             try
             {
-                var uri = new Uri(url);
-                string path = uri.AbsolutePath;
-                string ext = System.IO.Path.GetExtension(path).ToLowerInvariant();
-                string[] imageExts = { ".png", ".jpg", ".jpeg", ".gif", ".bmp" };
-                if (ext.Length > 0 && Array.IndexOf(imageExts, ext) < 0)
-                {
-                    ShowError(TextVariables.WEBDIALOG_ERR_UNSUPPORTED_FORMAT);
-                    return;
-                }
-            }
-            catch { }
-
-            try
-            {
-                string currentUrl = url;
-                int redirects = 0;
-                byte[] imageData = null;
-
-                while (redirects < 10)
-                {
-                    var request = (System.Net.HttpWebRequest)System.Net.WebRequest.Create(currentUrl);
-                    request.Timeout = 5000;
-                    request.ReadWriteTimeout = 5000;
-                    request.AllowAutoRedirect = false;
-                    request.UserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36";
-
-                    using (var response = (System.Net.HttpWebResponse)request.GetResponse())
-                    {
-                        int code = (int)response.StatusCode;
-
-                        if (code >= 300 && code < 400 && code != 304)
-                        {
-                            string location = response.Headers["Location"];
-                            if (string.IsNullOrWhiteSpace(location)) break;
-
-                            currentUrl = new Uri(new Uri(currentUrl), location).AbsoluteUri;
-                            redirects++;
-                            continue;
-                        }
-
-                        string contentType = response.ContentType ?? "";
-                        if (!contentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase) &&
-                            !contentType.StartsWith("application/octet-stream", StringComparison.OrdinalIgnoreCase) &&
-                            !string.IsNullOrEmpty(contentType) && !contentType.Contains("binary"))
-                        {
-                            ShowError(TextVariables.WEBDIALOG_ERR_NOT_IMAGE);
-                            return;
-                        }
-
-                        using (var stream = response.GetResponseStream())
-                        using (var ms = new System.IO.MemoryStream())
-                        {
-                            stream.CopyTo(ms);
-                            imageData = ms.ToArray();
-                        }
-                        break;
-                    }
-                }
-
-                if (imageData == null || imageData.Length == 0)
-                {
-                    ShowError(TextVariables.WEBDIALOG_ERR_NO_DATA);
-                    return;
-                }
-
-                using (var ms = new System.IO.MemoryStream(imageData))
-                using (var tmp = Image.FromStream(ms))
-                {
-                    DownloadedImage = new Bitmap(tmp);
-                }
-
+                byte[] data = await ImageLoading.DownloadAsync(url, download.Token);
+                DownloadedImage = ImageLoading.FromBytes(data);
+                if (download.IsCancellationRequested || IsDisposed) return;
                 DialogResult = DialogResult.OK;
                 Close();
             }
+            catch (OperationCanceledException) { }
             catch (Exception ex)
             {
-                ShowError(string.Format(TextVariables.WEBDIALOG_ERR_LOAD_EXCEPTION, ex.Message));
+                AppLog.Warn($"Could not load the image link {url}", ex);
+                if (!download.IsCancellationRequested && !IsDisposed)
+                    ShowError(ImageLoading.Describe(ex, TextVariables.WEBDIALOG_ERR_LOAD_EXCEPTION));
+            }
+            finally
+            {
+                _download = null;
+                download.Dispose();
+                if (!IsDisposed)
+                {
+                    ButtonOK.Enabled = true;
+                    UseWaitCursor = false;
+                }
             }
         }
 
@@ -252,6 +207,7 @@ namespace PortraitManager.forms
 
         private void MyWebDialog_FormClosing(object sender, FormClosingEventArgs e)
         {
+            _download?.Cancel();   // Cancel, Esc and the close box all stop a running download
 
             Form root = Owner;
             while (root != null && root.Owner != null)

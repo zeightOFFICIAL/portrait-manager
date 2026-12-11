@@ -17,5 +17,8 @@
     <Setting Name="Language" Type="System.Char" Scope="User">
       <Value Profile="(Default)">e</Value>
     </Setting>
+    <Setting Name="SettingsMigrated" Type="System.Boolean" Scope="User">
+      <Value Profile="(Default)">False</Value>
+    </Setting>
   </Settings>
 </SettingsFile>

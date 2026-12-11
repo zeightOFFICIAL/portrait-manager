@@ -758,7 +758,7 @@ namespace PortraitManager.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Delete this portrait set?.
+        ///   Looks up a localized string similar to Move this portrait set to the Recycle Bin?.
         /// </summary>
         internal static string INQR_DELETE_PORTRAIT_SET {
             get {
@@ -1011,11 +1011,29 @@ namespace PortraitManager.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to This image format cannot be read. WebP, HEIC and AVIF images need the matching Windows extension from the Microsoft Store (WebP, HEIF or AV1 Image Extension)..
+        /// </summary>
+        internal static string MESG_IMAGE_FORMAT_UNSUPPORTED {
+            get {
+                return ResourceManager.GetString("MESG_IMAGE_FORMAT_UNSUPPORTED", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Could not load the image from that address. {0}.
         /// </summary>
         internal static string MESG_IMAGE_LOAD_FAILED {
             get {
                 return ResourceManager.GetString("MESG_IMAGE_LOAD_FAILED", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The image is larger than {0} MB and was not downloaded..
+        /// </summary>
+        internal static string MESG_IMAGE_TOO_LARGE {
+            get {
+                return ResourceManager.GetString("MESG_IMAGE_TOO_LARGE", resourceCulture);
             }
         }
         
@@ -1072,6 +1090,18 @@ namespace PortraitManager.Properties {
         internal static string MESG_RESTORE_BACKUP_PROMPT {
             get {
                 return ResourceManager.GetString("MESG_RESTORE_BACKUP_PROMPT", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Something went wrong: {0}
+        ///
+        ///The details were saved to the log in:
+        ///{1}.
+        /// </summary>
+        internal static string MESG_UNEXPECTED_ERROR {
+            get {
+                return ResourceManager.GetString("MESG_UNEXPECTED_ERROR", resourceCulture);
             }
         }
         
@@ -1191,6 +1221,15 @@ namespace PortraitManager.Properties {
         internal static string NAMEDIALOG_ERR_INVALID_CHARS {
             get {
                 return ResourceManager.GetString("NAMEDIALOG_ERR_INVALID_CHARS", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Windows does not allow that name: it is reserved (such as CON or NUL), or it ends with a dot or a space..
+        /// </summary>
+        internal static string NAMEDIALOG_ERR_RESERVED {
+            get {
+                return ResourceManager.GetString("NAMEDIALOG_ERR_RESERVED", resourceCulture);
             }
         }
         

@@ -74,5 +74,17 @@ namespace PortraitManager.Properties {
                 this["Language"] = value;
             }
         }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool SettingsMigrated {
+            get {
+                return ((bool)(this["SettingsMigrated"]));
+            }
+            set {
+                this["SettingsMigrated"] = value;
+            }
+        }
     }
 }

@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using PortraitManager.Properties;
+using PortraitManager.sources;
 
 namespace PortraitManager
 {
@@ -11,10 +12,23 @@ namespace PortraitManager
     {
         // 750 x 520 is the design size. Whole 75 x 52 units give an exact
         // pixel aspect ratio at every size, independently of the Windows frame.
+        // The process is per-monitor DPI aware (app.manifest), so these are physical pixels:
+        // at 150% display scaling the smallest window is 15 units (1125 x 780), the same
+        // physical size Windows used to stretch the 750 x 520 window to, but drawn sharp.
         private const int CompactSizeSteps = 10;
         private int _sizeSteps = CompactSizeSteps;
+        private int _appliedDpi;   // the DPI the current fonts were made for
         private float UiScale => _sizeSteps / (float)CompactSizeSteps;
         private int UiPixels(int pixels) => (int)Math.Round(pixels * UiScale);
+        private float DpiScale => DeviceDpi / 96f;
+        // Fonts are sized in points, which Windows already enlarges by the display scale, so
+        // they take the window scale without it.
+        private float FontScale => UiScale / DpiScale;
+        private int MinimumSteps => Math.Max(CompactSizeSteps, (int)Math.Round(CompactSizeSteps * DpiScale));
+
+        // The saved WindowWidth is in 96-DPI pixels, so a size carries over between displays and
+        // from versions that were not DPI aware.
+        private int LogicalWidth => (int)Math.Round(ClientSize.Width / DpiScale);
         private readonly List<Action> _scaleLayout = new List<Action>();
         private readonly Dictionary<PictureBox, (Rectangle LastBounds, int LastFrameHeight, RectangleF FrameBounds)> _cropFrames =
             new Dictionary<PictureBox, (Rectangle, int, RectangleF)>();
@@ -52,21 +66,39 @@ namespace PortraitManager
             TrackCropFrames();
 
             var work = Screen.FromControl(this).WorkingArea;
-            MinimumSize = SizeFromClientSize(new Size(750, 520));
+            MinimumSize = SizeFromClientSize(new Size(75 * MinimumSteps, 52 * MinimumSteps));
             int width = CoreSettings.Default.WindowWidth;
             if (width <= 0) width = CoreSettings.Default.LargeInterface ? 1050 : 750;
-            int steps = ConstrainSize(width / 75.0, work);
+            int steps = ConstrainSize(width * DpiScale / 75.0, work);
             _windowSizeInitialized = true;
             ClientSize = new Size(75 * steps, 52 * steps);
+            if (_sizeSteps != steps || _appliedDpi != DeviceDpi) ApplyWindowScale(force: true);
             Location = new Point(work.Left + Math.Max(0, (work.Width - Width) / 2),
                                  work.Top + Math.Max(0, (work.Height - Height) / 2));
+            AppLog.Info($"Window {ClientSize.Width}x{ClientSize.Height} at {DeviceDpi} DPI");
         }
 
         private int ConstrainSize(double requestedSteps, Rectangle work)
         {
             Size frame = SizeFromClientSize(Size.Empty);
             int limit = Math.Min((work.Width - frame.Width) / 75, (work.Height - frame.Height) / 52);
-            return Math.Max(CompactSizeSteps, Math.Min(limit, (int)Math.Round(requestedSteps)));
+            return Math.Max(MinimumSteps, Math.Min(limit, (int)Math.Round(requestedSteps)));
+        }
+
+        // Moving to a monitor with another display scale: keep the same 96-DPI width, re-snap it
+        // to whole units for the new DPI, and re-make every font for that DPI.
+        protected override void OnDpiChanged(DpiChangedEventArgs e)
+        {
+            int logicalWidth = (int)Math.Round(ClientSize.Width * 96.0 / e.DeviceDpiOld);
+            base.OnDpiChanged(e);
+            if (!_windowSizeInitialized || WindowState != FormWindowState.Normal) return;
+            Rectangle work = Screen.FromRectangle(e.SuggestedRectangle).WorkingArea;
+            MinimumSize = Size.Empty;
+            int steps = ConstrainSize(logicalWidth * (e.DeviceDpiNew / 96.0) / 75.0, work);
+            MinimumSize = SizeFromClientSize(new Size(75 * MinimumSteps, 52 * MinimumSteps));
+            ClientSize = new Size(75 * steps, 52 * steps);
+            ApplyWindowScale(force: true);
+            AppLog.Info($"DPI changed {e.DeviceDpiOld} -> {e.DeviceDpiNew}, window {ClientSize.Width}x{ClientSize.Height}");
         }
 
         [StructLayout(LayoutKind.Sequential)]
@@ -181,9 +213,18 @@ namespace PortraitManager
             var snapshot = _frameHeightsBeforeResize;
             _frameHeightsBeforeResize = null;
             if (!_windowSizeInitialized || WindowState != FormWindowState.Normal) return;
+            ApplyWindowScale(force: false, snapshot);
+        }
+
+        // Re-applies the scaled layout and fonts for the current client size and DPI. Without
+        // force it does nothing when neither changed.
+        private void ApplyWindowScale(bool force, Dictionary<PictureBox, int> snapshot = null)
+        {
             int steps = ClientSize.Width / 75;
-            if (steps < CompactSizeSteps || steps == _sizeSteps) return;
+            if (steps < CompactSizeSteps) return;
+            if (!force && steps == _sizeSteps && _appliedDpi == DeviceDpi) return;
             _sizeSteps = steps;
+            _appliedDpi = DeviceDpi;
             var frameHeights = snapshot ?? CurrentFrameHeights();
             SuspendLayout();
             try

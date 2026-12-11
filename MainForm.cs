@@ -72,6 +72,7 @@ namespace PortraitManager
         private PictureBox _flagDe;
         private PictureBox _flagRus;
         private Button _galleryHelpButton, _createHelpButton, _extractHelpButton;
+        private System.Threading.CancellationTokenSource _urlDownload;   // the pending image link download, if any
         private string _customPortraitName;
 
         private string _selectedArchivePath;
@@ -90,7 +91,7 @@ namespace PortraitManager
 
         private Font UiFont(FontFamily family, float points, FontStyle style = FontStyle.Regular, bool cyrillic = false)
         {
-            float scaledPoints = points * UiScale;
+            float scaledPoints = points * FontScale;
             var key = (family.Name, cyrillic, scaledPoints, style);
             if (!_uiFonts.TryGetValue(key, out Font font))
             {
@@ -220,12 +221,19 @@ namespace PortraitManager
             }
         }
 
+        // Called from a dialog's Shown, after WinForms has already scaled it for the display's DPI
+        // (AutoScaleMode.Font). Bounds take the rest of the window scale; explicitly set fonts are in
+        // points, which the DPI already enlarges, so they take FontScale.
         internal void ScaleOwnedWindow(Form dialog)
         {
-            if (_sizeSteps == CompactSizeSteps) return;
+            SizeF designed = dialog.AutoScaleDimensions, actual = dialog.CurrentAutoScaleDimensions;
+            float autoX = designed.Width > 0 && actual.Width > 0 ? actual.Width / designed.Width : 1f;
+            float autoY = designed.Height > 0 && actual.Height > 0 ? actual.Height / designed.Height : 1f;
+            var bounds = new SizeF(UiScale / autoX, UiScale / autoY);
+            if (Math.Abs(bounds.Width - 1f) < 0.01f && Math.Abs(bounds.Height - 1f) < 0.01f && Math.Abs(FontScale - 1f) < 0.01f) return;
 
             dialog.AutoScaleMode = AutoScaleMode.None;
-            dialog.Scale(new SizeF(UiScale, UiScale));
+            dialog.Scale(bounds);
             var fontProperty = System.ComponentModel.TypeDescriptor.GetProperties(typeof(Control))["Font"];
             ScaleFonts(dialog);
 
@@ -239,7 +247,7 @@ namespace PortraitManager
                 if (control.Parent != null && !fontProperty.ShouldSerializeValue(control)) return;
 
                 Font current = control.Font;
-                var scaled = new Font(current.FontFamily, current.Size * UiScale, current.Style, current.Unit);
+                var scaled = new Font(current.FontFamily, current.Size * FontScale, current.Style, current.Unit);
                 control.Font = scaled;
                 control.Disposed += (sender, args) => scaled.Dispose();
             }
@@ -478,6 +486,20 @@ namespace PortraitManager
             AppendBottomRow(LayoutKingRight, _createHelpButton);
             _extractHelpButton = NewHelpButton("ButtonExtractHelp", () => TextVariables.EXTRACT_HELP);
             AppendBottomRow(LayoutExtractRight, _extractHelpButton);
+        }
+
+        // The menu footer takes its version from the assembly (AssemblyVersion in AssemblyInfo.cs),
+        // and its two links are placed by finding their words, not by fixed character offsets.
+        private void FooterInit()
+        {
+            Version v = typeof(MainForm).Assembly.GetName().Version;
+            string version = v.Revision > 0 ? v.ToString(4) : v.Build > 0 ? v.ToString(3) : v.ToString(2);
+            const string github = "GitHub", nexus = "NexusMods";
+            string text = $"Portrait Manager v{version} © 2023-{Math.Max(2026, DateTime.Now.Year)} Zeight | {github} | {nexus}";
+            LabelMainPageFooter.Text = text;
+            LabelMainPageFooter.Links.Clear();
+            LabelMainPageFooter.Links.Add(text.IndexOf(github, StringComparison.Ordinal), github.Length, "github");
+            LabelMainPageFooter.Links.Add(text.IndexOf(nexus, StringComparison.Ordinal), nexus.Length, "nexus");
         }
 
         private Button NewHelpButton(string name, Func<string> text)

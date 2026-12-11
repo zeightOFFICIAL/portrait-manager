@@ -579,6 +579,15 @@ namespace PortraitManager
             }
         }
 
+        // Delete in the gallery moves the files to the Recycle Bin, so a wrong click can be undone.
+        private static void RecycleFile(string path) =>
+            Microsoft.VisualBasic.FileIO.FileSystem.DeleteFile(path,
+                Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs, Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin);
+
+        private static void RecycleDirectory(string path) =>
+            Microsoft.VisualBasic.FileIO.FileSystem.DeleteDirectory(path,
+                Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs, Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin);
+
         private void DeleteGalleryPortraitSet(string path)
         {
             if (string.IsNullOrEmpty(path)) return;
@@ -588,13 +597,13 @@ namespace PortraitManager
                 if (_gameSelected == 'k' || _gameSelected == 'w' || _gameSelected == 'r')
                 {
                     if (Directory.Exists(path))
-                        Directory.Delete(path, recursive: true);
+                        RecycleDirectory(path);
                 }
                 else if (_gameSelected == 'l')
                 {
                     string filePath = path + ".png";
                     if (File.Exists(filePath))
-                        File.Delete(filePath);
+                        RecycleFile(filePath);
                 }
                 else
                 {
@@ -605,10 +614,10 @@ namespace PortraitManager
                     {
                         string filePath = Path.Combine(dir, prefix + suf + ".png");
                         if (File.Exists(filePath))
-                            File.Delete(filePath);
+                            RecycleFile(filePath);
                         string backupPath = filePath + ".backup";
                         if (File.Exists(backupPath))
-                            File.Delete(backupPath);
+                            RecycleFile(backupPath);
                     }
                     string femaleDir = Path.Combine(Path.GetDirectoryName(dir), "female");
                     if (Directory.Exists(femaleDir))
@@ -617,16 +626,21 @@ namespace PortraitManager
                         {
                             string filePath = Path.Combine(femaleDir, prefix + suf + ".png");
                             if (File.Exists(filePath))
-                                File.Delete(filePath);
+                                RecycleFile(filePath);
                             string backupPath = filePath + ".backup";
                             if (File.Exists(backupPath))
-                                File.Delete(backupPath);
+                                RecycleFile(backupPath);
                         }
                     }
                 }
             }
+            catch (OperationCanceledException)
+            {
+                // The user cancelled a Windows dialog (a locked or very large file); nothing to report.
+            }
             catch (Exception ex)
             {
+                AppLog.Warn($"Could not delete {path}", ex);
                 using (var dlg = new forms.MyMessageDialog(string.Format(TextVariables.MESG_DELETE_PORTRAIT_FAILED, ex.Message)))
                 {
                     dlg.StartPosition = FormStartPosition.CenterParent;

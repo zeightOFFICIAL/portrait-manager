@@ -458,7 +458,7 @@ Supported formats: PNG, JPG, GIF, BMP.</value>
     <value>Could not load the image from that address. {0}</value>
   </data>
   <data name="INQR_DELETE_PORTRAIT_SET" xml:space="preserve">
-    <value>Delete this portrait set?</value>
+    <value>Move this portrait set to the Recycle Bin?</value>
   </data>
   <data name="MESG_ARCHIVE_LOAD_FAILED" xml:space="preserve">
     <value>Failed to load archive: {0}</value>
@@ -606,5 +606,20 @@ Sets are copied into the game&apos;s portrait folder. A name that already exists
   </data>
   <data name="DIALOG_TITLE_HELP" xml:space="preserve">
     <value>Help</value>
+  </data>
+  <data name="MESG_UNEXPECTED_ERROR" xml:space="preserve">
+    <value>Something went wrong: {0}
+
+The details were saved to the log in:
+{1}</value>
+  </data>
+  <data name="MESG_IMAGE_TOO_LARGE" xml:space="preserve">
+    <value>The image is larger than {0} MB and was not downloaded.</value>
+  </data>
+  <data name="MESG_IMAGE_FORMAT_UNSUPPORTED" xml:space="preserve">
+    <value>This image format cannot be read. WebP, HEIC and AVIF images need the matching Windows extension from the Microsoft Store (WebP, HEIF or AV1 Image Extension).</value>
+  </data>
+  <data name="NAMEDIALOG_ERR_RESERVED" xml:space="preserve">
+    <value>Windows does not allow that name: it is reserved (such as CON or NUL), or it ends with a dot or a space.</value>
   </data>
 </root>

@@ -118,6 +118,12 @@ namespace PortraitManager.forms
                 return;
             }
 
+            if (!IsAllowedWindowsName(name))
+            {
+                ShowError(TextVariables.NAMEDIALOG_ERR_RESERVED);
+                return;
+            }
+
             if (_isNameTaken != null && _isNameTaken(name))
             {
                 ShowError(TextVariables.NAMEDIALOG_ERR_DUPLICATE);
@@ -127,6 +133,23 @@ namespace PortraitManager.forms
             ChosenName = name;
             DialogResult = DialogResult.OK;
             Close();
+        }
+
+        // Windows silently drops a trailing dot or space (the folder would not match the name),
+        // and refuses device names such as CON or COM1, with or without an extension.
+        private static readonly string[] ReservedNames =
+        {
+            "CON", "PRN", "AUX", "NUL",
+            "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9",
+            "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9",
+        };
+
+        internal static bool IsAllowedWindowsName(string name)
+        {
+            if (string.IsNullOrEmpty(name) || name.EndsWith(".") || name.EndsWith(" ")) return false;
+            int dot = name.IndexOf('.');
+            string stem = (dot < 0 ? name : name.Substring(0, dot)).TrimEnd();
+            return Array.FindIndex(ReservedNames, r => r.Equals(stem, StringComparison.OrdinalIgnoreCase)) < 0;
         }
 
         private void ShowError(string message)

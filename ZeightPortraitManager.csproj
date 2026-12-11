@@ -60,6 +60,7 @@
   </PropertyGroup>
   <PropertyGroup>
     <ApplicationIcon>resources\icon.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|ARM64'">
     <DebugSymbols>true</DebugSymbols>
@@ -126,6 +127,10 @@
     </Reference>
     <Reference Include="System" />
     <Reference Include="System.Drawing" />
+    <Reference Include="System.Configuration" />
+    <Reference Include="Microsoft.VisualBasic" />
+    <Reference Include="PresentationCore" />
+    <Reference Include="WindowsBase" />
     <Reference Include="System.Runtime.Serialization" />
     <Reference Include="System.Xml" />
     <Reference Include="System.IO.Compression" />
@@ -187,6 +192,9 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="sources\UiIcons.cs" />
+    <Compile Include="sources\AppLog.cs" />
+    <Compile Include="sources\SettingsMigration.cs" />
+    <Compile Include="sources\ImageLoading.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Properties\CoreSettings.Designer.cs">
       <AutoGen>True</AutoGen>
@@ -269,6 +277,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="app.config" />
+    <None Include="app.manifest" />
     <None Include="FodyWeavers.xml" />
     <None Include="Properties\CoreSettings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>

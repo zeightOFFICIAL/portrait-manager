@@ -412,8 +412,7 @@ namespace PortraitManager
                 if (files != null && files.Length > 0)
                 {
                     string ext = Path.GetExtension(files[0]).ToLowerInvariant();
-                    if (ext == ".png" || ext == ".jpg" || ext == ".jpeg" ||
-                        ext == ".bmp" || ext == ".gif")
+                    if (Array.IndexOf(ImageLoading.Extensions, ext) >= 0)
                     {
                         e.Effect = DragDropEffects.Copy;
                         ApplyDropTargetTint(sender as Control);
@@ -524,21 +523,34 @@ namespace PortraitManager
             if (!File.Exists(path)) return;
             try
             {
-                using (Image fileImg = Image.FromFile(path))
-                {
-                    StoreOriginalImage(pic, new Bitmap(fileImg));
-                }
-                FitImageToPanel(pic);
-                MarkGroupInitialized(pic);
+                ShowLoadedPortrait(pic, ImageLoading.FromFile(path));
             }
             catch (Exception ex)
             {
-                using (var dlg = new forms.MyMessageDialog(string.Format(TextVariables.MESG_IMAGE_LOAD_FAILED, ex.Message)))
+                AppLog.Warn($"Could not load {path}", ex);
+                ShowImageLoadError(ex);
+            }
+        }
+
+        private void ShowLoadedPortrait(PictureBox pic, Image image)
+        {
+            StoreOriginalImage(pic, image);
+            FitImageToPanel(pic);
+            MarkGroupInitialized(pic);
+            _comparisonRow?.Invalidate(true);
+        }
+
+        private void ShowImageLoadError(Exception ex)
+        {
+            try
+            {
+                using (var dlg = new forms.MyMessageDialog(ImageLoading.Describe(ex, TextVariables.MESG_IMAGE_LOAD_FAILED)))
                 {
                     dlg.StartPosition = FormStartPosition.CenterParent;
                     dlg.ShowDialog(this);
                 }
             }
+            catch (Exception dialogError) { AppLog.Swallowed(dialogError); }
         }
 
         // Ctrl+V on the Create page. Pastes into the preview under the cursor in side by side,
@@ -616,109 +628,47 @@ namespace PortraitManager
             return Clipboard.ContainsImage() ? Clipboard.GetImage() : null;
         }
 
-        // Shared by drag-and-drop and Ctrl+V. Ignores text that is not an http(s) image link.
-        private void LoadPortraitFromUrl(PictureBox pic, string url)
+        // Shared by drag-and-drop and Ctrl+V. Ignores text that is not an http(s) link. The
+        // download runs off the UI thread with a wait cursor; a newer link replaces a pending one.
+        // Whether it is an image is decided by the server's content type and the decoder, not
+        // by the extension: many image links end in .php or have none.
+        private async void LoadPortraitFromUrl(PictureBox pic, string url)
         {
             if (string.IsNullOrWhiteSpace(url)) return;
             url = url.Trim();
 
             if ((!url.StartsWith("http://", StringComparison.OrdinalIgnoreCase) &&
                  !url.StartsWith("https://", StringComparison.OrdinalIgnoreCase)) ||
-                url.Length > 2048)
+                url.Length > 2048 || !Uri.IsWellFormedUriString(url, UriKind.Absolute))
                 return;
             foreach (char c in url)
                 if (char.IsControl(c) || char.IsWhiteSpace(c)) return;
 
+            _urlDownload?.Cancel();
+            var download = new System.Threading.CancellationTokenSource();
+            _urlDownload = download;
+            UseWaitCursor = true;
             try
             {
-                var uri = new Uri(url);
-                string path = uri.AbsolutePath;
-                string ext = System.IO.Path.GetExtension(path).ToLowerInvariant();
-                string[] imageExts = { ".png", ".jpg", ".jpeg", ".gif", ".bmp" };
-                if (!ext.Contains("") && Array.IndexOf(imageExts, ext) < 0)
-                {
-                    using (var dlg = new forms.MyMessageDialog(TextVariables.MESG_UNSUPPORTED_IMAGE_LINK))
-                    {
-                        dlg.StartPosition = FormStartPosition.CenterParent;
-                        dlg.ShowDialog(this);
-                    }
-                    return;
-                }
+                byte[] data = await ImageLoading.DownloadAsync(url, download.Token);
+                Image image = ImageLoading.FromBytes(data);
+                if (IsDisposed || download.IsCancellationRequested) { image.Dispose(); return; }
+                ShowLoadedPortrait(pic, image);
             }
-            catch { }
-
-            try
-            {
-                Image downloaded = null;
-                string currentUrl = url;
-                int redirects = 0;
-                byte[] imageData = null;
-
-                while (redirects < 10)
-                {
-                    var request = (System.Net.HttpWebRequest)System.Net.WebRequest.Create(currentUrl);
-                    request.Timeout = 5000;
-                    request.ReadWriteTimeout = 5000;
-                    request.AllowAutoRedirect = false;
-                    request.UserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36";
-
-                    using (var response = (System.Net.HttpWebResponse)request.GetResponse())
-                    {
-                        int code = (int)response.StatusCode;
-
-                        if (code >= 300 && code < 400 && code != 304)
-                        {
-                            string location = response.Headers["Location"];
-                            if (string.IsNullOrWhiteSpace(location)) break;
-
-                            currentUrl = new Uri(new Uri(currentUrl), location).AbsoluteUri;
-                            redirects++;
-                            continue;
-                        }
-
-                        string contentType = response.ContentType ?? "";
-                        if (!contentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase) &&
-                            !contentType.StartsWith("application/octet-stream", StringComparison.OrdinalIgnoreCase) &&
-                            !string.IsNullOrEmpty(contentType) && !contentType.Contains("binary"))
-                        {
-                            return;
-                        }
-
-                        using (var stream = response.GetResponseStream())
-                        using (var ms = new System.IO.MemoryStream())
-                        {
-                            stream.CopyTo(ms);
-                            imageData = ms.ToArray();
-                        }
-                        break;
-                    }
-                }
-
-                if (imageData == null || imageData.Length == 0) return;
-
-                using (var ms = new System.IO.MemoryStream(imageData))
-                using (var tmp = Image.FromStream(ms))
-                {
-                    downloaded = new Bitmap(tmp);
-                }
-
-                if (downloaded == null) return;
-
-                StoreOriginalImage(pic, downloaded);
-                FitImageToPanel(pic);
-                MarkGroupInitialized(pic);
-            }
+            catch (OperationCanceledException) { }
             catch (Exception ex)
             {
-                try
+                AppLog.Warn($"Could not load the image link {url}", ex);
+                if (!IsDisposed && !download.IsCancellationRequested) ShowImageLoadError(ex);
+            }
+            finally
+            {
+                if (_urlDownload == download)
                 {
-                    using (var dlg = new forms.MyMessageDialog(string.Format(TextVariables.MESG_IMAGE_LOAD_FAILED, ex.Message)))
-                    {
-                        dlg.StartPosition = FormStartPosition.CenterParent;
-                        dlg.ShowDialog(this);
-                    }
+                    _urlDownload = null;
+                    if (!IsDisposed) UseWaitCursor = false;
                 }
-                catch { }
+                download.Dispose();
             }
         }
 
@@ -997,9 +947,9 @@ namespace PortraitManager
         private void MainForm_ResizeEnd(object sender, EventArgs e)
         {
             SharpenResizedCrops();
-            if (WindowState == FormWindowState.Normal && CoreSettings.Default.WindowWidth != ClientSize.Width)
+            if (WindowState == FormWindowState.Normal && CoreSettings.Default.WindowWidth != LogicalWidth)
             {
-                CoreSettings.Default.WindowWidth = ClientSize.Width;
+                CoreSettings.Default.WindowWidth = LogicalWidth;
                 CoreSettings.Default.Save();
             }
         }
@@ -1818,6 +1768,7 @@ namespace PortraitManager
             ParentLayoutsSetDockFill();
             FontInit();
             HelpButtonsInit();
+            FooterInit();
             InitializeWindowSize();
             TextInit();
             ParentLayoutsDisable();
@@ -2386,7 +2337,7 @@ namespace PortraitManager
             // mod's install/first-encounter quirks) don't apply - just show the plain empty state.
             if (_galleryTabSelected == "player" || _gameSelected == 'd')
             {
-                using (Font emptyFont = new Font(_fontCollection.Families[0], 22 * UiScale))
+                using (Font emptyFont = new Font(_fontCollection.Families[0], 22 * FontScale))
                 {
                     TextFormatFlags tfEmpty = TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter;
                     TextRenderer.DrawText(e.Graphics, TextVariables.GALLERY_EMPTY_TEXT, emptyFont, rect, Color.White, tfEmpty);
@@ -2407,8 +2358,8 @@ namespace PortraitManager
             const int titleGap = 20;
             const int hintGap = 6;
 
-            using (Font titleFont = new Font(_fontCollection.Families[0], 22 * UiScale))
-            using (Font hintFont = new Font(_fontCollection.Families[0], 12 * UiScale))
+            using (Font titleFont = new Font(_fontCollection.Families[0], 22 * FontScale))
+            using (Font hintFont = new Font(_fontCollection.Families[0], 12 * FontScale))
             {
                 TextFormatFlags tf = TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter;
 
@@ -3066,9 +3017,9 @@ namespace PortraitManager
             string hint = TextVariables.EXTRACT_HINT_OVERLAY;
             string hintSub = TextVariables.EXTRACT_HINT_SUB;
 
-            using (Font titleFont = new Font(_fontCollection.Families[0], 22 * UiScale))
-            using (Font hintFont = new Font(_fontCollection.Families[0], 12 * UiScale))
-            using (Font hintSubFont = new Font(_fontCollection.Families[0], 9 * UiScale))
+            using (Font titleFont = new Font(_fontCollection.Families[0], 22 * FontScale))
+            using (Font hintFont = new Font(_fontCollection.Families[0], 12 * FontScale))
+            using (Font hintSubFont = new Font(_fontCollection.Families[0], 9 * FontScale))
             {
                 TextFormatFlags tf = TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter;
 
@@ -3226,31 +3177,12 @@ namespace PortraitManager
 
                 using (OpenFileDialog ofd = new OpenFileDialog()
                 {
-                    Filter = "Image files|*.png;*.jpg;*.jpeg;*.bmp;*.gif",
+                    Filter = ImageLoading.OpenFileFilter,
                     Multiselect = false
                 })
                 {
                     if (ofd.ShowDialog() == DialogResult.OK)
-                    {
-                        try
-                        {
-                            using (Image fileImg = Image.FromFile(ofd.FileName))
-                            {
-                                Bitmap copy = ImageControl.Direct.Resize(fileImg, fileImg.Width, fileImg.Height);
-                                StoreOriginalImage(pic, copy);
-                            }
-                            FitImageToPanel(pic);
-                            MarkGroupInitialized(pic);
-                        }
-                        catch (Exception ex)
-                        {
-                            using (var dlg = new forms.MyMessageDialog(string.Format(TextVariables.MESG_IMAGE_LOAD_FAILED, ex.Message)))
-                            {
-                                dlg.StartPosition = FormStartPosition.CenterParent;
-                                dlg.ShowDialog(this);
-                            }
-                        }
-                    }
+                        LoadPortraitFromFile(pic, ofd.FileName);
                 }
             }
         }

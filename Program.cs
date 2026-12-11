@@ -36,6 +36,7 @@
 
 using System;
 using System.Windows.Forms;
+using PortraitManager.sources;
 
 namespace PortraitManager
 {
@@ -44,9 +45,34 @@ namespace PortraitManager
         [STAThread]
         static void Main()
         {
+            AppDomain.CurrentDomain.UnhandledException += (s, e) =>
+                AppLog.Error("Unhandled exception" + (e.IsTerminating ? " (terminating)" : ""), e.ExceptionObject as Exception);
+            Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+            Application.ThreadException += OnThreadException;
+
+            // Before anything reads CoreSettings (MainForm's static fields do).
+            SettingsMigration.Run();
+            AppLog.Info($"Started {Application.ProductVersion} on {Environment.OSVersion}, {(Environment.Is64BitProcess ? "64" : "32")}-bit");
+
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.Run(new MainForm());
+        }
+
+        // An error on the UI thread is logged and reported, and the app keeps running, as it did
+        // with WinForms' own error dialog (which offered Continue).
+        private static void OnThreadException(object sender, System.Threading.ThreadExceptionEventArgs e)
+        {
+            AppLog.Error("Unhandled UI exception", e.Exception);
+            try
+            {
+                using (var dlg = new forms.MyMessageDialog(string.Format(Properties.TextVariables.MESG_UNEXPECTED_ERROR, e.Exception.Message, AppLog.Folder)))
+                {
+                    dlg.StartPosition = FormStartPosition.CenterParent;
+                    dlg.ShowDialog(Form.ActiveForm);
+                }
+            }
+            catch (Exception ex) { AppLog.Error("Could not show the error dialog", ex); }
         }
     }
 }

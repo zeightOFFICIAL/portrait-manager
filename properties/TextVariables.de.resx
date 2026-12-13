@@ -171,9 +171,6 @@ Wähle ein lokales oder Web-Bild. Auch per Drag &amp; Drop oder Einfügen mit St
 
 Wähle ein lokales oder Web-Bild. Auch per Drag &amp; Drop oder Einfügen mit Strg+V möglich.</value>
   </data>
-  <data name="HINT_KING_ZOOM" xml:space="preserve">
-    <value>Verwende + und −, um das Bild zu vergrößern oder zu verkleinern, falls das Mausrad nicht funktioniert.</value>
-  </data>
   <data name="HINT_RT_LRG" xml:space="preserve">
     <value>Ganzkörper (1080×1480) — wird auf dem Charakterbild und im Levelaufstiegs-Bildschirm verwendet.
 
@@ -221,9 +218,6 @@ Wähle ein lokales Bild von deinem Computer oder ein Webbild aus dem Internet. D
   <data name="WEBDIALOG_BUTTON_CANCEL" xml:space="preserve">
     <value>Abbrechen</value>
   </data>
-  <data name="EXTRACT_PAGE_TITLE" xml:space="preserve">
-    <value>Portrait-Extraktion</value>
-  </data>
   <data name="BUTTON_SELECT_ARCHIVE" xml:space="preserve">
     <value>Portraitpaket wählen</value>
   </data>
@@ -247,9 +241,6 @@ Wähle ein lokales Bild von deinem Computer oder ein Webbild aus dem Internet. D
   </data>
   <data name="MESG_EXTRACT_NOSELECTION" xml:space="preserve">
     <value>Keine Portraits ausgewählt.</value>
-  </data>
-  <data name="MESG_EXTRACT_DUPFOLDER" xml:space="preserve">
-    <value>Einige Ordner existieren bereits. Portraits wurden mit eindeutigen Namen gespeichert.</value>
   </data>
   <data name="MESG_EXTRACT_CONFLICT" xml:space="preserve">
     <value>{0} Portrait-Set(s) extrahiert. {1} Name(n) existierten bereits und wurden mit einem Suffix gespeichert.</value>
@@ -390,11 +381,6 @@ Backup laden oder mit dem aktuellen Portrait weiterarbeiten?</value>
   <data name="MESG_GAME_DIRECTORY_UNKNOWN" xml:space="preserve">
     <value>Das Spielverzeichnis konnte nicht ermittelt werden.</value>
   </data>
-  <data name="MESG_UNSUPPORTED_IMAGE_LINK" xml:space="preserve">
-    <value>Dieser Link verweist nicht auf eine unterstützte Bilddatei.
-
-Unterstützte Formate: PNG, JPG, GIF, BMP.</value>
-  </data>
   <data name="MESG_IMAGE_LOAD_FAILED" xml:space="preserve">
     <value>Das Bild konnte nicht von dieser Adresse geladen werden. {0}</value>
   </data>
@@ -430,9 +416,6 @@ Wähle ein lokales Bild von deinem Computer oder ein Webbild aus dem Internet. D
   </data>
   <data name="WEBDIALOG_ERR_INVALID_URL" xml:space="preserve">
     <value>Die eingegebene Adresse sieht nicht wie ein gültiger Weblink aus. Stelle sicher, dass sie mit http:// oder https:// beginnt und keine Leerzeichen enthält.</value>
-  </data>
-  <data name="WEBDIALOG_ERR_UNSUPPORTED_FORMAT" xml:space="preserve">
-    <value>Dieser Link verweist nicht auf eine unterstützte Bilddatei. Unterstützte Formate: PNG, JPG, GIF, BMP.</value>
   </data>
   <data name="WEBDIALOG_ERR_NOT_IMAGE" xml:space="preserve">
     <value>Der Server hat kein Bild zurückgegeben. Stelle sicher, dass der Link direkt auf eine Bilddatei verweist.
@@ -562,5 +545,29 @@ Die Details wurden im Protokoll gespeichert:
   </data>
   <data name="NAMEDIALOG_ERR_RESERVED" xml:space="preserve">
     <value>Windows erlaubt diesen Namen nicht: Er ist reserviert (etwa CON oder NUL) oder endet mit einem Punkt oder Leerzeichen.</value>
+  </data>
+  <data name="PICKER_PACK_FOLDER" xml:space="preserve">
+    <value>Ordner mit Portraitpaket auswählen</value>
+  </data>
+  <data name="PICKER_PACK_ARCHIVE" xml:space="preserve">
+    <value>Portraitarchiv auswählen</value>
+  </data>
+  <data name="PICKER_FILTER_ARCHIVES" xml:space="preserve">
+    <value>Archive</value>
+  </data>
+  <data name="PICKER_FILTER_IMAGES" xml:space="preserve">
+    <value>Bilder</value>
+  </data>
+  <data name="PICKER_FILTER_ALL" xml:space="preserve">
+    <value>Alle Dateien</value>
+  </data>
+  <data name="EXTRACT_PARTIAL_MARK" xml:space="preserve">
+    <value>(unvollständig)</value>
+  </data>
+  <data name="MESG_EXTRACT_SKIPPED_INVALID" xml:space="preserve">
+    <value>Übersprungen, weil nicht lesbar oder in falscher Größe: {0}.</value>
+  </data>
+  <data name="MESG_EXTRACT_SKIPPED_INCOMPLETE" xml:space="preserve">
+    <value>Unvollständige Sets übersprungen: {0} (Fulllength, Medium oder Small fehlt).</value>
   </data>
 </root>

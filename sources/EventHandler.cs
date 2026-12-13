@@ -1602,9 +1602,12 @@ namespace PortraitManager
             {
                 using (FolderBrowserDialog fbd = new FolderBrowserDialog())
                 {
-                    fbd.Description = "Select portrait pack folder";
+                    fbd.Description = TextVariables.PICKER_PACK_FOLDER;
+                    fbd.SelectedPath = ExistingFolder(CoreSettings.Default.LastPackFolder);
                     if (fbd.ShowDialog() == DialogResult.OK)
                     {
+                        CoreSettings.Default.LastPackFolder = Path.GetDirectoryName(fbd.SelectedPath) ?? fbd.SelectedPath;
+                        CoreSettings.Default.Save();
                         LoadArchiveThumbnails(fbd.SelectedPath);
                     }
                 }
@@ -1613,15 +1616,22 @@ namespace PortraitManager
             {
                 using (OpenFileDialog ofd = new OpenFileDialog())
                 {
-                    ofd.Title = "Select portrait archive";
-                    ofd.Filter = "Archive files (*.zip;*.7z;*.rar)|*.zip;*.7z;*.rar|All files (*.*)|*.*";
+                    ofd.Title = TextVariables.PICKER_PACK_ARCHIVE;
+                    ofd.Filter = TextVariables.PICKER_FILTER_ARCHIVES + " (*.zip;*.7z;*.rar)|*.zip;*.7z;*.rar|" +
+                                 TextVariables.PICKER_FILTER_ALL + " (*.*)|*.*";
+                    ofd.InitialDirectory = ExistingFolder(CoreSettings.Default.LastPackFolder);
                     if (ofd.ShowDialog() == DialogResult.OK)
                     {
+                        CoreSettings.Default.LastPackFolder = Path.GetDirectoryName(ofd.FileName);
+                        CoreSettings.Default.Save();
                         LoadArchiveThumbnails(ofd.FileName);
                     }
                 }
             }
         }
+
+        // The pickers open where the last one left off, or at the Windows default once that is gone.
+        private static string ExistingFolder(string folder) => Directory.Exists(folder) ? folder : "";
 
         private void ButtonExtractAll_Click(object sender, EventArgs e)
         {
@@ -3178,11 +3188,16 @@ namespace PortraitManager
                 using (OpenFileDialog ofd = new OpenFileDialog()
                 {
                     Filter = ImageLoading.OpenFileFilter,
+                    InitialDirectory = ExistingFolder(CoreSettings.Default.LastImageFolder),
                     Multiselect = false
                 })
                 {
                     if (ofd.ShowDialog() == DialogResult.OK)
+                    {
+                        CoreSettings.Default.LastImageFolder = Path.GetDirectoryName(ofd.FileName);
+                        CoreSettings.Default.Save();
                         LoadPortraitFromFile(pic, ofd.FileName);
+                    }
                 }
             }
         }

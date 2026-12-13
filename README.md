@@ -81,7 +81,7 @@ Prefer to pick the name yourself instead of an auto-generated one? Press Create 
 </table>
 
 #### Extract portraits from a downloaded pack
-Point Portrait Manager at a `.zip`, `.rar`, `.7z` archive, or a plain unpacked folder - drag-and-drop, or right-click for a folder picker. It scans recursively, matches every image against the sizes above, and lets you extract everything at once or hand-pick individual portraits from the grid. Anything that isn't PNG already gets converted on the way out, so mixed-format packs (PNG/JPG/GIF/BMP) just work.
+Point Portrait Manager at a `.zip`, `.rar`, `.7z` archive, or a plain unpacked folder - drag-and-drop, or right-click for a folder picker. It scans recursively, matches every image against the sizes above, and lets you extract everything at once or hand-pick individual portraits from the grid. Anything that isn't PNG already gets converted on the way out, so mixed-format packs (PNG/JPG/WebP/GIF/BMP) just work, and so do files whose `.png` name hides another format.
 
 <table style="border:none; border-collapse:collapse; width:100%;">
 <tr>
@@ -201,7 +201,7 @@ Small technical notes that aren't covered above, but worth knowing if something 
 * **Settings storage**: game path, last-used game, language and window size are stored per-user as XML under your Windows AppData folder, the same mechanism used in the previous release - not next to the executable.
 
 ##### Changelog
-* 1.5.1 (in development)
+* 1.5.1 (current)
     * Added a resizable window: drag any edge or corner, the aspect ratio is kept, a framed crop stays put, and the size is remembered
     * Added a Side by side view that frames all of a game's portraits in one row at a shared scale, with zoom, pan and reset per portrait
     * The single view now frames each crop with its name, export size and display scale
@@ -220,12 +220,15 @@ Small technical notes that aren't covered above, but worth knowing if something 
     * Sharp at 125%, 150% and other Windows display scales, and the window re-fits when moved to a monitor with another scale
     * Web links download in the background with a size limit; a link to a page instead of an image now says so
     * Photos are turned the way the camera recorded them, and WebP (plus HEIC and AVIF where Windows can read them) can be opened
+    * Portrait packs can hold WebP and JPEG sets for every game, and files named .png that are really another format are converted, so the game can read them
+    * Importing a Wasteland 3 pack no longer leaves behind images of the wrong size
+    * The image and pack pickers open in the folder used last, and they and the import messages follow the selected language
     * Delete moves a portrait set to the Recycle Bin instead of erasing it
     * Names Windows cannot use (CON, NUL, COM1, a trailing dot or space) are refused when creating with a name
     * The version in the footer now comes from the program itself
     * Settings from 1.3.5 and earlier 1.5 builds (game, folder, language, window size) are carried over on first start
     * Errors are written to a log in the "log" folder beside the settings, and an unexpected error shows a message instead of closing the program
-* 1.5 (current)
+* 1.5 (previous)
     * Major visual, conceptual and functional overhaul
     * Added full support for Pillars of Eternity, Pillars of Eternity: Deadfire, Tyranny and Wasteland 3
     * Added a backup-and-restore system for companion/character portraits: the untouched original is preserved automatically on first edit and offered back on later edits
@@ -234,7 +237,7 @@ Small technical notes that aren't covered above, but worth knowing if something 
     * Added a per-game help button on the Browse Gallery page explaining that page's tabs and behavior
     * Major internal refactor touching nearly every part of the codebase: code split by responsibility (UI events, business logic, image/file operations), all user-facing text centralized, dead code removed
     * Fixed several silent failures (corrupt/unsupported image loads, failed deletes) to surface a plain-language message instead of doing nothing
-* 1.3.5.0 (previous)
+* 1.3.5.0
     * Added Warhammer 40000: Rogue Trader full support. It does not support CustomNPC
     * Re-verified all translations and typings. No linguist is involved, so minor mistakes can be found. I consider nothing crucial, but expect no flawlessness in the matter
     * Minor refactoring, nothing of interest for users. Plus tiny optimization tweaks

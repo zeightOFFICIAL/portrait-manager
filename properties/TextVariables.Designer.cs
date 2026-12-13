@@ -475,15 +475,6 @@ namespace PortraitManager.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Extract portraits.
-        /// </summary>
-        internal static string EXTRACT_PAGE_TITLE {
-            get {
-                return ResourceManager.GetString("EXTRACT_PAGE_TITLE", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Empty.
         /// </summary>
         internal static string GALLERY_EMPTY_TEXT {
@@ -621,15 +612,6 @@ namespace PortraitManager.Properties {
         internal static string HINT_KING_SML {
             get {
                 return ResourceManager.GetString("HINT_KING_SML", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Use + and − to zoom the image in or out if the mouse wheel does not work..
-        /// </summary>
-        internal static string HINT_KING_ZOOM {
-            get {
-                return ResourceManager.GetString("HINT_KING_ZOOM", resourceCulture);
             }
         }
         
@@ -885,15 +867,6 @@ namespace PortraitManager.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Some folders already exist. Portraits were saved with unique names..
-        /// </summary>
-        internal static string MESG_EXTRACT_DUPFOLDER {
-            get {
-                return ResourceManager.GetString("MESG_EXTRACT_DUPFOLDER", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to No portraits selected..
         /// </summary>
         internal static string MESG_EXTRACT_NOSELECTION {
@@ -1111,17 +1084,6 @@ namespace PortraitManager.Properties {
         internal static string MESG_UNSUPPORTED_GAMETYPE {
             get {
                 return ResourceManager.GetString("MESG_UNSUPPORTED_GAMETYPE", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to That link does not point to a supported image file.
-        ///
-        ///Supported formats: PNG, JPG, GIF, BMP..
-        /// </summary>
-        internal static string MESG_UNSUPPORTED_IMAGE_LINK {
-            get {
-                return ResourceManager.GetString("MESG_UNSUPPORTED_IMAGE_LINK", resourceCulture);
             }
         }
         
@@ -1454,15 +1416,6 @@ namespace PortraitManager.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to That link does not point to a supported image file. Supported formats: PNG, JPG, GIF, BMP..
-        /// </summary>
-        internal static string WEBDIALOG_ERR_UNSUPPORTED_FORMAT {
-            get {
-                return ResourceManager.GetString("WEBDIALOG_ERR_UNSUPPORTED_FORMAT", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Paste or drag a web image address into the box below, then press Load. Any image link that opens in your browser will work..
         /// </summary>
         internal static string WEBDIALOG_HINT {
@@ -1486,6 +1439,78 @@ namespace PortraitManager.Properties {
         internal static string WEBDIALOG_TITLE {
             get {
                 return ResourceManager.GetString("WEBDIALOG_TITLE", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Select a portrait pack folder.
+        /// </summary>
+        internal static string PICKER_PACK_FOLDER {
+            get {
+                return ResourceManager.GetString("PICKER_PACK_FOLDER", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Select a portrait archive.
+        /// </summary>
+        internal static string PICKER_PACK_ARCHIVE {
+            get {
+                return ResourceManager.GetString("PICKER_PACK_ARCHIVE", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Archives.
+        /// </summary>
+        internal static string PICKER_FILTER_ARCHIVES {
+            get {
+                return ResourceManager.GetString("PICKER_FILTER_ARCHIVES", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Images.
+        /// </summary>
+        internal static string PICKER_FILTER_IMAGES {
+            get {
+                return ResourceManager.GetString("PICKER_FILTER_IMAGES", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to All files.
+        /// </summary>
+        internal static string PICKER_FILTER_ALL {
+            get {
+                return ResourceManager.GetString("PICKER_FILTER_ALL", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to (partial).
+        /// </summary>
+        internal static string EXTRACT_PARTIAL_MARK {
+            get {
+                return ResourceManager.GetString("EXTRACT_PARTIAL_MARK", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Skipped {0} that could not be read or have the wrong size..
+        /// </summary>
+        internal static string MESG_EXTRACT_SKIPPED_INVALID {
+            get {
+                return ResourceManager.GetString("MESG_EXTRACT_SKIPPED_INVALID", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Skipped {0} incomplete set(s): Fulllength, Medium or Small is missing..
+        /// </summary>
+        internal static string MESG_EXTRACT_SKIPPED_INCOMPLETE {
+            get {
+                return ResourceManager.GetString("MESG_EXTRACT_SKIPPED_INCOMPLETE", resourceCulture);
             }
         }
     }

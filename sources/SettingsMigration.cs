@@ -19,7 +19,8 @@ namespace PortraitManager.sources
     // so a new version, or the same one unzipped somewhere else, starts with empty settings.
     // On the first run of a settings folder this copies the newest earlier config, from any
     // location and from every release that stored settings:
-    //   1.5 and later: GameType, GamePath, Language, WindowWidth, LargeInterface
+    //   1.5 and later: GameType, GamePath, Language, WindowWidth, LargeInterface;
+    //                  LastImageFolder and LastPackFolder since 1.5.1
     //   1.1 to 1.3.5:  GameType, KINGPath / WOTRPath / ROGUEPath (ending in \Portraits), SelectedLang
     internal static class SettingsMigration
     {
@@ -105,6 +106,8 @@ namespace PortraitManager.sources
                 target.WindowWidth = width;
             if (old.TryGetValue("LargeInterface", out value) && bool.TryParse(value, out bool large))
                 target.LargeInterface = large;
+            if (old.TryGetValue("LastImageFolder", out value)) target.LastImageFolder = value;
+            if (old.TryGetValue("LastPackFolder", out value)) target.LastPackFolder = value;
 
             // Up to 1.3.5 only non-default values were saved, and the default game was Wrath.
             bool modern = old.ContainsKey("GamePath");

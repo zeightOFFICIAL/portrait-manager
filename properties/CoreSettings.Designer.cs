@@ -86,5 +86,29 @@ namespace PortraitManager.Properties {
                 this["SettingsMigrated"] = value;
             }
         }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string LastImageFolder {
+            get {
+                return ((string)(this["LastImageFolder"]));
+            }
+            set {
+                this["LastImageFolder"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string LastPackFolder {
+            get {
+                return ((string)(this["LastPackFolder"]));
+            }
+            set {
+                this["LastPackFolder"] = value;
+            }
+        }
     }
 }

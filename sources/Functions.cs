@@ -178,15 +178,6 @@ namespace PortraitManager
             RootFunctions.LayoutEnable(LayoutPathPage);
         }
 
-        private Image LoadImageFromBytes(byte[] data)
-        {
-            using (MemoryStream ms = new MemoryStream(data))
-            using (Image temp = Image.FromStream(ms))
-            {
-                return new Bitmap(temp);
-            }
-        }
-
         private byte[] ReadEntryBytes(ZipArchiveEntry entry)
         {
             using (var stream = entry.Open())
@@ -197,33 +188,60 @@ namespace PortraitManager
             }
         }
 
-        // WebP is deliberately excluded: GDI+ has no built-in WebP decoder, so Image.FromFile
-        // throws OutOfMemoryException (GDI+'s generic failure signal for any format it can't
-        // decode) instead of a normal load error.
-        private bool IsImageFile(string name)
+        private static bool IsImageFile(string name) => ImageLoading.IsImageFile(name);
+
+        // The games read PNG only, under fixed names, but a pack may hold the same pictures as WebP,
+        // JPEG and so on. So packs are matched by name without the extension, and WritePortrait
+        // turns whatever was found into PNG.
+        private static readonly string[] OwlcatSlotNames = { "Fulllength", "Medium", "Small" };
+
+        // Plain string work: a name inside an archive may hold characters Path refuses.
+        private static string ImageStem(string path)
         {
-            string ext = Path.GetExtension(name);
-            return ext.Equals(".jpg", StringComparison.OrdinalIgnoreCase) ||
-                   ext.Equals(".jpeg", StringComparison.OrdinalIgnoreCase) ||
-                   ext.Equals(".png", StringComparison.OrdinalIgnoreCase) ||
-                   ext.Equals(".bmp", StringComparison.OrdinalIgnoreCase) ||
-                   ext.Equals(".gif", StringComparison.OrdinalIgnoreCase);
+            string name = path.Substring(path.LastIndexOfAny(new[] { '/', '\\' }) + 1);
+            int dot = name.LastIndexOf('.');
+            return dot < 0 ? name : name.Substring(0, dot);
         }
 
-        // The gallery grid accepts any image format via IsImageFile, but every game's custom
-        // portraits folder only recognizes .png - a straight File.Copy of a non-png source
-        // (e.g. a .jpg mod pack) would silently produce a file the game can't read. Copy .png
-        // sources directly; convert anything else on the way out.
-        private static void CopyOrConvertToPng(string srcFile, string destPath)
-        {
-            if (Path.GetExtension(srcFile).Equals(".png", StringComparison.OrdinalIgnoreCase))
-            {
-                File.Copy(srcFile, destPath, overwrite: true);
-                return;
-            }
+        // The image called stem, whatever its format; the PNG when there are several. Null if none.
+        private static T FindImage<T>(IEnumerable<T> items, Func<T, string> nameOf, string stem) where T : class =>
+            items.Where(i => IsImageFile(nameOf(i)) && ImageStem(nameOf(i)).Equals(stem, StringComparison.OrdinalIgnoreCase))
+                 .OrderBy(i => nameOf(i).EndsWith(".png", StringComparison.OrdinalIgnoreCase) ? 0 : 1)
+                 .FirstOrDefault();
 
-            using (Image img = Image.FromFile(srcFile))
-                img.Save(destPath, ImageFormat.Png);
+        private static string FindImageFile(string dir, string stem) =>
+            FindImage(Directory.GetFiles(dir, stem + ".*"), f => f, stem);
+
+        // One large image (..._lg) per set, the PNG when a set has it in several formats.
+        private static List<T> FindLargeImages<T>(IEnumerable<T> items, Func<T, string> pathOf) =>
+            items.Where(i => IsImageFile(pathOf(i)) && ImageStem(pathOf(i)).EndsWith("_lg", StringComparison.OrdinalIgnoreCase))
+                 .GroupBy(i => pathOf(i).Substring(0, pathOf(i).LastIndexOf('.')), StringComparer.OrdinalIgnoreCase)
+                 .Select(g => g.OrderBy(i => pathOf(i).EndsWith(".png", StringComparison.OrdinalIgnoreCase) ? 0 : 1).First())
+                 .ToList();
+
+        private static List<string> FindLargeImageFiles(string folder, SearchOption depth) =>
+            FindLargeImages(Directory.GetFiles(folder, "*_lg.*", depth), f => f);
+
+        private static bool HasOwlcatSet(IEnumerable<string> fileNames)
+        {
+            var stems = fileNames.Where(IsImageFile).Select(ImageStem).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            return OwlcatSlotNames.All(stems.Contains);
+        }
+
+        // Writes one pack image as the PNG the game expects: PNG data unchanged, anything else
+        // converted, judged by the content and not the extension. An unreadable image or one of
+        // the wrong size is not written and sets invalid.
+        private void WritePortrait(byte[] data, string destPath, ref bool invalid)
+        {
+            Bitmap image;
+            try { image = ImageLoading.FromBytes(data); }
+            catch (UnsupportedImageException) { invalid = true; return; }
+            using (image)
+            {
+                if (!IsValidPortraitSize(image.Size)) invalid = true;
+                else if (ImageLoading.IsPng(data)) File.WriteAllBytes(destPath, data);
+                else image.Save(destPath, ImageFormat.Png);
+            }
         }
 
         private static Size FitSize(Size original, int maxSize)
@@ -324,7 +342,7 @@ namespace PortraitManager
             try { gameBack = GameTypes[_gameSelected].BackColor; gameFore = GameTypes[_gameSelected].ForeColor; }
             catch { gameBack = Color.FromArgb(12, 12, 12); gameFore = Color.White; }
 
-            string displayText = complete ? Path.GetFileName(folderKey) : Path.GetFileName(folderKey) + " (partial)";
+            string displayText = complete ? Path.GetFileName(folderKey) : Path.GetFileName(folderKey) + " " + TextVariables.EXTRACT_PARTIAL_MARK;
             Color borderColor = complete ? gameBack : Color.FromArgb(230, 180, 40);
 
             CheckBox cb = new CheckBox
@@ -397,25 +415,6 @@ namespace PortraitManager
                 return false;
             }
             catch { return true; }
-        }
-
-        private void ValidatePortraitSize(string filePath, ref bool hadInvalid)
-        {
-            try
-            {
-                using (var bmp = new Bitmap(filePath))
-                {
-                    if (!IsValidPortraitSize(bmp.Size))
-                    {
-                        File.Delete(filePath);
-                        hadInvalid = true;
-                    }
-                }
-            }
-            catch
-            {
-                hadInvalid = true;
-            }
         }
 
         private void ClearArchiveEntries()
@@ -898,7 +897,7 @@ namespace PortraitManager
                     if (token.IsCancellationRequested) return;
                     try
                     {
-                        using (Image img = Image.FromFile(kvp.Value))
+                        using (Image img = ImageLoading.FromFile(kvp.Value))
                         {
                             if (token.IsCancellationRequested) return;
                             Bitmap memImage = new Bitmap(img);
@@ -963,7 +962,7 @@ namespace PortraitManager
 
                 try
                 {
-                    using (Image img = Image.FromFile(bestFile))
+                    using (Image img = ImageLoading.FromFile(bestFile))
                     {
                         if (token.IsCancellationRequested) return;
                         Bitmap memImage = new Bitmap(img);
@@ -1005,7 +1004,7 @@ namespace PortraitManager
 
                 try
                 {
-                    using (Image img = Image.FromFile(bestFile))
+                    using (Image img = ImageLoading.FromFile(bestFile))
                     {
                         if (token.IsCancellationRequested) return;
                         Bitmap memImage = new Bitmap(img);
@@ -1066,7 +1065,7 @@ namespace PortraitManager
 
             try
             {
-                using (Image img = Image.FromFile(bestBackupFile))
+                using (Image img = ImageLoading.FromFile(bestBackupFile))
                 {
                     if (token.IsCancellationRequested) return;
                     Bitmap memImage = new Bitmap(img);
@@ -1134,7 +1133,7 @@ namespace PortraitManager
                 if (token.IsCancellationRequested) return;
                 try
                 {
-                    using (Image img = Image.FromFile(kvp.Value))
+                    using (Image img = ImageLoading.FromFile(kvp.Value))
                     {
                         if (token.IsCancellationRequested) return;
                         Bitmap memImage = new Bitmap(img);
@@ -1178,9 +1177,7 @@ namespace PortraitManager
                         {
                             using (ZipArchive archive = ZipFile.OpenRead(archivePath))
                             {
-                                var lgEntries = archive.Entries
-                                    .Where(e => e.Name.EndsWith("_lg.png", StringComparison.OrdinalIgnoreCase))
-                                    .ToList();
+                                var lgEntries = FindLargeImages(archive.Entries, e => e.FullName);
 
                                 foreach (var entry in lgEntries)
                                 {
@@ -1191,7 +1188,7 @@ namespace PortraitManager
                                             ? baseName.Substring(0, baseName.Length - 3)
                                             : baseName;
                                         byte[] data = ReadEntryBytes(entry);
-                                        Image img = LoadImageFromBytes(data);
+                                        Image img = ImageLoading.FromBytes(data);
                                         if (IsValidPortraitSize(img.Size))
                                         {
                                             BeginInvoke(new Action(() =>
@@ -1223,7 +1220,7 @@ namespace PortraitManager
                                     {
                                         string key = Path.GetFileNameWithoutExtension(entry.Name);
                                         byte[] data = ReadEntryBytes(entry);
-                                        Image img = LoadImageFromBytes(data);
+                                        Image img = ImageLoading.FromBytes(data);
                                         if (IsValidPortraitSize(img.Size))
                                         {
                                             BeginInvoke(new Action(() =>
@@ -1246,9 +1243,7 @@ namespace PortraitManager
                             using (ZipArchive archive = ZipFile.OpenRead(archivePath))
                             {
                                 var allEntries = archive.Entries.ToList();
-                                var lgEntries = allEntries
-                                    .Where(e => e.Name.EndsWith("_lg.png", StringComparison.OrdinalIgnoreCase))
-                                    .ToList();
+                                var lgEntries = FindLargeImages(allEntries, e => e.FullName);
 
                                 foreach (var entry in lgEntries)
                                 {
@@ -1260,14 +1255,14 @@ namespace PortraitManager
                                             : baseName;
                                         bool hasAllCompanions;
                                         if (_gameSelected == 'd')
-                                            hasAllCompanions = allEntries.Any(e => e.Name.Equals(key + "_sm.png", StringComparison.OrdinalIgnoreCase)) &&
-                                                               allEntries.Any(e => e.Name.Equals(key + "_si.png", StringComparison.OrdinalIgnoreCase)) &&
-                                                               allEntries.Any(e => e.Name.Equals(key + "_convo.png", StringComparison.OrdinalIgnoreCase));
+                                            hasAllCompanions = FindImage(allEntries, e => e.Name, key + "_sm") != null &&
+                                                               FindImage(allEntries, e => e.Name, key + "_si") != null &&
+                                                               FindImage(allEntries, e => e.Name, key + "_convo") != null;
                                         else
-                                            hasAllCompanions = allEntries.Any(e => e.Name.Equals(key + "_sm.png", StringComparison.OrdinalIgnoreCase));
+                                            hasAllCompanions = FindImage(allEntries, e => e.Name, key + "_sm") != null;
 
                                         byte[] data = ReadEntryBytes(entry);
-                                        Image img = LoadImageFromBytes(data);
+                                        Image img = ImageLoading.FromBytes(data);
                                         if (IsValidPortraitSize(img.Size))
                                         {
                                             BeginInvoke(new Action(() =>
@@ -1296,24 +1291,12 @@ namespace PortraitManager
 
                                 foreach (var group in imageEntries)
                                 {
-                                    var imgFiles = group.Where(e => IsImageFile(e.Name)).ToList();
-                                    if (imgFiles.Count == 0) continue;
-
-                                    var fileNames = imgFiles
-                                        .Select(e => Path.GetFileName(e.Name))
-                                        .ToHashSet(StringComparer.OrdinalIgnoreCase);
-                                    if (!fileNames.Contains("Fulllength.png") ||
-                                        !fileNames.Contains("Medium.png") ||
-                                        !fileNames.Contains("Small.png"))
-                                        continue;
-
-                                    var firstImg = imgFiles.FirstOrDefault(f =>
-                                        Path.GetFileName(f.Name).Equals("Fulllength.png", StringComparison.OrdinalIgnoreCase))
-                                        ?? imgFiles.First();
+                                    if (!HasOwlcatSet(group.Select(e => e.Name))) continue;
+                                    var firstImg = FindImage(group, e => e.Name, "Fulllength");
                                     try
                                     {
                                         byte[] data = ReadEntryBytes(firstImg);
-                                        Image img = LoadImageFromBytes(data);
+                                        Image img = ImageLoading.FromBytes(data);
                                         if (IsValidPortraitSize(img.Size))
                                         {
                                             string key = string.IsNullOrEmpty(group.Key)
@@ -1458,7 +1441,7 @@ namespace PortraitManager
 
             if (_gameSelected == 't')
             {
-                foreach (var file in Directory.GetFiles(folderPath, "*_lg.png"))
+                foreach (var file in FindLargeImageFiles(folderPath, SearchOption.TopDirectoryOnly))
                 {
                     try
                     {
@@ -1466,12 +1449,9 @@ namespace PortraitManager
                         string key = baseName.EndsWith("_lg", StringComparison.OrdinalIgnoreCase)
                             ? baseName.Substring(0, baseName.Length - 3)
                             : baseName;
-                        Image img = Image.FromFile(file);
-                        if (IsValidPortraitSize(img.Size))
-                        {
-                            AddArchiveThumbnail(key, img);
-                        }
-                        img.Dispose();
+                        using (Image img = ImageLoading.FromFile(file))
+                            if (IsValidPortraitSize(img.Size))
+                                AddArchiveThumbnail(key, img);
                     }
                     catch { }
                 }
@@ -1486,12 +1466,9 @@ namespace PortraitManager
                     try
                     {
                         string key = Path.GetFileNameWithoutExtension(file);
-                        Image img = Image.FromFile(file);
-                        if (IsValidPortraitSize(img.Size))
-                        {
-                            AddArchiveThumbnail(key, img);
-                        }
-                        img.Dispose();
+                        using (Image img = ImageLoading.FromFile(file))
+                            if (IsValidPortraitSize(img.Size))
+                                AddArchiveThumbnail(key, img);
                     }
                     catch { }
                 }
@@ -1501,7 +1478,7 @@ namespace PortraitManager
             }
             else if (_gameSelected == 'p' || _gameSelected == 'd')
             {
-                foreach (var file in Directory.GetFiles(folderPath, "*_lg.png"))
+                foreach (var file in FindLargeImageFiles(folderPath, SearchOption.TopDirectoryOnly))
                 {
                     try
                     {
@@ -1512,18 +1489,15 @@ namespace PortraitManager
                         string dir = Path.GetDirectoryName(file);
                         bool hasAllCompanions;
                         if (_gameSelected == 'd')
-                            hasAllCompanions = File.Exists(Path.Combine(dir, key + "_sm.png")) &&
-                                               File.Exists(Path.Combine(dir, key + "_si.png")) &&
-                                               File.Exists(Path.Combine(dir, key + "_convo.png"));
+                            hasAllCompanions = FindImageFile(dir, key + "_sm") != null &&
+                                               FindImageFile(dir, key + "_si") != null &&
+                                               FindImageFile(dir, key + "_convo") != null;
                         else
-                            hasAllCompanions = File.Exists(Path.Combine(dir, key + "_sm.png"));
+                            hasAllCompanions = FindImageFile(dir, key + "_sm") != null;
 
-                        Image img = Image.FromFile(file);
-                        if (IsValidPortraitSize(img.Size))
-                        {
-                            AddArchiveThumbnail(key, img, hasAllCompanions);
-                        }
-                        img.Dispose();
+                        using (Image img = ImageLoading.FromFile(file))
+                            if (IsValidPortraitSize(img.Size))
+                                AddArchiveThumbnail(key, img, hasAllCompanions);
                     }
                     catch { }
                 }
@@ -1533,39 +1507,23 @@ namespace PortraitManager
             }
             else
             {
-                bool HasRequiredFiles(string dir)
-                {
-                    var names = Directory.GetFiles(dir)
-                        .Select(Path.GetFileName)
-                        .ToHashSet(StringComparer.OrdinalIgnoreCase);
-                    return names.Contains("Fulllength.png") &&
-                           names.Contains("Medium.png") &&
-                           names.Contains("Small.png");
-                }
-
                 void TryAddPack(string dir)
                 {
-                    var imgFiles = Directory.GetFiles(dir).Where(f => IsImageFile(f)).ToList();
-                    if (imgFiles.Count == 0) return;
-                    string bestFile = imgFiles.FirstOrDefault(f =>
-                        Path.GetFileName(f).Equals("Fulllength.png", StringComparison.OrdinalIgnoreCase))
-                        ?? imgFiles[0];
                     try
                     {
-                        Image img = Image.FromFile(bestFile);
-                        if (IsValidPortraitSize(img.Size))
-                            AddArchiveThumbnail(dir, img);
-                        img.Dispose();
+                        using (Image img = ImageLoading.FromFile(FindImageFile(dir, "Fulllength")))
+                            if (IsValidPortraitSize(img.Size))
+                                AddArchiveThumbnail(dir, img);
                     }
                     catch { }
                 }
 
-                if (HasRequiredFiles(folderPath))
+                if (HasOwlcatSet(Directory.GetFiles(folderPath)))
                     TryAddPack(folderPath);
 
                 foreach (var subDir in Directory.GetDirectories(folderPath))
                 {
-                    if (HasRequiredFiles(subDir))
+                    if (HasOwlcatSet(Directory.GetFiles(subDir)))
                     {
                         TryAddPack(subDir);
                     }
@@ -1627,7 +1585,7 @@ namespace PortraitManager
                     using (ZipArchive archive = ZipFile.OpenRead(_selectedArchivePath))
                     {
                         var entries = archive.Entries.Where(e => !e.FullName.EndsWith("/")).ToList();
-                        var lgEntries = entries.Where(e => e.Name.EndsWith("_lg.png", StringComparison.OrdinalIgnoreCase)).ToList();
+                        var lgEntries = FindLargeImages(entries, e => e.FullName);
 
                         foreach (var lgEntry in lgEntries)
                         {
@@ -1639,26 +1597,23 @@ namespace PortraitManager
                             if (keys != null && !keys.Contains(key))
                                 continue;
 
-                            string suffix = File.Exists(Path.Combine(maleDir, lgEntry.Name))
+                            string suffix = File.Exists(Path.Combine(maleDir, key + "_lg.png"))
                                 ? DateTime.Now.ToString("_ssddMM") : "";
                             if (!string.IsNullOrEmpty(suffix)) conflictCount++;
                             string lgName = key + suffix + "_lg.png";
                             string smName = key + suffix + "_sm.png";
 
-                            var smEntry = entries.FirstOrDefault(e =>
-                                e.Name.Equals(key + "_sm.png", StringComparison.OrdinalIgnoreCase));
+                            var smEntry = FindImage(entries, e => e.Name, key + "_sm");
 
                             string lgDest = Path.Combine(maleDir, lgName);
-                            lgEntry.ExtractToFile(lgDest, overwrite: true);
                             bool hadInvalid = false;
-                            ValidatePortraitSize(lgDest, ref hadInvalid);
+                            WritePortrait(ReadEntryBytes(lgEntry), lgDest, ref hadInvalid);
 
                             string smDest = null;
                             if (smEntry != null)
                             {
                                 smDest = Path.Combine(maleDir, smName);
-                                smEntry.ExtractToFile(smDest, overwrite: true);
-                                ValidatePortraitSize(smDest, ref hadInvalid);
+                                WritePortrait(ReadEntryBytes(smEntry), smDest, ref hadInvalid);
                             }
 
                             if (hadInvalid)
@@ -1688,7 +1643,7 @@ namespace PortraitManager
                         return false;
                     }
 
-                    var lgFiles = Directory.GetFiles(_shellTempDir, "*_lg.png", SearchOption.AllDirectories);
+                    var lgFiles = FindLargeImageFiles(_shellTempDir, SearchOption.AllDirectories);
                     foreach (var lgFile in lgFiles)
                     {
                         string baseName = Path.GetFileNameWithoutExtension(lgFile);
@@ -1706,19 +1661,17 @@ namespace PortraitManager
                         string smName = key + suffix + "_sm.png";
 
                         string dir = Path.GetDirectoryName(lgFile);
-                        string smFile = Path.Combine(dir, key + "_sm.png");
+                        string smFile = FindImageFile(dir, key + "_sm");
 
                         string lgDest = Path.Combine(maleDir, lgName);
-                        File.Copy(lgFile, lgDest, overwrite: true);
                         bool hadInvalid = false;
-                        ValidatePortraitSize(lgDest, ref hadInvalid);
+                        WritePortrait(File.ReadAllBytes(lgFile), lgDest, ref hadInvalid);
 
                         string smDest = null;
-                        if (File.Exists(smFile))
+                        if (smFile != null)
                         {
                             smDest = Path.Combine(maleDir, smName);
-                            File.Copy(smFile, smDest, overwrite: true);
-                            ValidatePortraitSize(smDest, ref hadInvalid);
+                            WritePortrait(File.ReadAllBytes(smFile), smDest, ref hadInvalid);
                         }
 
                         if (hadInvalid)
@@ -1737,7 +1690,7 @@ namespace PortraitManager
                 }
                 else
                 {
-                    var lgFiles = Directory.GetFiles(_selectedArchivePath, "*_lg.png", SearchOption.AllDirectories);
+                    var lgFiles = FindLargeImageFiles(_selectedArchivePath, SearchOption.AllDirectories);
                     foreach (var lgFile in lgFiles)
                     {
                         string baseName = Path.GetFileNameWithoutExtension(lgFile);
@@ -1755,19 +1708,17 @@ namespace PortraitManager
                         string smName = key + suffix + "_sm.png";
 
                         string dir = Path.GetDirectoryName(lgFile);
-                        string smFile = Path.Combine(dir, key + "_sm.png");
+                        string smFile = FindImageFile(dir, key + "_sm");
 
                         string lgDest = Path.Combine(maleDir, lgName);
-                        File.Copy(lgFile, lgDest, overwrite: true);
                         bool hadInvalid = false;
-                        ValidatePortraitSize(lgDest, ref hadInvalid);
+                        WritePortrait(File.ReadAllBytes(lgFile), lgDest, ref hadInvalid);
 
                         string smDest = null;
-                        if (File.Exists(smFile))
+                        if (smFile != null)
                         {
                             smDest = Path.Combine(maleDir, smName);
-                            File.Copy(smFile, smDest, overwrite: true);
-                            ValidatePortraitSize(smDest, ref hadInvalid);
+                            WritePortrait(File.ReadAllBytes(smFile), smDest, ref hadInvalid);
                         }
 
                         if (hadInvalid)
@@ -1789,7 +1740,7 @@ namespace PortraitManager
                 if (conflictCount > 0)
                     msgText = string.Format(TextVariables.MESG_EXTRACT_CONFLICT, count, conflictCount);
                 else if (sizeInvalidCount > 0)
-                    msgText = string.Format(TextVariables.MESG_EXTRACT_SUCCESS, count) + $"\nSkipped {sizeInvalidCount} set(s) with invalid portrait dimensions.";
+                    msgText = string.Format(TextVariables.MESG_EXTRACT_SUCCESS, count) + "\n" + string.Format(TextVariables.MESG_EXTRACT_SKIPPED_INVALID, sizeInvalidCount);
                 else
                     msgText = string.Format(TextVariables.MESG_EXTRACT_SUCCESS, count);
                 using (var msg = new MyMessageDialog(msgText))
@@ -1846,17 +1797,8 @@ namespace PortraitManager
 
                             string finalName = key + suffix + ".png";
                             string finalPath = Path.Combine(outDir, finalName);
-                            if (Path.GetExtension(entry.Name).Equals(".png", StringComparison.OrdinalIgnoreCase))
-                            {
-                                entry.ExtractToFile(finalPath, overwrite: true);
-                            }
-                            else
-                            {
-                                using (Image img = LoadImageFromBytes(ReadEntryBytes(entry)))
-                                    img.Save(finalPath, ImageFormat.Png);
-                            }
                             bool hadInvalid = false;
-                            ValidatePortraitSize(finalPath, ref hadInvalid);
+                            WritePortrait(ReadEntryBytes(entry), finalPath, ref hadInvalid);
                             if (hadInvalid)
                             {
                                 sizeInvalidCount++;
@@ -1894,9 +1836,8 @@ namespace PortraitManager
 
                         string finalName = key + suffix + ".png";
                         string finalPath = Path.Combine(outDir, finalName);
-                        CopyOrConvertToPng(file, finalPath);
                         bool hadInvalid = false;
-                        ValidatePortraitSize(finalPath, ref hadInvalid);
+                        WritePortrait(File.ReadAllBytes(file), finalPath, ref hadInvalid);
                         if (hadInvalid)
                         {
                             sizeInvalidCount++;
@@ -1923,9 +1864,8 @@ namespace PortraitManager
 
                         string finalName = key + suffix + ".png";
                         string finalPath = Path.Combine(outDir, finalName);
-                        CopyOrConvertToPng(file, finalPath);
                         bool hadInvalid = false;
-                        ValidatePortraitSize(finalPath, ref hadInvalid);
+                        WritePortrait(File.ReadAllBytes(file), finalPath, ref hadInvalid);
                         if (hadInvalid)
                         {
                             sizeInvalidCount++;
@@ -1939,7 +1879,7 @@ namespace PortraitManager
                 if (conflictCount > 0)
                     msgText = string.Format(TextVariables.MESG_EXTRACT_CONFLICT, count, conflictCount);
                 else if (sizeInvalidCount > 0)
-                    msgText = string.Format(TextVariables.MESG_EXTRACT_SUCCESS, count) + $"\nSkipped {sizeInvalidCount} file(s) with invalid portrait dimensions.";
+                    msgText = string.Format(TextVariables.MESG_EXTRACT_SUCCESS, count) + "\n" + string.Format(TextVariables.MESG_EXTRACT_SKIPPED_INVALID, sizeInvalidCount);
                 else
                     msgText = string.Format(TextVariables.MESG_EXTRACT_SUCCESS, count);
                 using (var msg = new MyMessageDialog(msgText))
@@ -1981,8 +1921,7 @@ namespace PortraitManager
                 {
                     using (ZipArchive archive = ZipFile.OpenRead(_selectedArchivePath))
                     {
-                        var lgEntries = archive.Entries
-                            .Where(e => e.Name.EndsWith("_lg.png", StringComparison.OrdinalIgnoreCase)).ToList();
+                        var lgEntries = FindLargeImages(archive.Entries, e => e.FullName);
 
                         foreach (var lgEntry in lgEntries)
                         {
@@ -2004,15 +1943,12 @@ namespace PortraitManager
                             var writtenFiles = new List<string>();
                             foreach (var sz in sizeSuffixes)
                             {
-                                var entry = archive.Entries.FirstOrDefault(e =>
-                                    e.Name.Equals(key + "_" + sz + ".png", StringComparison.OrdinalIgnoreCase) &&
-                                    !e.FullName.EndsWith("/"));
+                                var entry = FindImage(archive.Entries, e => e.Name, key + "_" + sz);
                                 if (entry == null) continue;
 
                                 string finalName = key + suffix + "_" + sz + ".png";
                                 string malePath = Path.Combine(maleDir, finalName);
-                                entry.ExtractToFile(malePath, overwrite: true);
-                                ValidatePortraitSize(malePath, ref hadInvalid);
+                                WritePortrait(ReadEntryBytes(entry), malePath, ref hadInvalid);
                                 writtenFiles.Add(malePath);
                                 wroteAny = true;
                                 foundCount++;
@@ -2052,7 +1988,7 @@ namespace PortraitManager
                         return false;
                     }
 
-                    var lgFiles = Directory.GetFiles(_shellTempDir, "*_lg.png", SearchOption.AllDirectories);
+                    var lgFiles = FindLargeImageFiles(_shellTempDir, SearchOption.AllDirectories);
                     foreach (var lgFile in lgFiles)
                     {
                         string baseName = Path.GetFileNameWithoutExtension(lgFile);
@@ -2074,13 +2010,12 @@ namespace PortraitManager
                         var writtenFiles = new List<string>();
                         foreach (var sz in sizeSuffixes)
                         {
-                            string srcFile = Path.Combine(dir, key + "_" + sz + ".png");
-                            if (!File.Exists(srcFile)) continue;
+                            string srcFile = FindImageFile(dir, key + "_" + sz);
+                            if (srcFile == null) continue;
 
                             string finalName = key + suffix + "_" + sz + ".png";
                             string malePath = Path.Combine(maleDir, finalName);
-                            File.Copy(srcFile, malePath, overwrite: true);
-                            ValidatePortraitSize(malePath, ref hadInvalid);
+                            WritePortrait(File.ReadAllBytes(srcFile), malePath, ref hadInvalid);
                             writtenFiles.Add(malePath);
                             wroteAny = true;
                             foundCount++;
@@ -2109,7 +2044,7 @@ namespace PortraitManager
                 }
                 else
                 {
-                    var lgFiles = Directory.GetFiles(_selectedArchivePath, "*_lg.png", SearchOption.AllDirectories);
+                    var lgFiles = FindLargeImageFiles(_selectedArchivePath, SearchOption.AllDirectories);
                     foreach (var lgFile in lgFiles)
                     {
                         string baseName = Path.GetFileNameWithoutExtension(lgFile);
@@ -2131,13 +2066,12 @@ namespace PortraitManager
                         var writtenFiles = new List<string>();
                         foreach (var sz in sizeSuffixes)
                         {
-                            string srcFile = Path.Combine(dir, key + "_" + sz + ".png");
-                            if (!File.Exists(srcFile)) continue;
+                            string srcFile = FindImageFile(dir, key + "_" + sz);
+                            if (srcFile == null) continue;
 
                             string finalName = key + suffix + "_" + sz + ".png";
                             string malePath = Path.Combine(maleDir, finalName);
-                            File.Copy(srcFile, malePath, overwrite: true);
-                            ValidatePortraitSize(malePath, ref hadInvalid);
+                            WritePortrait(File.ReadAllBytes(srcFile), malePath, ref hadInvalid);
                             writtenFiles.Add(malePath);
                             wroteAny = true;
                             foundCount++;
@@ -2169,7 +2103,7 @@ namespace PortraitManager
                 if (conflictCount > 0)
                     msgText = string.Format(TextVariables.MESG_EXTRACT_CONFLICT, count, conflictCount);
                 else if (sizeInvalidCount > 0)
-                    msgText = string.Format(TextVariables.MESG_EXTRACT_SUCCESS, count) + $"\nSkipped {sizeInvalidCount} set(s) with invalid portrait dimensions.";
+                    msgText = string.Format(TextVariables.MESG_EXTRACT_SUCCESS, count) + "\n" + string.Format(TextVariables.MESG_EXTRACT_SKIPPED_INVALID, sizeInvalidCount);
                 else if (partialCount > 0)
                     msgText = string.Format(TextVariables.MESG_EXTRACT_PARTIAL, count, partialCount);
                 else
@@ -2270,13 +2204,7 @@ namespace PortraitManager
                             // Completeness is checked before creating the target folder so an incomplete
                             // set (missing one of the three Owlcat sizes) doesn't leave an empty folder
                             // behind - matching the .7z/.rar path, which also checks before creating.
-                            var fileNames = folder
-                                .Select(e => Path.GetFileName(e.Name))
-                                .Where(n => !string.IsNullOrEmpty(n))
-                                .ToHashSet(StringComparer.OrdinalIgnoreCase);
-                            if (!fileNames.Contains("Fulllength.png") ||
-                                !fileNames.Contains("Medium.png") ||
-                                !fileNames.Contains("Small.png"))
+                            if (!HasOwlcatSet(folder.Select(e => e.Name)))
                             {
                                 skippedCount++;
                                 continue;
@@ -2287,13 +2215,9 @@ namespace PortraitManager
                             if (conflicted) conflictCount++;
 
                             bool hadInvalid = false;
-                            foreach (var entry in folder.Where(e => !string.IsNullOrEmpty(Path.GetFileName(e.Name)) && IsImageFile(e.Name)))
-                            {
-                                string fileName = Path.GetFileName(entry.Name);
-                                string destPath = Path.Combine(targetFolder, fileName);
-                                entry.ExtractToFile(destPath, overwrite: true);
-                                ValidatePortraitSize(destPath, ref hadInvalid);
-                            }
+                            foreach (string slot in OwlcatSlotNames)
+                                WritePortrait(ReadEntryBytes(FindImage(folder, e => e.Name, slot)),
+                                    Path.Combine(targetFolder, slot + ".png"), ref hadInvalid);
                             if (hadInvalid)
                             {
                                 try { Directory.Delete(targetFolder, true); } catch { }
@@ -2318,12 +2242,7 @@ namespace PortraitManager
 
                     void RecursiveExtractOwlcatDir(string dir)
                     {
-                        var fileNames = Directory.GetFiles(dir)
-                            .Select(Path.GetFileName)
-                            .ToHashSet(StringComparer.OrdinalIgnoreCase);
-                        bool hasAllFiles = fileNames.Contains("Fulllength.png") &&
-                                           fileNames.Contains("Medium.png") &&
-                                           fileNames.Contains("Small.png");
+                        bool hasAllFiles = HasOwlcatSet(Directory.GetFiles(dir));
 
                         if (hasAllFiles)
                         {
@@ -2335,12 +2254,9 @@ namespace PortraitManager
                                 if (conflicted) conflictCount++;
 
                                 bool hadInvalid = false;
-                                foreach (var file in Directory.GetFiles(dir))
-                                {
-                                    string destPath = Path.Combine(targetFolder, Path.GetFileName(file));
-                                    File.Copy(file, destPath, overwrite: true);
-                                    ValidatePortraitSize(destPath, ref hadInvalid);
-                                }
+                                foreach (string slot in OwlcatSlotNames)
+                                    WritePortrait(File.ReadAllBytes(FindImageFile(dir, slot)),
+                                        Path.Combine(targetFolder, slot + ".png"), ref hadInvalid);
                                 if (hadInvalid)
                                 {
                                     try { Directory.Delete(targetFolder, true); } catch { }
@@ -2365,10 +2281,7 @@ namespace PortraitManager
                         bool hasRequired;
                         try
                         {
-                            var files = Directory.GetFiles(folder).Select(Path.GetFileName).ToHashSet(StringComparer.OrdinalIgnoreCase);
-                            hasRequired = files.Contains("Fulllength.png") &&
-                                          files.Contains("Medium.png") &&
-                                          files.Contains("Small.png");
+                            hasRequired = HasOwlcatSet(Directory.GetFiles(folder));
                         }
                         catch
                         {
@@ -2386,12 +2299,9 @@ namespace PortraitManager
                             if (conflicted) conflictCount++;
 
                             bool hadInvalid = false;
-                            foreach (var file in Directory.GetFiles(folder).Where(f => IsImageFile(f)))
-                            {
-                                string destPath = Path.Combine(targetFolder, Path.GetFileName(file));
-                                File.Copy(file, destPath, overwrite: true);
-                                ValidatePortraitSize(destPath, ref hadInvalid);
-                            }
+                            foreach (string slot in OwlcatSlotNames)
+                                WritePortrait(File.ReadAllBytes(FindImageFile(folder, slot)),
+                                    Path.Combine(targetFolder, slot + ".png"), ref hadInvalid);
                             if (hadInvalid)
                             {
                                 try { Directory.Delete(targetFolder, true); } catch { }
@@ -2414,9 +2324,9 @@ namespace PortraitManager
                     : string.Format(TextVariables.MESG_EXTRACT_SUCCESS, count);
                 string msgText = conflictMsg;
                 if (skippedCount > 0)
-                    msgText += $"\nSkipped {skippedCount} incomplete set(s) (missing Fulllength.png, Medium.png, or Small.png).";
+                    msgText += "\n" + string.Format(TextVariables.MESG_EXTRACT_SKIPPED_INCOMPLETE, skippedCount);
                 if (sizeInvalidCount > 0)
-                    msgText += $"\nSkipped {sizeInvalidCount} set(s) with invalid portrait dimensions.";
+                    msgText += "\n" + string.Format(TextVariables.MESG_EXTRACT_SKIPPED_INVALID, sizeInvalidCount);
                 using (var msg = new MyMessageDialog(msgText))
                 {
                     msg.StartPosition = FormStartPosition.CenterParent;
@@ -2512,7 +2422,7 @@ namespace PortraitManager
 
             try
             {
-                using (Image fileImg = Image.FromFile(bestFile))
+                using (Image fileImg = ImageLoading.FromFile(bestFile))
                 {
                     Bitmap copy = ImageControl.Direct.Resize(fileImg, fileImg.Width, fileImg.Height);
 
@@ -2557,7 +2467,7 @@ namespace PortraitManager
                 }
                 if (File.Exists(lgPath))
                 {
-                    using (Image lgImg = Image.FromFile(lgPath))
+                    using (Image lgImg = ImageLoading.FromFile(lgPath))
                     {
                         Bitmap lgCopy = ImageControl.Direct.Resize(lgImg, lgImg.Width, lgImg.Height);
                         LoadImageIntoPortraitBox(PicKingLrg, lgCopy, PortraitGroupSelection.Large);
@@ -2568,7 +2478,7 @@ namespace PortraitManager
                 if (!File.Exists(convoPath)) convoPath = lgPath;
                 if (File.Exists(convoPath))
                 {
-                    using (Image convoImg = Image.FromFile(convoPath))
+                    using (Image convoImg = ImageLoading.FromFile(convoPath))
                     {
                         Bitmap convoCopy = ImageControl.Direct.Resize(convoImg, convoImg.Width, convoImg.Height);
                         LoadImageIntoPortraitBox(PicKingMed, convoCopy, PortraitGroupSelection.Medium);
@@ -2579,7 +2489,7 @@ namespace PortraitManager
                 if (!File.Exists(smPath)) smPath = lgPath;
                 if (File.Exists(smPath))
                 {
-                    using (Image smImg = Image.FromFile(smPath))
+                    using (Image smImg = ImageLoading.FromFile(smPath))
                     {
                         Bitmap smCopy = ImageControl.Direct.Resize(smImg, smImg.Width, smImg.Height);
                         LoadImageIntoPortraitBox(PicKingSml, smCopy, PortraitGroupSelection.Small);
@@ -2590,7 +2500,7 @@ namespace PortraitManager
                 if (!File.Exists(siPath)) siPath = File.Exists(smPath) ? smPath : lgPath;
                 if (File.Exists(siPath))
                 {
-                    using (Image siImg = Image.FromFile(siPath))
+                    using (Image siImg = ImageLoading.FromFile(siPath))
                     {
                         Bitmap siCopy = ImageControl.Direct.Resize(siImg, siImg.Width, siImg.Height);
                         LoadImageIntoPortraitBox(PicKingSml2, siCopy, PortraitGroupSelection.Sml2);
@@ -2739,7 +2649,7 @@ namespace PortraitManager
                 string lgPath = Path.Combine(dir, prefix + "_lg" + suffix);
                 if (File.Exists(lgPath))
                 {
-                    using (Image lgImg = Image.FromFile(lgPath))
+                    using (Image lgImg = ImageLoading.FromFile(lgPath))
                     {
                         Bitmap lgCopy = ImageControl.Direct.Resize(lgImg, lgImg.Width, lgImg.Height);
                         LoadImageIntoPortraitBox(PicKingLrg, lgCopy, PortraitGroupSelection.Large);
@@ -2750,7 +2660,7 @@ namespace PortraitManager
                 if (!File.Exists(smPath)) smPath = lgPath;
                 if (File.Exists(smPath))
                 {
-                    using (Image smImg = Image.FromFile(smPath))
+                    using (Image smImg = ImageLoading.FromFile(smPath))
                     {
                         Bitmap smCopy = ImageControl.Direct.Resize(smImg, smImg.Width, smImg.Height);
                         LoadImageIntoPortraitBox(PicKingSml, new Bitmap(smCopy), PortraitGroupSelection.Small);
@@ -2779,7 +2689,7 @@ namespace PortraitManager
                 string lgPath = Path.Combine(dir, prefix + "_lg" + suffix);
                 if (File.Exists(lgPath))
                 {
-                    using (Image lgImg = Image.FromFile(lgPath))
+                    using (Image lgImg = ImageLoading.FromFile(lgPath))
                     {
                         Bitmap lgCopy = ImageControl.Direct.Resize(lgImg, lgImg.Width, lgImg.Height);
                         LoadImageIntoPortraitBox(PicKingLrg, lgCopy, PortraitGroupSelection.Large);
@@ -2790,7 +2700,7 @@ namespace PortraitManager
                 if (!File.Exists(smPath)) smPath = lgPath;
                 if (File.Exists(smPath))
                 {
-                    using (Image smImg = Image.FromFile(smPath))
+                    using (Image smImg = ImageLoading.FromFile(smPath))
                     {
                         Bitmap smCopy = ImageControl.Direct.Resize(smImg, smImg.Width, smImg.Height);
                         LoadImageIntoPortraitBox(PicKingSml, new Bitmap(smCopy), PortraitGroupSelection.Small);
@@ -2833,7 +2743,7 @@ namespace PortraitManager
 
             try
             {
-                using (Image fileImg = Image.FromFile(bestFile))
+                using (Image fileImg = ImageLoading.FromFile(bestFile))
                 {
                     Bitmap copy = ImageControl.Direct.Resize(fileImg, fileImg.Width, fileImg.Height);
 
@@ -2982,7 +2892,7 @@ namespace PortraitManager
 
             try
             {
-                using (Image fileImg = Image.FromFile(bestFile))
+                using (Image fileImg = ImageLoading.FromFile(bestFile))
                 {
                     Bitmap copy = ImageControl.Direct.Resize(fileImg, fileImg.Width, fileImg.Height);
 

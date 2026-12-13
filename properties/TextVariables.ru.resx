@@ -230,9 +230,6 @@ Artemii "Zeight" Saganenko ©2023-2026</value>
 
 Выберите изображение с компьютера или из интернета. Также можно перетащить сюда файл или ссылку либо вставить скопированное изображение (Ctrl+V).</value>
   </data>
-  <data name="HINT_KING_ZOOM" xml:space="preserve">
-    <value>Используйте + и −, чтобы увеличить или уменьшить изображение, если колесо мыши не работает.</value>
-  </data>
   <data name="HINT_RT_LRG" xml:space="preserve">
     <value>Во весь рост (1080×1480) — используется на бумажной кукле персонажа и экране повышения уровня.
 
@@ -280,9 +277,6 @@ Artemii "Zeight" Saganenko ©2023-2026</value>
   <data name="WEBDIALOG_BUTTON_CANCEL" xml:space="preserve">
     <value>Отмена</value>
   </data>
-  <data name="EXTRACT_PAGE_TITLE" xml:space="preserve">
-    <value>Извлечь портреты</value>
-  </data>
   <data name="BUTTON_SELECT_ARCHIVE" xml:space="preserve">
     <value>Выбрать пакет</value>
   </data>
@@ -306,9 +300,6 @@ Artemii "Zeight" Saganenko ©2023-2026</value>
   </data>
   <data name="MESG_EXTRACT_NOSELECTION" xml:space="preserve">
     <value>Портреты не выбраны.</value>
-  </data>
-  <data name="MESG_EXTRACT_DUPFOLDER" xml:space="preserve">
-    <value>Некоторые папки уже существуют. Портреты сохранены с уникальными именами.</value>
   </data>
   <data name="MESG_EXTRACT_CONFLICT" xml:space="preserve">
     <value>Извлечено наборов портретов: {0}. Имён уже существовало: {1} — сохранены с суффиксом.</value>
@@ -449,11 +440,6 @@ Artemii "Zeight" Saganenko ©2023-2026</value>
   <data name="MESG_GAME_DIRECTORY_UNKNOWN" xml:space="preserve">
     <value>Не удалось определить каталог игры.</value>
   </data>
-  <data name="MESG_UNSUPPORTED_IMAGE_LINK" xml:space="preserve">
-    <value>Эта ссылка не указывает на поддерживаемый файл изображения.
-
-Поддерживаемые форматы: PNG, JPG, GIF, BMP.</value>
-  </data>
   <data name="MESG_IMAGE_LOAD_FAILED" xml:space="preserve">
     <value>Не удалось загрузить изображение по этому адресу. {0}</value>
   </data>
@@ -489,9 +475,6 @@ Artemii "Zeight" Saganenko ©2023-2026</value>
   </data>
   <data name="WEBDIALOG_ERR_INVALID_URL" xml:space="preserve">
     <value>Введённый адрес не похож на корректную веб-ссылку. Убедитесь, что он начинается с http:// или https:// и не содержит пробелов.</value>
-  </data>
-  <data name="WEBDIALOG_ERR_UNSUPPORTED_FORMAT" xml:space="preserve">
-    <value>Эта ссылка не указывает на поддерживаемый файл изображения. Поддерживаемые форматы: PNG, JPG, GIF, BMP.</value>
   </data>
   <data name="WEBDIALOG_ERR_NOT_IMAGE" xml:space="preserve">
     <value>Сервер не вернул изображение. Убедитесь, что ссылка указывает непосредственно на файл изображения.
@@ -621,5 +604,29 @@ Artemii "Zeight" Saganenko ©2023-2026</value>
   </data>
   <data name="NAMEDIALOG_ERR_RESERVED" xml:space="preserve">
     <value>Windows не допускает такое имя: оно зарезервировано (например, CON или NUL) или оканчивается точкой либо пробелом.</value>
+  </data>
+  <data name="PICKER_PACK_FOLDER" xml:space="preserve">
+    <value>Выберите папку с набором портретов</value>
+  </data>
+  <data name="PICKER_PACK_ARCHIVE" xml:space="preserve">
+    <value>Выберите архив с портретами</value>
+  </data>
+  <data name="PICKER_FILTER_ARCHIVES" xml:space="preserve">
+    <value>Архивы</value>
+  </data>
+  <data name="PICKER_FILTER_IMAGES" xml:space="preserve">
+    <value>Изображения</value>
+  </data>
+  <data name="PICKER_FILTER_ALL" xml:space="preserve">
+    <value>Все файлы</value>
+  </data>
+  <data name="EXTRACT_PARTIAL_MARK" xml:space="preserve">
+    <value>(неполный)</value>
+  </data>
+  <data name="MESG_EXTRACT_SKIPPED_INVALID" xml:space="preserve">
+    <value>Пропущено из-за неверного размера или ошибки чтения: {0}.</value>
+  </data>
+  <data name="MESG_EXTRACT_SKIPPED_INCOMPLETE" xml:space="preserve">
+    <value>Пропущено неполных наборов: {0} (нет Fulllength, Medium или Small).</value>
   </data>
 </root>

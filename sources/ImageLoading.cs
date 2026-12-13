@@ -18,7 +18,7 @@ using MediaImaging = System.Windows.Media.Imaging;
 
 namespace PortraitManager.sources
 {
-    // Loads a source picture for a portrait slot from a file, bytes or a link.
+    // Loads every picture the app opens: slot sources, gallery sets and portrait packs.
     // - GDI+ reads PNG, JPEG, BMP and GIF. Anything else goes through Windows Imaging Component,
     //   which reads whatever codecs Windows has: WebP and TIFF out of the box on Windows 10/11,
     //   HEIC and AVIF once their Microsoft Store extensions are installed.
@@ -32,7 +32,16 @@ namespace PortraitManager.sources
         public static readonly string[] Extensions =
             { ".png", ".jpg", ".jpeg", ".jfif", ".bmp", ".gif", ".webp", ".tif", ".tiff", ".heic", ".heif", ".avif" };
 
-        public static string OpenFileFilter => "Image files|" + string.Join(";", Extensions.Select(e => "*" + e));
+        public static string OpenFileFilter => Properties.TextVariables.PICKER_FILTER_IMAGES + "|" + string.Join(";", Extensions.Select(e => "*" + e));
+
+        // Plain string checks: a name inside an archive may hold characters Path refuses.
+        public static bool IsImageFile(string name) =>
+            name != null && Extensions.Any(e => name.EndsWith(e, StringComparison.OrdinalIgnoreCase));
+
+        // Whether the bytes are PNG, whatever the file is called. Pictures saved from the web are
+        // often WebP or JPEG under a .png name, which the games cannot read.
+        public static bool IsPng(byte[] data) =>
+            data != null && data.Length > 8 && data[0] == 0x89 && data[1] == 'P' && data[2] == 'N' && data[3] == 'G';
 
         public static Bitmap FromFile(string path) => FromBytes(File.ReadAllBytes(path));
 

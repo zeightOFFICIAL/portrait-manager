@@ -230,9 +230,6 @@ Choose a local or web image, drag an image file or link into this area, or copy 
 
 Choose a local or web image, drag an image file or link into this area, or copy an image and press Ctrl+V to paste it.</value>
   </data>
-  <data name="HINT_KING_ZOOM" xml:space="preserve">
-    <value>Use + and − to zoom the image in or out if the mouse wheel does not work.</value>
-  </data>
   <data name="HINT_RT_LRG" xml:space="preserve">
     <value>Fulllength (1080×1480) — used on the character paper-doll and level-up screen.
 
@@ -280,9 +277,6 @@ Choose a local or web image, drag an image file or link into this area, or copy 
   <data name="WEBDIALOG_BUTTON_CANCEL" xml:space="preserve">
     <value>Cancel</value>
   </data>
-  <data name="EXTRACT_PAGE_TITLE" xml:space="preserve">
-    <value>Extract portraits</value>
-  </data>
   <data name="BUTTON_SELECT_ARCHIVE" xml:space="preserve">
     <value>Select portrait pack</value>
   </data>
@@ -306,9 +300,6 @@ Choose a local or web image, drag an image file or link into this area, or copy 
   </data>
   <data name="MESG_EXTRACT_NOSELECTION" xml:space="preserve">
     <value>No portraits selected.</value>
-  </data>
-  <data name="MESG_EXTRACT_DUPFOLDER" xml:space="preserve">
-    <value>Some folders already exist. Portraits were saved with unique names.</value>
   </data>
   <data name="MESG_EXTRACT_CONFLICT" xml:space="preserve">
     <value>Extracted {0} portrait set(s). {1} name(s) already existed and were saved with a suffix.</value>
@@ -449,11 +440,6 @@ Load the backup, or keep working from the present portrait?</value>
   <data name="MESG_GAME_DIRECTORY_UNKNOWN" xml:space="preserve">
     <value>Could not determine the game directory.</value>
   </data>
-  <data name="MESG_UNSUPPORTED_IMAGE_LINK" xml:space="preserve">
-    <value>That link does not point to a supported image file.
-
-Supported formats: PNG, JPG, GIF, BMP.</value>
-  </data>
   <data name="MESG_IMAGE_LOAD_FAILED" xml:space="preserve">
     <value>Could not load the image from that address. {0}</value>
   </data>
@@ -489,9 +475,6 @@ Choose a local or web image, drag an image file or link into this area, or copy 
   </data>
   <data name="WEBDIALOG_ERR_INVALID_URL" xml:space="preserve">
     <value>The address you entered does not look like a valid web link. Make sure it starts with http:// or https:// and contains no spaces.</value>
-  </data>
-  <data name="WEBDIALOG_ERR_UNSUPPORTED_FORMAT" xml:space="preserve">
-    <value>That link does not point to a supported image file. Supported formats: PNG, JPG, GIF, BMP.</value>
   </data>
   <data name="WEBDIALOG_ERR_NOT_IMAGE" xml:space="preserve">
     <value>The server did not return an image. Make sure the link points directly to an image file.
@@ -621,5 +604,29 @@ The details were saved to the log in:
   </data>
   <data name="NAMEDIALOG_ERR_RESERVED" xml:space="preserve">
     <value>Windows does not allow that name: it is reserved (such as CON or NUL), or it ends with a dot or a space.</value>
+  </data>
+  <data name="PICKER_PACK_FOLDER" xml:space="preserve">
+    <value>Select a portrait pack folder</value>
+  </data>
+  <data name="PICKER_PACK_ARCHIVE" xml:space="preserve">
+    <value>Select a portrait archive</value>
+  </data>
+  <data name="PICKER_FILTER_ARCHIVES" xml:space="preserve">
+    <value>Archives</value>
+  </data>
+  <data name="PICKER_FILTER_IMAGES" xml:space="preserve">
+    <value>Images</value>
+  </data>
+  <data name="PICKER_FILTER_ALL" xml:space="preserve">
+    <value>All files</value>
+  </data>
+  <data name="EXTRACT_PARTIAL_MARK" xml:space="preserve">
+    <value>(partial)</value>
+  </data>
+  <data name="MESG_EXTRACT_SKIPPED_INVALID" xml:space="preserve">
+    <value>Skipped {0} that could not be read or have the wrong size.</value>
+  </data>
+  <data name="MESG_EXTRACT_SKIPPED_INCOMPLETE" xml:space="preserve">
+    <value>Skipped {0} incomplete set(s): Fulllength, Medium or Small is missing.</value>
   </data>
 </root>

@@ -1043,7 +1043,7 @@ namespace PortraitManager
             this.LabelMainPageFooter.Size = new System.Drawing.Size(657, 75);
             this.LabelMainPageFooter.TabIndex = 5;
             this.LabelMainPageFooter.TabStop = true;
-            this.LabelMainPageFooter.Text = "Portrait Manager v1.5 © 2023-2026 Zeight | GitHub | NexusMods";
+            this.LabelMainPageFooter.Text = "Portrait Manager v1.5.1 © 2023-2026 Zeight | GitHub | NexusMods";
             this.LabelMainPageFooter.TextAlign = System.Drawing.ContentAlignment.BottomCenter;
             this.LabelMainPageFooter.VisitedLinkColor = System.Drawing.Color.Gray;
             this.LabelMainPageFooter.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.LabelMainPageFooter_LinkClicked);

@@ -203,18 +203,14 @@ Small technical notes that aren't covered above, but worth knowing if something 
 ##### Changelog
 * 1.5.1 (current)
     * Added a resizable window: drag any edge or corner, the aspect ratio is kept, a framed crop stays put, and the size is remembered
-    * Added a Side by side view that frames all of a game's portraits in one row at a shared scale, with zoom, pan and reset per portrait
+    * Added a Side by side view that shows all of a game's portraits at a shared scale, the smaller ones stacked beside the large one, with zoom, pan and reset per portrait
     * The single view now frames each crop with its name, export size and display scale
     * Added Ctrl+V: paste a copied image, image file or image link into a portrait. The portrait hints and the Side by side previews mention it
     * Game definitions now live in one embedded data file
     * Moderate UX/UI changes
     * The Create and Extract pages have a "?" button with help for the page, and on every page it sits at the bottom of the right column
-    * Side by side, the smaller portraits are stacked beside the large one instead of standing in one row
     * Delete moves a portrait set to the Recycle Bin instead of erasing it
     * Settings from 1.3.5 and earlier 1.5 builds (game, folder, language, window size) are carried over on first start
-    * Importing a pack never overwrites a portrait: sets with the same name in different folders are all kept, and picking one of them extracts only that one
-    * Packs with names Windows cannot use, or made on a Mac, import fully, and a password-protected archive says so
-    * 7z and RAR sets without a folder of their own are named after the archive, and the temporary files of a pack are always removed
 * 1.5 (previous)
     * Major visual, conceptual and functional overhaul
     * Added full support for Pillars of Eternity, Pillars of Eternity: Deadfire, Tyranny and Wasteland 3

@@ -217,6 +217,14 @@ Small technical notes that aren't covered above, but worth knowing if something 
     * The Create and Extract pages have a "?" button with help for the page, and on every page it sits at the bottom of the right column
     * Side by side, the smaller portraits are stacked beside the large one instead of standing in one row
     * Pack names no longer cover the previews on Extract, messages and questions have a title, and the creation notice matches the dialogs
+    * Sharp at 125%, 150% and other Windows display scales, and the window re-fits when moved to a monitor with another scale
+    * Web links download in the background with a size limit; a link to a page instead of an image now says so
+    * Photos are turned the way the camera recorded them, and WebP (plus HEIC and AVIF where Windows can read them) can be opened
+    * Delete moves a portrait set to the Recycle Bin instead of erasing it
+    * Names Windows cannot use (CON, NUL, COM1, a trailing dot or space) are refused when creating with a name
+    * The version in the footer now comes from the program itself
+    * Settings from 1.3.5 and earlier 1.5 builds (game, folder, language, window size) are carried over on first start
+    * Errors are written to a log in the "log" folder beside the settings, and an unexpected error shows a message instead of closing the program
 * 1.5 (current)
     * Major visual, conceptual and functional overhaul
     * Added full support for Pillars of Eternity, Pillars of Eternity: Deadfire, Tyranny and Wasteland 3

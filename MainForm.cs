@@ -78,7 +78,8 @@ namespace PortraitManager
         private string _selectedArchivePath;
         private List<Tuple<string, Image>> _archiveEntries;
         private bool _overlayHovered;
-        private string _shellTempDir;
+        private PortraitPack _pack;                    // the pack shown on the Extract page
+        private CancellationTokenSource _packLoad;     // its loading, to cancel
         private List<Tuple<string, Image>> _galleryEntries;
         private string _selectedGalleryEntry;
         private string _overrideGallerySaveDir;

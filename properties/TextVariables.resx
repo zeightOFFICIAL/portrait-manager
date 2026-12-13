@@ -591,10 +591,7 @@ Sets are copied into the game&apos;s portrait folder. A name that already exists
     <value>Help</value>
   </data>
   <data name="MESG_UNEXPECTED_ERROR" xml:space="preserve">
-    <value>Something went wrong: {0}
-
-The details were saved to the log in:
-{1}</value>
+    <value>Something went wrong: {0}</value>
   </data>
   <data name="MESG_IMAGE_TOO_LARGE" xml:space="preserve">
     <value>The image is larger than {0} MB and was not downloaded.</value>
@@ -628,5 +625,8 @@ The details were saved to the log in:
   </data>
   <data name="MESG_EXTRACT_SKIPPED_INCOMPLETE" xml:space="preserve">
     <value>Skipped {0} incomplete set(s): Fulllength, Medium or Small is missing.</value>
+  </data>
+  <data name="MESG_ARCHIVE_ENCRYPTED" xml:space="preserve">
+    <value>This archive is protected with a password. Unpack it yourself and choose the folder instead.</value>
   </data>
 </root>

@@ -195,6 +195,7 @@
     <Compile Include="sources\AppLog.cs" />
     <Compile Include="sources\SettingsMigration.cs" />
     <Compile Include="sources\ImageLoading.cs" />
+    <Compile Include="sources\PortraitPack.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Properties\CoreSettings.Designer.cs">
       <AutoGen>True</AutoGen>

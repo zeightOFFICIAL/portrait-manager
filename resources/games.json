@@ -32,7 +32,7 @@
         "characterRoots": [ "Portraits - All Additions", "Portraits - Npc" ],
         "companionFolderPrefix": "CompanionCustomPortrait - ",
         "backup": "first in-place change copies each original file to <file>.backup",
-        "importMatch": "a folder holding Fulllength.png, Medium.png and Small.png"
+        "importMatch": "a folder holding Fulllength, Medium and Small, in any image format"
       }
     },
     {
@@ -66,7 +66,7 @@
         "characterRoots": [ "Portraits - Npc", "Portraits - Army", "Portraits - Tactical" ],
         "companionFolderPrefix": "CustomNpcPortraits - ",
         "backup": "first in-place change copies each original file to <file>.backup",
-        "importMatch": "a folder holding Fulllength.png, Medium.png and Small.png"
+        "importMatch": "a folder holding Fulllength, Medium and Small, in any image format"
       }
     },
     {
@@ -95,7 +95,7 @@
         "newSetName": "PortraitManager - ssmmhh_ddMM, or the custom name; one folder per set",
         "galleryTabs": [ "player" ],
         "companionSource": "none: no CustomNpcPortraits equivalent exists",
-        "importMatch": "a folder holding Fulllength.png, Medium.png and Small.png"
+        "importMatch": "a folder holding Fulllength, Medium and Small, in any image format"
       }
     },
     {
@@ -126,7 +126,7 @@
         "nonPlayerRoot": "PillarsOfEternity_Data\\data\\art\\gui\\portraits",
         "nonPlayerSubfolders": [ "companion", "npcs" ],
         "backup": "first in-place change copies each original file to <file>.backup",
-        "importMatch": "<key>_lg.png with a matching <key>_sm.png"
+        "importMatch": "<key>_lg with a matching <key>_sm, in any image format"
       }
     },
     {
@@ -159,7 +159,7 @@
         "nonPlayerRoot": "PillarsOfEternityII_Data\\gui\\portraits",
         "nonPlayerSubfolders": [ "companion", "npcs" ],
         "backup": "first in-place change copies each original file to <file>.backup",
-        "importMatch": "<key>_lg.png with matching _sm, _si and _convo files"
+        "importMatch": "<key>_lg with matching _sm, _si and _convo files, in any image format"
       }
     },
     {
@@ -190,7 +190,7 @@
         "nonPlayerRoot": "Data\\data\\art\\gui\\portraits",
         "nonPlayerSubfolders": [ "companion" ],
         "backup": "first in-place change copies each original file to <file>.backup",
-        "importMatch": "<key>_lg.png with a matching <key>_sm.png"
+        "importMatch": "<key>_lg with a matching <key>_sm, in any image format"
       }
     },
     {
@@ -216,7 +216,7 @@
         "newSetName": "PortraitManager - ssmmhh_ddMM, or the custom name: <name>.png",
         "galleryTabs": [ "player" ],
         "companionSource": "none: the Custom Portraits folder is player-only",
-        "importMatch": "any near-square PNG, at any resolution"
+        "importMatch": "any near-square image, at any resolution"
       }
     }
   ]

@@ -6,6 +6,7 @@
 
 using System;
 using System.Configuration;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
@@ -14,7 +15,7 @@ using System.Text;
 namespace PortraitManager.sources
 {
     // A plain-text log next to the user settings: <folder of user.config>\log\yyyy-MM-dd.log.
-    // One file per day, the last 14 kept. Logging never throws: a log that cannot be written
+    // One file per day, the last 14 kept. Debug builds only: a Release build drops every call to it. Logging never throws: a log that cannot be written
     // must not take the app down with it.
     internal static class AppLog
     {
@@ -41,14 +42,18 @@ namespace PortraitManager.sources
             }
         }
 
+        [Conditional("DEBUG")]
         public static void Info(string message) => Write("INFO", message, null);
 
+        [Conditional("DEBUG")]
         public static void Warn(string message, Exception ex = null) => Write("WARN", message, ex);
 
+        [Conditional("DEBUG")]
         public static void Error(string message, Exception ex = null) => Write("ERROR", message, ex);
 
         // For a failure the code deliberately carries on after (a thumbnail that will not load,
         // a temporary file that cannot be removed): recorded with where it happened, nothing shown.
+        [Conditional("DEBUG")]
         public static void Swallowed(Exception ex, [CallerMemberName] string member = "",
             [CallerFilePath] string file = "", [CallerLineNumber] int line = 0)
         {

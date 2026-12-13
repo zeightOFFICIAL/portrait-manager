@@ -1480,6 +1480,7 @@ namespace PortraitManager
 
         private void LabelExit_Click(object sender, EventArgs e)
         {
+            ClosePack();
             SystemControl.FileControl.ClearTempImages();
             Dispose();
             Application.Exit();
@@ -1686,7 +1687,7 @@ namespace PortraitManager
         {
             _selectedArchivePath = null;
             ClearArchiveEntries();
-            CleanupShellTempDir();
+            ClosePack();
             FlowLayoutPanelExtract.Visible = false;
             PanelExtractOverlay.Visible = true;
             FlowLayoutPanelExtractBottom.Visible = false;
@@ -1929,7 +1930,7 @@ namespace PortraitManager
 
             _selectedArchivePath = null;
             ClearArchiveEntries();
-            CleanupShellTempDir();
+            ClosePack();
             FlowLayoutPanelExtract.Visible = false;
             PanelExtractOverlay.Visible = true;
             FlowLayoutPanelExtractBottom.Visible = false;
@@ -2541,6 +2542,7 @@ namespace PortraitManager
 
         private void MainForm_Closed(object sender, FormClosedEventArgs e)
         {
+            ClosePack();
             SystemControl.FileControl.ClearTempImages();
             Dispose();
             Application.Exit();

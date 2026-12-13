@@ -532,10 +532,7 @@ Die Sätze werden in den Portraitordner des Spiels kopiert. Ein bereits vorhande
     <value>Hilfe</value>
   </data>
   <data name="MESG_UNEXPECTED_ERROR" xml:space="preserve">
-    <value>Etwas ist schiefgelaufen: {0}
-
-Die Details wurden im Protokoll gespeichert:
-{1}</value>
+    <value>Etwas ist schiefgelaufen: {0}</value>
   </data>
   <data name="MESG_IMAGE_TOO_LARGE" xml:space="preserve">
     <value>Das Bild ist größer als {0} MB und wurde nicht heruntergeladen.</value>
@@ -569,5 +566,8 @@ Die Details wurden im Protokoll gespeichert:
   </data>
   <data name="MESG_EXTRACT_SKIPPED_INCOMPLETE" xml:space="preserve">
     <value>Unvollständige Sets übersprungen: {0} (Fulllength, Medium oder Small fehlt).</value>
+  </data>
+  <data name="MESG_ARCHIVE_ENCRYPTED" xml:space="preserve">
+    <value>Dieses Archiv ist mit einem Passwort geschützt. Entpacke es selbst und wähle stattdessen den Ordner.</value>
   </data>
 </root>

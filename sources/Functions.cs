@@ -25,14 +25,12 @@ using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.IO;
-using System.IO.Compression;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-using SharpCompress.Archives;
 using SharpCompress.Common;
 
 namespace PortraitManager
@@ -178,69 +176,28 @@ namespace PortraitManager
             RootFunctions.LayoutEnable(LayoutPathPage);
         }
 
-        private byte[] ReadEntryBytes(ZipArchiveEntry entry)
+        // One pack image as the PNG the game expects: PNG data unchanged, anything else converted,
+        // judged by the content and not the extension. Null when it cannot be read or has the wrong size.
+        private byte[] ReadPortraitPng(PackFile file)
         {
-            using (var stream = entry.Open())
-            using (MemoryStream ms = new MemoryStream())
+            try
             {
-                stream.CopyTo(ms);
-                return ms.ToArray();
+                byte[] data = file.Read();
+                using (Bitmap image = ImageLoading.FromBytes(data))
+                {
+                    if (!IsValidPortraitSize(image.Size)) return null;
+                    if (ImageLoading.IsPng(data)) return data;
+                    using (var png = new MemoryStream())
+                    {
+                        image.Save(png, ImageFormat.Png);
+                        return png.ToArray();
+                    }
+                }
             }
-        }
-
-        private static bool IsImageFile(string name) => ImageLoading.IsImageFile(name);
-
-        // The games read PNG only, under fixed names, but a pack may hold the same pictures as WebP,
-        // JPEG and so on. So packs are matched by name without the extension, and WritePortrait
-        // turns whatever was found into PNG.
-        private static readonly string[] OwlcatSlotNames = { "Fulllength", "Medium", "Small" };
-
-        // Plain string work: a name inside an archive may hold characters Path refuses.
-        private static string ImageStem(string path)
-        {
-            string name = path.Substring(path.LastIndexOfAny(new[] { '/', '\\' }) + 1);
-            int dot = name.LastIndexOf('.');
-            return dot < 0 ? name : name.Substring(0, dot);
-        }
-
-        // The image called stem, whatever its format; the PNG when there are several. Null if none.
-        private static T FindImage<T>(IEnumerable<T> items, Func<T, string> nameOf, string stem) where T : class =>
-            items.Where(i => IsImageFile(nameOf(i)) && ImageStem(nameOf(i)).Equals(stem, StringComparison.OrdinalIgnoreCase))
-                 .OrderBy(i => nameOf(i).EndsWith(".png", StringComparison.OrdinalIgnoreCase) ? 0 : 1)
-                 .FirstOrDefault();
-
-        private static string FindImageFile(string dir, string stem) =>
-            FindImage(Directory.GetFiles(dir, stem + ".*"), f => f, stem);
-
-        // One large image (..._lg) per set, the PNG when a set has it in several formats.
-        private static List<T> FindLargeImages<T>(IEnumerable<T> items, Func<T, string> pathOf) =>
-            items.Where(i => IsImageFile(pathOf(i)) && ImageStem(pathOf(i)).EndsWith("_lg", StringComparison.OrdinalIgnoreCase))
-                 .GroupBy(i => pathOf(i).Substring(0, pathOf(i).LastIndexOf('.')), StringComparer.OrdinalIgnoreCase)
-                 .Select(g => g.OrderBy(i => pathOf(i).EndsWith(".png", StringComparison.OrdinalIgnoreCase) ? 0 : 1).First())
-                 .ToList();
-
-        private static List<string> FindLargeImageFiles(string folder, SearchOption depth) =>
-            FindLargeImages(Directory.GetFiles(folder, "*_lg.*", depth), f => f);
-
-        private static bool HasOwlcatSet(IEnumerable<string> fileNames)
-        {
-            var stems = fileNames.Where(IsImageFile).Select(ImageStem).ToHashSet(StringComparer.OrdinalIgnoreCase);
-            return OwlcatSlotNames.All(stems.Contains);
-        }
-
-        // Writes one pack image as the PNG the game expects: PNG data unchanged, anything else
-        // converted, judged by the content and not the extension. An unreadable image or one of
-        // the wrong size is not written and sets invalid.
-        private void WritePortrait(byte[] data, string destPath, ref bool invalid)
-        {
-            Bitmap image;
-            try { image = ImageLoading.FromBytes(data); }
-            catch (UnsupportedImageException) { invalid = true; return; }
-            using (image)
+            catch (Exception ex) when (ex is UnsupportedImageException || ex is InvalidDataException || ex is IOException)
             {
-                if (!IsValidPortraitSize(image.Size)) invalid = true;
-                else if (ImageLoading.IsPng(data)) File.WriteAllBytes(destPath, data);
-                else image.Save(destPath, ImageFormat.Png);
+                AppLog.Swallowed(ex);
+                return null;
             }
         }
 
@@ -332,23 +289,23 @@ namespace PortraitManager
             }
         }
 
-        private void AddArchiveThumbnail(string folderKey, Image image, bool complete = true)
+        private void AddArchiveThumbnail(PackSet set, Image image)
         {
-            Bitmap memImage = new Bitmap(image);
-
-            _archiveEntries.Add(Tuple.Create<string, Image>(folderKey, memImage));
+            // Kept (not copied) until ClearArchiveEntries; resizing the window makes new thumbnails from it.
+            _archiveEntries.Add(Tuple.Create(set.Key, image));
 
             Color gameBack, gameFore;
             try { gameBack = GameTypes[_gameSelected].BackColor; gameFore = GameTypes[_gameSelected].ForeColor; }
             catch { gameBack = Color.FromArgb(12, 12, 12); gameFore = Color.White; }
 
-            string displayText = complete ? Path.GetFileName(folderKey) : Path.GetFileName(folderKey) + " " + TextVariables.EXTRACT_PARTIAL_MARK;
-            Color borderColor = complete ? gameBack : Color.FromArgb(230, 180, 40);
+            string displayText = set.Complete ? set.Name : set.Name + " " + TextVariables.EXTRACT_PARTIAL_MARK;
+            Color borderColor = set.Complete ? gameBack : Color.FromArgb(230, 180, 40);
 
             CheckBox cb = new CheckBox
             {
                 Text = displayText,
-                Tag = folderKey,
+                Tag = set.Key,
+                UseMnemonic = false,   // a name may hold an &
                 Checked = false,
                 ForeColor = Color.White,
                 BackColor = gameBack,
@@ -370,7 +327,7 @@ namespace PortraitManager
                 UpdateExtractCounter();
             };
 
-            SizeThumbnail(cb, memImage);
+            SizeThumbnail(cb, image);
             cb.Appearance = Appearance.Button;
 
             FlowLayoutPanelExtract.Controls.Add(cb);
@@ -1154,205 +1111,88 @@ namespace PortraitManager
             }
         }
 
-        private void LoadArchiveThumbnails(string archivePath)
+        // Lists the sets of a folder, .zip, .7z or .rar. Reading happens on a worker thread; dropping
+        // another pack or leaving the page cancels it.
+        private void LoadArchiveThumbnails(string packPath)
         {
-            _selectedArchivePath = archivePath;
-            ClearArchiveEntries();
+            LabelExtractClose_Click(this, EventArgs.Empty);
+            _selectedArchivePath = packPath;
             _archiveEntries = new List<Tuple<string, Image>>();
 
-            FlowLayoutPanelExtract.Visible = false;
-            PanelExtractOverlay.Visible = true;
+            _packLoad = new CancellationTokenSource();
+            CancellationToken cancel = _packLoad.Token;
+            char game = _gameSelected;
 
-            CleanupShellTempDir();
+            // False when the window is already gone.
+            bool Post(Action action)
+            {
+                try { BeginInvoke(action); return true; }
+                catch (InvalidOperationException) { return false; }
+            }
 
             Task.Run(() =>
             {
+                PortraitPack pack = null;
                 try
                 {
-                    string ext = Path.GetExtension(archivePath).ToLowerInvariant();
-
-                    if (ext == ".zip")
+                    pack = PortraitPack.Open(packPath, GameTypes[game].Profile, cancel);
+                    foreach (PackSet set in pack.Sets)
                     {
-                        if (_gameSelected == 't')
+                        cancel.ThrowIfCancellationRequested();
+                        Image preview = LoadPackPreview(set, game);
+                        if (preview == null) continue;
+                        Post(() =>
                         {
-                            using (ZipArchive archive = ZipFile.OpenRead(archivePath))
-                            {
-                                var lgEntries = FindLargeImages(archive.Entries, e => e.FullName);
-
-                                foreach (var entry in lgEntries)
-                                {
-                                    try
-                                    {
-                                        string baseName = Path.GetFileNameWithoutExtension(entry.Name);
-                                        string key = baseName.EndsWith("_lg", StringComparison.OrdinalIgnoreCase)
-                                            ? baseName.Substring(0, baseName.Length - 3)
-                                            : baseName;
-                                        byte[] data = ReadEntryBytes(entry);
-                                        Image img = ImageLoading.FromBytes(data);
-                                        if (IsValidPortraitSize(img.Size))
-                                        {
-                                            BeginInvoke(new Action(() =>
-                                            {
-                                                AddArchiveThumbnail(key, img);
-                                                img.Dispose();
-                                            }));
-                                        }
-                                        else
-                                        {
-                                            img.Dispose();
-                                        }
-                                    }
-                                    catch { }
-                                }
-                            }
-                        }
-                        else if (_gameSelected == 'l')
-                        {
-                            using (ZipArchive archive = ZipFile.OpenRead(archivePath))
-                            {
-                                var imgEntries = archive.Entries
-                                    .Where(e => !e.FullName.EndsWith("/") && IsImageFile(e.Name))
-                                    .ToList();
-
-                                foreach (var entry in imgEntries)
-                                {
-                                    try
-                                    {
-                                        string key = Path.GetFileNameWithoutExtension(entry.Name);
-                                        byte[] data = ReadEntryBytes(entry);
-                                        Image img = ImageLoading.FromBytes(data);
-                                        if (IsValidPortraitSize(img.Size))
-                                        {
-                                            BeginInvoke(new Action(() =>
-                                            {
-                                                AddArchiveThumbnail(key, img);
-                                                img.Dispose();
-                                            }));
-                                        }
-                                        else
-                                        {
-                                            img.Dispose();
-                                        }
-                                    }
-                                    catch { }
-                                }
-                            }
-                        }
-                        else if (_gameSelected == 'p' || _gameSelected == 'd')
-                        {
-                            using (ZipArchive archive = ZipFile.OpenRead(archivePath))
-                            {
-                                var allEntries = archive.Entries.ToList();
-                                var lgEntries = FindLargeImages(allEntries, e => e.FullName);
-
-                                foreach (var entry in lgEntries)
-                                {
-                                    try
-                                    {
-                                        string baseName = Path.GetFileNameWithoutExtension(entry.Name);
-                                        string key = baseName.EndsWith("_lg", StringComparison.OrdinalIgnoreCase)
-                                            ? baseName.Substring(0, baseName.Length - 3)
-                                            : baseName;
-                                        bool hasAllCompanions;
-                                        if (_gameSelected == 'd')
-                                            hasAllCompanions = FindImage(allEntries, e => e.Name, key + "_sm") != null &&
-                                                               FindImage(allEntries, e => e.Name, key + "_si") != null &&
-                                                               FindImage(allEntries, e => e.Name, key + "_convo") != null;
-                                        else
-                                            hasAllCompanions = FindImage(allEntries, e => e.Name, key + "_sm") != null;
-
-                                        byte[] data = ReadEntryBytes(entry);
-                                        Image img = ImageLoading.FromBytes(data);
-                                        if (IsValidPortraitSize(img.Size))
-                                        {
-                                            BeginInvoke(new Action(() =>
-                                            {
-                                                AddArchiveThumbnail(key, img, hasAllCompanions);
-                                                img.Dispose();
-                                            }));
-                                        }
-                                        else
-                                        {
-                                            img.Dispose();
-                                        }
-                                    }
-                                    catch { }
-                                }
-                            }
-                        }
-                        else
-                        {
-                            using (ZipArchive archive = ZipFile.OpenRead(archivePath))
-                            {
-                                var imageEntries = archive.Entries
-                                    .Where(e => !e.FullName.EndsWith("/"))
-                                    .GroupBy(e => Path.GetDirectoryName(e.FullName).Replace("\\", "/"))
-                                    .ToList();
-
-                                foreach (var group in imageEntries)
-                                {
-                                    if (!HasOwlcatSet(group.Select(e => e.Name))) continue;
-                                    var firstImg = FindImage(group, e => e.Name, "Fulllength");
-                                    try
-                                    {
-                                        byte[] data = ReadEntryBytes(firstImg);
-                                        Image img = ImageLoading.FromBytes(data);
-                                        if (IsValidPortraitSize(img.Size))
-                                        {
-                                            string key = string.IsNullOrEmpty(group.Key)
-                                                ? Path.GetFileNameWithoutExtension(archivePath) + "_flat"
-                                                : group.Key;
-                                            BeginInvoke(new Action(() =>
-                                            {
-                                                AddArchiveThumbnail(key, img);
-                                                img.Dispose();
-                                            }));
-                                        }
-                                        else
-                                        {
-                                            img.Dispose();
-                                        }
-                                    }
-                                    catch { }
-                                }
-                            }
-                        }
-
-                        BeginInvoke(new Action(CompleteExtractLoad));
+                            if (cancel.IsCancellationRequested) preview.Dispose();
+                            else AddArchiveThumbnail(set, preview);
+                        });
                     }
-                    else if (ext == ".7z" || ext == ".rar")
+                    pack.Release();
+
+                    PortraitPack loaded = pack;
+                    if (Post(() =>
                     {
-                        string tempDir = Path.Combine(Path.GetTempPath(), "PortraitManager_Extract_" + Guid.NewGuid().ToString("N"));
-                        Directory.CreateDirectory(tempDir);
-                        ExtractArchive(archivePath, tempDir);
-                        BeginInvoke(new Action(() =>
-                        {
-                            _shellTempDir = tempDir;
-                            LoadFolderThumbnails(tempDir);
-                            CompleteExtractLoad();
-                        }));
-                    }
-                    else
-                    {
-                        BeginInvoke(new Action(() =>
-                        {
-                            LoadFolderThumbnails(archivePath);
-                            CompleteExtractLoad();
-                        }));
-                    }
+                        if (cancel.IsCancellationRequested) { loaded.Dispose(); return; }
+                        _pack = loaded;
+                        CompleteExtractLoad();
+                    })) pack = null;
                 }
+                catch (OperationCanceledException) { }
                 catch (Exception ex)
                 {
-                    BeginInvoke(new Action(() =>
+                    AppLog.Warn($"Could not read the pack {packPath}", ex);
+                    string text = ex is CryptographicException ? TextVariables.MESG_ARCHIVE_ENCRYPTED
+                        : string.Format(TextVariables.MESG_ARCHIVE_LOAD_FAILED, ex.Message);
+                    Post(() =>
                     {
-                        using (var msg = new MyMessageDialog(string.Format(TextVariables.MESG_ARCHIVE_LOAD_FAILED, ex.Message)))
-                        {
-                            msg.StartPosition = FormStartPosition.CenterParent;
-                            msg.ShowDialog(this);
-                        }
-                    }));
+                        if (cancel.IsCancellationRequested) return;
+                        LabelExtractClose_Click(this, EventArgs.Empty);
+                        ShowMessage(text);
+                    });
                 }
+                finally { pack?.Dispose(); }
             });
+        }
+
+        // The set's largest picture, no bigger than a card can show on the largest window: full-size
+        // copies of a big pack would take gigabytes. Null when it cannot be read or has the wrong size.
+        private Image LoadPackPreview(PackSet set, char game)
+        {
+            try
+            {
+                using (Bitmap image = ImageLoading.FromBytes(set.Files[0].Read()))
+                    return IsValidPortraitSize(image.Size, game) ? new Bitmap(image, FitSize(image.Size, 600)) : null;
+            }
+            catch (Exception ex) when (!(ex is OutOfMemoryException)) { AppLog.Swallowed(ex); return null; }
+        }
+
+        private void ShowMessage(string text)
+        {
+            using (var msg = new MyMessageDialog(text))
+            {
+                msg.StartPosition = FormStartPosition.CenterParent;
+                msg.ShowDialog(this);
+            }
         }
 
         private void CompleteExtractLoad()
@@ -1384,969 +1224,102 @@ namespace PortraitManager
             }
         }
 
-        private static bool TryExtractWithNative7Zip(string archivePath, string destDir)
+        // Stops a pack that is still loading, and removes the unpacked files of a loaded one.
+        private void ClosePack()
         {
-            string exe = SystemControl.FileControl.FindNative7ZipExecutable();
-            if (exe == null) return false;
-
-            try
-            {
-                var psi = new ProcessStartInfo
-                {
-                    FileName = exe,
-                    Arguments = "x \"" + archivePath + "\" -o\"" + destDir + "\" -y -bd -bso0 -bse0",
-                    UseShellExecute = false,
-                    CreateNoWindow = true,
-                    RedirectStandardOutput = true,
-                    RedirectStandardError = true,
-                };
-
-                using (var proc = Process.Start(psi))
-                {
-                    bool exited = proc.WaitForExit(120000);
-                    if (!exited)
-                    {
-                        try { proc.Kill(); } catch { }
-                        return false;
-                    }
-                    return proc.ExitCode == 0;
-                }
-            }
-            catch
-            {
-                return false;
-            }
+            _packLoad?.Cancel();
+            _packLoad = null;
+            _pack?.Dispose();
+            _pack = null;
         }
 
-        private void ExtractArchive(string archivePath, string destDir)
+        // name, or name with a time suffix when it is taken.
+        private static string UniqueName(string name, Func<string, bool> taken)
         {
-            string ext = Path.GetExtension(archivePath).ToLowerInvariant();
-            if (ext == ".7z" && TryExtractWithNative7Zip(archivePath, destDir))
-                return;
-
-            using (var archive = ArchiveFactory.Open(archivePath))
-            {
-                foreach (var entry in archive.Entries.Where(e => !e.IsDirectory))
-                    entry.WriteToDirectory(destDir, new ExtractionOptions
-                    {
-                        ExtractFullPath = true,
-                        Overwrite = true
-                    });
-            }
+            if (!taken(name)) return name;
+            string stamped = name + DateTime.Now.ToString("_ssddMM");
+            string unique = stamped;
+            for (int i = 1; taken(unique); i++) unique = stamped + "_" + i;
+            return unique;
         }
 
-        private void LoadFolderThumbnails(string folderPath, int depth = 0)
-        {
-            if (depth > 50) return;
-
-            if (_gameSelected == 't')
-            {
-                foreach (var file in FindLargeImageFiles(folderPath, SearchOption.TopDirectoryOnly))
-                {
-                    try
-                    {
-                        string baseName = Path.GetFileNameWithoutExtension(file);
-                        string key = baseName.EndsWith("_lg", StringComparison.OrdinalIgnoreCase)
-                            ? baseName.Substring(0, baseName.Length - 3)
-                            : baseName;
-                        using (Image img = ImageLoading.FromFile(file))
-                            if (IsValidPortraitSize(img.Size))
-                                AddArchiveThumbnail(key, img);
-                    }
-                    catch { }
-                }
-
-                foreach (var subDir in Directory.GetDirectories(folderPath))
-                    LoadFolderThumbnails(subDir, depth + 1);
-            }
-            else if (_gameSelected == 'l')
-            {
-                foreach (var file in Directory.GetFiles(folderPath).Where(f => IsImageFile(f)))
-                {
-                    try
-                    {
-                        string key = Path.GetFileNameWithoutExtension(file);
-                        using (Image img = ImageLoading.FromFile(file))
-                            if (IsValidPortraitSize(img.Size))
-                                AddArchiveThumbnail(key, img);
-                    }
-                    catch { }
-                }
-
-                foreach (var subDir in Directory.GetDirectories(folderPath))
-                    LoadFolderThumbnails(subDir, depth + 1);
-            }
-            else if (_gameSelected == 'p' || _gameSelected == 'd')
-            {
-                foreach (var file in FindLargeImageFiles(folderPath, SearchOption.TopDirectoryOnly))
-                {
-                    try
-                    {
-                        string baseName = Path.GetFileNameWithoutExtension(file);
-                        string key = baseName.EndsWith("_lg", StringComparison.OrdinalIgnoreCase)
-                            ? baseName.Substring(0, baseName.Length - 3)
-                            : baseName;
-                        string dir = Path.GetDirectoryName(file);
-                        bool hasAllCompanions;
-                        if (_gameSelected == 'd')
-                            hasAllCompanions = FindImageFile(dir, key + "_sm") != null &&
-                                               FindImageFile(dir, key + "_si") != null &&
-                                               FindImageFile(dir, key + "_convo") != null;
-                        else
-                            hasAllCompanions = FindImageFile(dir, key + "_sm") != null;
-
-                        using (Image img = ImageLoading.FromFile(file))
-                            if (IsValidPortraitSize(img.Size))
-                                AddArchiveThumbnail(key, img, hasAllCompanions);
-                    }
-                    catch { }
-                }
-
-                foreach (var subDir in Directory.GetDirectories(folderPath))
-                    LoadFolderThumbnails(subDir, depth + 1);
-            }
-            else
-            {
-                void TryAddPack(string dir)
-                {
-                    try
-                    {
-                        using (Image img = ImageLoading.FromFile(FindImageFile(dir, "Fulllength")))
-                            if (IsValidPortraitSize(img.Size))
-                                AddArchiveThumbnail(dir, img);
-                    }
-                    catch { }
-                }
-
-                if (HasOwlcatSet(Directory.GetFiles(folderPath)))
-                    TryAddPack(folderPath);
-
-                foreach (var subDir in Directory.GetDirectories(folderPath))
-                {
-                    if (HasOwlcatSet(Directory.GetFiles(subDir)))
-                    {
-                        TryAddPack(subDir);
-                    }
-                    else
-                    {
-                        LoadFolderThumbnails(subDir, depth + 1);
-                    }
-                }
-            }
-        }
-
-        private void CleanupShellTempDir()
-        {
-            if (!string.IsNullOrEmpty(_shellTempDir))
-            {
-                try { Directory.Delete(_shellTempDir, true); } catch { }
-                _shellTempDir = null;
-            }
-        }
-
-        private string GetUniqueFolderPath(string baseDir, string folderName, out bool conflicted)
-        {
-            string path = Path.Combine(baseDir, folderName);
-            if (!Directory.Exists(path))
-            {
-                conflicted = false;
-                return path;
-            }
-            conflicted = true;
-            string timestamp = DateTime.Now.ToString("\\_ssddMM");
-            path = Path.Combine(baseDir, folderName + timestamp);
-            int counter = 1;
-            while (Directory.Exists(path))
-            {
-                path = Path.Combine(baseDir, folderName + timestamp + "_" + counter);
-                counter++;
-            }
-            return path;
-        }
-
-        private bool ExtractTyrannyPortraits(List<string> selectedKeys, string gamePath)
-        {
-            string maleDir = Path.Combine(gamePath, "Data", "data", "art", "gui", "portraits", "player", "male");
-            string femaleDir = Path.Combine(gamePath, "Data", "data", "art", "gui", "portraits", "player", "female");
-            Directory.CreateDirectory(maleDir);
-            Directory.CreateDirectory(femaleDir);
-
-            int count = 0;
-            int conflictCount = 0;
-            int sizeInvalidCount = 0;
-            string ext = Path.GetExtension(_selectedArchivePath).ToLowerInvariant();
-
-            try
-            {
-                HashSet<string> keys = selectedKeys == null ? null : new HashSet<string>(selectedKeys);
-
-                if (ext == ".zip")
-                {
-                    using (ZipArchive archive = ZipFile.OpenRead(_selectedArchivePath))
-                    {
-                        var entries = archive.Entries.Where(e => !e.FullName.EndsWith("/")).ToList();
-                        var lgEntries = FindLargeImages(entries, e => e.FullName);
-
-                        foreach (var lgEntry in lgEntries)
-                        {
-                            string baseName = Path.GetFileNameWithoutExtension(lgEntry.Name);
-                            string key = baseName.EndsWith("_lg", StringComparison.OrdinalIgnoreCase)
-                                ? baseName.Substring(0, baseName.Length - 3)
-                                : baseName;
-
-                            if (keys != null && !keys.Contains(key))
-                                continue;
-
-                            string suffix = File.Exists(Path.Combine(maleDir, key + "_lg.png"))
-                                ? DateTime.Now.ToString("_ssddMM") : "";
-                            if (!string.IsNullOrEmpty(suffix)) conflictCount++;
-                            string lgName = key + suffix + "_lg.png";
-                            string smName = key + suffix + "_sm.png";
-
-                            var smEntry = FindImage(entries, e => e.Name, key + "_sm");
-
-                            string lgDest = Path.Combine(maleDir, lgName);
-                            bool hadInvalid = false;
-                            WritePortrait(ReadEntryBytes(lgEntry), lgDest, ref hadInvalid);
-
-                            string smDest = null;
-                            if (smEntry != null)
-                            {
-                                smDest = Path.Combine(maleDir, smName);
-                                WritePortrait(ReadEntryBytes(smEntry), smDest, ref hadInvalid);
-                            }
-
-                            if (hadInvalid)
-                            {
-                                try { File.Delete(lgDest); } catch { }
-                                if (smDest != null) try { File.Delete(smDest); } catch { }
-                                sizeInvalidCount++;
-                                continue;
-                            }
-
-                            File.Copy(lgDest, Path.Combine(femaleDir, lgName), overwrite: true);
-                            if (smDest != null)
-                                File.Copy(smDest, Path.Combine(femaleDir, smName), overwrite: true);
-                            count++;
-                        }
-                    }
-                }
-                else if (ext == ".7z" || ext == ".rar")
-                {
-                    if (string.IsNullOrEmpty(_shellTempDir) || !Directory.Exists(_shellTempDir))
-                    {
-                        using (var msg = new MyMessageDialog(TextVariables.MESG_ARCHIVE_CONTENTS_NOT_FOUND))
-                        {
-                            msg.StartPosition = FormStartPosition.CenterParent;
-                            msg.ShowDialog(this);
-                        }
-                        return false;
-                    }
-
-                    var lgFiles = FindLargeImageFiles(_shellTempDir, SearchOption.AllDirectories);
-                    foreach (var lgFile in lgFiles)
-                    {
-                        string baseName = Path.GetFileNameWithoutExtension(lgFile);
-                        string key = baseName.EndsWith("_lg", StringComparison.OrdinalIgnoreCase)
-                            ? baseName.Substring(0, baseName.Length - 3)
-                            : baseName;
-
-                        if (keys != null && !keys.Contains(key))
-                            continue;
-
-                        string suffix = File.Exists(Path.Combine(maleDir, key + "_lg.png"))
-                            ? DateTime.Now.ToString("_ssddMM") : "";
-                        if (!string.IsNullOrEmpty(suffix)) conflictCount++;
-                        string lgName = key + suffix + "_lg.png";
-                        string smName = key + suffix + "_sm.png";
-
-                        string dir = Path.GetDirectoryName(lgFile);
-                        string smFile = FindImageFile(dir, key + "_sm");
-
-                        string lgDest = Path.Combine(maleDir, lgName);
-                        bool hadInvalid = false;
-                        WritePortrait(File.ReadAllBytes(lgFile), lgDest, ref hadInvalid);
-
-                        string smDest = null;
-                        if (smFile != null)
-                        {
-                            smDest = Path.Combine(maleDir, smName);
-                            WritePortrait(File.ReadAllBytes(smFile), smDest, ref hadInvalid);
-                        }
-
-                        if (hadInvalid)
-                        {
-                            try { File.Delete(lgDest); } catch { }
-                            if (smDest != null) try { File.Delete(smDest); } catch { }
-                            sizeInvalidCount++;
-                            continue;
-                        }
-
-                        File.Copy(lgDest, Path.Combine(femaleDir, lgName), overwrite: true);
-                        if (smDest != null)
-                            File.Copy(smDest, Path.Combine(femaleDir, smName), overwrite: true);
-                        count++;
-                    }
-                }
-                else
-                {
-                    var lgFiles = FindLargeImageFiles(_selectedArchivePath, SearchOption.AllDirectories);
-                    foreach (var lgFile in lgFiles)
-                    {
-                        string baseName = Path.GetFileNameWithoutExtension(lgFile);
-                        string key = baseName.EndsWith("_lg", StringComparison.OrdinalIgnoreCase)
-                            ? baseName.Substring(0, baseName.Length - 3)
-                            : baseName;
-
-                        if (keys != null && !keys.Contains(key))
-                            continue;
-
-                        string suffix = File.Exists(Path.Combine(maleDir, key + "_lg.png"))
-                            ? DateTime.Now.ToString("_ssddMM") : "";
-                        if (!string.IsNullOrEmpty(suffix)) conflictCount++;
-                        string lgName = key + suffix + "_lg.png";
-                        string smName = key + suffix + "_sm.png";
-
-                        string dir = Path.GetDirectoryName(lgFile);
-                        string smFile = FindImageFile(dir, key + "_sm");
-
-                        string lgDest = Path.Combine(maleDir, lgName);
-                        bool hadInvalid = false;
-                        WritePortrait(File.ReadAllBytes(lgFile), lgDest, ref hadInvalid);
-
-                        string smDest = null;
-                        if (smFile != null)
-                        {
-                            smDest = Path.Combine(maleDir, smName);
-                            WritePortrait(File.ReadAllBytes(smFile), smDest, ref hadInvalid);
-                        }
-
-                        if (hadInvalid)
-                        {
-                            try { File.Delete(lgDest); } catch { }
-                            if (smDest != null) try { File.Delete(smDest); } catch { }
-                            sizeInvalidCount++;
-                            continue;
-                        }
-
-                        File.Copy(lgDest, Path.Combine(femaleDir, lgName), overwrite: true);
-                        if (smDest != null)
-                            File.Copy(smDest, Path.Combine(femaleDir, smName), overwrite: true);
-                        count++;
-                    }
-                }
-
-                string msgText;
-                if (conflictCount > 0)
-                    msgText = string.Format(TextVariables.MESG_EXTRACT_CONFLICT, count, conflictCount);
-                else if (sizeInvalidCount > 0)
-                    msgText = string.Format(TextVariables.MESG_EXTRACT_SUCCESS, count) + "\n" + string.Format(TextVariables.MESG_EXTRACT_SKIPPED_INVALID, sizeInvalidCount);
-                else
-                    msgText = string.Format(TextVariables.MESG_EXTRACT_SUCCESS, count);
-                using (var msg = new MyMessageDialog(msgText))
-                {
-                    msg.StartPosition = FormStartPosition.CenterParent;
-                    msg.ShowDialog(this);
-                }
-                return count > 0;
-            }
-            catch (Exception ex)
-            {
-                using (var msg = new MyMessageDialog(string.Format(TextVariables.MESG_EXTRACTION_FAILED, ex.Message)))
-                {
-                    msg.StartPosition = FormStartPosition.CenterParent;
-                    msg.ShowDialog(this);
-                }
-                return false;
-            }
-        }
-
-        private bool ExtractWastelandPortraits(List<string> selectedKeys, string gamePath)
-        {
-            string outDir = Path.Combine(gamePath, "Custom Portraits");
-            Directory.CreateDirectory(outDir);
-
-            int count = 0;
-            int conflictCount = 0;
-            int sizeInvalidCount = 0;
-            string ext = Path.GetExtension(_selectedArchivePath).ToLowerInvariant();
-
-            try
-            {
-                HashSet<string> keys = selectedKeys == null ? null : new HashSet<string>(selectedKeys);
-
-                if (ext == ".zip")
-                {
-                    using (ZipArchive archive = ZipFile.OpenRead(_selectedArchivePath))
-                    {
-                        var imgEntries = archive.Entries
-                            .Where(e => !e.FullName.EndsWith("/") && IsImageFile(e.Name))
-                            .ToList();
-
-                        foreach (var entry in imgEntries)
-                        {
-                            string key = Path.GetFileNameWithoutExtension(entry.Name);
-
-                            if (keys != null && !keys.Contains(key))
-                                continue;
-
-                            string destFile = Path.Combine(outDir, key + ".png");
-                            string suffix = File.Exists(destFile)
-                                ? DateTime.Now.ToString("_ssddMM") : "";
-                            if (!string.IsNullOrEmpty(suffix)) conflictCount++;
-
-                            string finalName = key + suffix + ".png";
-                            string finalPath = Path.Combine(outDir, finalName);
-                            bool hadInvalid = false;
-                            WritePortrait(ReadEntryBytes(entry), finalPath, ref hadInvalid);
-                            if (hadInvalid)
-                            {
-                                sizeInvalidCount++;
-                                continue;
-                            }
-                            count++;
-                        }
-                    }
-                }
-                else if (ext == ".7z" || ext == ".rar")
-                {
-                    if (string.IsNullOrEmpty(_shellTempDir) || !Directory.Exists(_shellTempDir))
-                    {
-                        using (var msg = new MyMessageDialog(TextVariables.MESG_ARCHIVE_CONTENTS_NOT_FOUND))
-                        {
-                            msg.StartPosition = FormStartPosition.CenterParent;
-                            msg.ShowDialog(this);
-                        }
-                        return false;
-                    }
-
-                    var imgFiles = Directory.GetFiles(_shellTempDir, "*", SearchOption.AllDirectories)
-                        .Where(IsImageFile).ToList();
-                    foreach (var file in imgFiles)
-                    {
-                        string key = Path.GetFileNameWithoutExtension(file);
-
-                        if (keys != null && !keys.Contains(key))
-                            continue;
-
-                        string destFile = Path.Combine(outDir, key + ".png");
-                        string suffix = File.Exists(destFile)
-                            ? DateTime.Now.ToString("_ssddMM") : "";
-                        if (!string.IsNullOrEmpty(suffix)) conflictCount++;
-
-                        string finalName = key + suffix + ".png";
-                        string finalPath = Path.Combine(outDir, finalName);
-                        bool hadInvalid = false;
-                        WritePortrait(File.ReadAllBytes(file), finalPath, ref hadInvalid);
-                        if (hadInvalid)
-                        {
-                            sizeInvalidCount++;
-                            continue;
-                        }
-                        count++;
-                    }
-                }
-                else
-                {
-                    var imgFiles = Directory.GetFiles(_selectedArchivePath, "*", SearchOption.AllDirectories)
-                        .Where(IsImageFile).ToList();
-                    foreach (var file in imgFiles)
-                    {
-                        string key = Path.GetFileNameWithoutExtension(file);
-
-                        if (keys != null && !keys.Contains(key))
-                            continue;
-
-                        string destFile = Path.Combine(outDir, key + ".png");
-                        string suffix = File.Exists(destFile)
-                            ? DateTime.Now.ToString("_ssddMM") : "";
-                        if (!string.IsNullOrEmpty(suffix)) conflictCount++;
-
-                        string finalName = key + suffix + ".png";
-                        string finalPath = Path.Combine(outDir, finalName);
-                        bool hadInvalid = false;
-                        WritePortrait(File.ReadAllBytes(file), finalPath, ref hadInvalid);
-                        if (hadInvalid)
-                        {
-                            sizeInvalidCount++;
-                            continue;
-                        }
-                        count++;
-                    }
-                }
-
-                string msgText;
-                if (conflictCount > 0)
-                    msgText = string.Format(TextVariables.MESG_EXTRACT_CONFLICT, count, conflictCount);
-                else if (sizeInvalidCount > 0)
-                    msgText = string.Format(TextVariables.MESG_EXTRACT_SUCCESS, count) + "\n" + string.Format(TextVariables.MESG_EXTRACT_SKIPPED_INVALID, sizeInvalidCount);
-                else
-                    msgText = string.Format(TextVariables.MESG_EXTRACT_SUCCESS, count);
-                using (var msg = new MyMessageDialog(msgText))
-                {
-                    msg.StartPosition = FormStartPosition.CenterParent;
-                    msg.ShowDialog(this);
-                }
-                return count > 0;
-            }
-            catch (Exception ex)
-            {
-                using (var msg = new MyMessageDialog(string.Format(TextVariables.MESG_EXTRACTION_FAILED, ex.Message)))
-                {
-                    msg.StartPosition = FormStartPosition.CenterParent;
-                    msg.ShowDialog(this);
-                }
-                return false;
-            }
-        }
-
-        private bool ExtractObsidianPortraits(List<string> selectedKeys, string gamePath, string dataSubPath, string[] sizeSuffixes)
-        {
-            string maleDir = Path.Combine(gamePath, dataSubPath, "male");
-            string femaleDir = Path.Combine(gamePath, dataSubPath, "female");
-            Directory.CreateDirectory(maleDir);
-            Directory.CreateDirectory(femaleDir);
-
-            int count = 0;
-            int conflictCount = 0;
-            int partialCount = 0;
-            int sizeInvalidCount = 0;
-            string ext = Path.GetExtension(_selectedArchivePath).ToLowerInvariant();
-
-            try
-            {
-                HashSet<string> keys = selectedKeys == null ? null : new HashSet<string>(selectedKeys);
-
-                if (ext == ".zip")
-                {
-                    using (ZipArchive archive = ZipFile.OpenRead(_selectedArchivePath))
-                    {
-                        var lgEntries = FindLargeImages(archive.Entries, e => e.FullName);
-
-                        foreach (var lgEntry in lgEntries)
-                        {
-                            string baseName = Path.GetFileNameWithoutExtension(lgEntry.Name);
-                            string key = baseName.EndsWith("_lg", StringComparison.OrdinalIgnoreCase)
-                                ? baseName.Substring(0, baseName.Length - 3)
-                                : baseName;
-
-                            if (keys != null && !keys.Contains(key))
-                                continue;
-
-                            string suffix = File.Exists(Path.Combine(maleDir, key + "_lg.png"))
-                                ? DateTime.Now.ToString("_ssddMM") : "";
-                            if (!string.IsNullOrEmpty(suffix)) conflictCount++;
-
-                            bool wroteAny = false;
-                            int foundCount = 0;
-                            bool hadInvalid = false;
-                            var writtenFiles = new List<string>();
-                            foreach (var sz in sizeSuffixes)
-                            {
-                                var entry = FindImage(archive.Entries, e => e.Name, key + "_" + sz);
-                                if (entry == null) continue;
-
-                                string finalName = key + suffix + "_" + sz + ".png";
-                                string malePath = Path.Combine(maleDir, finalName);
-                                WritePortrait(ReadEntryBytes(entry), malePath, ref hadInvalid);
-                                writtenFiles.Add(malePath);
-                                wroteAny = true;
-                                foundCount++;
-                            }
-
-                            if (hadInvalid)
-                            {
-                                foreach (var f in writtenFiles)
-                                    try { File.Delete(f); } catch { }
-                                sizeInvalidCount++;
-                                continue;
-                            }
-
-                            foreach (var maleFile in writtenFiles)
-                            {
-                                string femalePath = Path.Combine(femaleDir, Path.GetFileName(maleFile));
-                                File.Copy(maleFile, femalePath, overwrite: true);
-                            }
-
-                            if (wroteAny)
-                            {
-                                count++;
-                                if (foundCount < sizeSuffixes.Length) partialCount++;
-                            }
-                        }
-                    }
-                }
-                else if (ext == ".7z" || ext == ".rar")
-                {
-                    if (string.IsNullOrEmpty(_shellTempDir) || !Directory.Exists(_shellTempDir))
-                    {
-                        using (var msg = new MyMessageDialog(TextVariables.MESG_ARCHIVE_CONTENTS_NOT_FOUND))
-                        {
-                            msg.StartPosition = FormStartPosition.CenterParent;
-                            msg.ShowDialog(this);
-                        }
-                        return false;
-                    }
-
-                    var lgFiles = FindLargeImageFiles(_shellTempDir, SearchOption.AllDirectories);
-                    foreach (var lgFile in lgFiles)
-                    {
-                        string baseName = Path.GetFileNameWithoutExtension(lgFile);
-                        string key = baseName.EndsWith("_lg", StringComparison.OrdinalIgnoreCase)
-                            ? baseName.Substring(0, baseName.Length - 3)
-                            : baseName;
-
-                        if (keys != null && !keys.Contains(key))
-                            continue;
-
-                        string suffix = File.Exists(Path.Combine(maleDir, key + "_lg.png"))
-                            ? DateTime.Now.ToString("_ssddMM") : "";
-                        if (!string.IsNullOrEmpty(suffix)) conflictCount++;
-
-                        string dir = Path.GetDirectoryName(lgFile);
-                        bool wroteAny = false;
-                        int foundCount = 0;
-                        bool hadInvalid = false;
-                        var writtenFiles = new List<string>();
-                        foreach (var sz in sizeSuffixes)
-                        {
-                            string srcFile = FindImageFile(dir, key + "_" + sz);
-                            if (srcFile == null) continue;
-
-                            string finalName = key + suffix + "_" + sz + ".png";
-                            string malePath = Path.Combine(maleDir, finalName);
-                            WritePortrait(File.ReadAllBytes(srcFile), malePath, ref hadInvalid);
-                            writtenFiles.Add(malePath);
-                            wroteAny = true;
-                            foundCount++;
-                        }
-
-                        if (hadInvalid)
-                        {
-                            foreach (var f in writtenFiles)
-                                try { File.Delete(f); } catch { }
-                            sizeInvalidCount++;
-                            continue;
-                        }
-
-                        foreach (var maleFile in writtenFiles)
-                        {
-                            string femalePath = Path.Combine(femaleDir, Path.GetFileName(maleFile));
-                            File.Copy(maleFile, femalePath, overwrite: true);
-                        }
-
-                        if (wroteAny)
-                        {
-                            count++;
-                            if (foundCount < sizeSuffixes.Length) partialCount++;
-                        }
-                    }
-                }
-                else
-                {
-                    var lgFiles = FindLargeImageFiles(_selectedArchivePath, SearchOption.AllDirectories);
-                    foreach (var lgFile in lgFiles)
-                    {
-                        string baseName = Path.GetFileNameWithoutExtension(lgFile);
-                        string key = baseName.EndsWith("_lg", StringComparison.OrdinalIgnoreCase)
-                            ? baseName.Substring(0, baseName.Length - 3)
-                            : baseName;
-
-                        if (keys != null && !keys.Contains(key))
-                            continue;
-
-                        string suffix = File.Exists(Path.Combine(maleDir, key + "_lg.png"))
-                            ? DateTime.Now.ToString("_ssddMM") : "";
-                        if (!string.IsNullOrEmpty(suffix)) conflictCount++;
-
-                        string dir = Path.GetDirectoryName(lgFile);
-                        bool wroteAny = false;
-                        int foundCount = 0;
-                        bool hadInvalid = false;
-                        var writtenFiles = new List<string>();
-                        foreach (var sz in sizeSuffixes)
-                        {
-                            string srcFile = FindImageFile(dir, key + "_" + sz);
-                            if (srcFile == null) continue;
-
-                            string finalName = key + suffix + "_" + sz + ".png";
-                            string malePath = Path.Combine(maleDir, finalName);
-                            WritePortrait(File.ReadAllBytes(srcFile), malePath, ref hadInvalid);
-                            writtenFiles.Add(malePath);
-                            wroteAny = true;
-                            foundCount++;
-                        }
-
-                        if (hadInvalid)
-                        {
-                            foreach (var f in writtenFiles)
-                                try { File.Delete(f); } catch { }
-                            sizeInvalidCount++;
-                            continue;
-                        }
-
-                        foreach (var maleFile in writtenFiles)
-                        {
-                            string femalePath = Path.Combine(femaleDir, Path.GetFileName(maleFile));
-                            File.Copy(maleFile, femalePath, overwrite: true);
-                        }
-
-                        if (wroteAny)
-                        {
-                            count++;
-                            if (foundCount < sizeSuffixes.Length) partialCount++;
-                        }
-                    }
-                }
-
-                string msgText;
-                if (conflictCount > 0)
-                    msgText = string.Format(TextVariables.MESG_EXTRACT_CONFLICT, count, conflictCount);
-                else if (sizeInvalidCount > 0)
-                    msgText = string.Format(TextVariables.MESG_EXTRACT_SUCCESS, count) + "\n" + string.Format(TextVariables.MESG_EXTRACT_SKIPPED_INVALID, sizeInvalidCount);
-                else if (partialCount > 0)
-                    msgText = string.Format(TextVariables.MESG_EXTRACT_PARTIAL, count, partialCount);
-                else
-                    msgText = string.Format(TextVariables.MESG_EXTRACT_SUCCESS, count);
-                using (var msg = new MyMessageDialog(msgText))
-                {
-                    msg.StartPosition = FormStartPosition.CenterParent;
-                    msg.ShowDialog(this);
-                }
-                return count > 0;
-            }
-            catch (Exception ex)
-            {
-                using (var msg = new MyMessageDialog(string.Format(TextVariables.MESG_EXTRACTION_FAILED, ex.Message)))
-                {
-                    msg.StartPosition = FormStartPosition.CenterParent;
-                    msg.ShowDialog(this);
-                }
-                return false;
-            }
-        }
-
+        // Writes the sets with the given keys (all when null) to the game's portrait folder. Returns
+        // whether any was written. An existing portrait is never overwritten.
         private bool ExtractPortraitsFromArchive(List<string> selectedKeys)
         {
-            if (string.IsNullOrEmpty(_selectedArchivePath) || _archiveEntries == null)
-                return false;
+            if (_pack == null) return false;
 
-            string portraitsDir = CoreSettings.Default.GamePath;
-            if (string.IsNullOrEmpty(portraitsDir) || portraitsDir == "0")
+            string gamePath = CoreSettings.Default.GamePath;
+            if (string.IsNullOrEmpty(gamePath) || gamePath == "0")
             {
-                using (var msg = new MyMessageDialog(TextVariables.MESG_GAME_PATH_NOT_SET_EXTRACT))
-                {
-                    msg.StartPosition = FormStartPosition.CenterParent;
-                    msg.ShowDialog(this);
-                }
+                ShowMessage(TextVariables.MESG_GAME_PATH_NOT_SET_EXTRACT);
                 return false;
             }
-
-            if (_gameSelected == 't')
+            if (!_pack.IsAvailable)
             {
-                bool result = ExtractTyrannyPortraits(selectedKeys, portraitsDir);
-                CleanupShellTempDir();
-                return result;
+                ShowMessage(TextVariables.MESG_ARCHIVE_CONTENTS_NOT_FOUND);
+                return false;
             }
 
-            if (_gameSelected == 'l')
-            {
-                bool result = ExtractWastelandPortraits(selectedKeys, portraitsDir);
-                CleanupShellTempDir();
-                return result;
-            }
+            GameProfile game = GameTypes[_gameSelected].Profile;
+            bool folderPerSet = game.Layout == "folderPerSet";
+            string mainDir = Path.Combine(gamePath, game.PlayerPortraitsDir);
+            // Pillars, Deadfire and Tyranny read a male and a female folder.
+            string[] dirs = game.Layout == "suffixedFiles"
+                ? new[] { mainDir, Path.Combine(Path.GetDirectoryName(mainDir), "female") }
+                : new[] { mainDir };
+            string Target(string dir, string name, SlotProfile slot) => folderPerSet
+                ? Path.Combine(dir, name, slot.File)
+                : Path.Combine(dir, name + slot.File + ".png");
+            bool Taken(string name) => dirs.Any(dir => folderPerSet
+                ? Directory.Exists(Path.Combine(dir, name)) || File.Exists(Path.Combine(dir, name))
+                : game.Slots.Any(slot => File.Exists(Target(dir, name, slot))));
 
-            if (_gameSelected == 'p')
-            {
-                bool result = ExtractObsidianPortraits(selectedKeys, portraitsDir,
-                    @"PillarsOfEternity_Data\data\art\gui\portraits\player", new[] { "lg", "sm" });
-                CleanupShellTempDir();
-                return result;
-            }
-
-            if (_gameSelected == 'd')
-            {
-                bool result = ExtractObsidianPortraits(selectedKeys, portraitsDir,
-                    @"PillarsOfEternityII_Data\gui\portraits\player", new[] { "lg", "sm", "si", "convo" });
-                CleanupShellTempDir();
-                return result;
-            }
-
-            string extractDir = Path.Combine(portraitsDir, "Portraits");
-            Directory.CreateDirectory(extractDir);
-
-            int count = 0;
-            int conflictCount = 0;
-            int skippedCount = 0;
-            int sizeInvalidCount = 0;
-            string ext = Path.GetExtension(_selectedArchivePath).ToLowerInvariant();
-
+            int count = 0, conflicts = 0, partial = 0, invalid = 0;
             try
             {
-                if (ext == ".zip")
+                foreach (string dir in dirs) Directory.CreateDirectory(dir);
+                foreach (PackSet set in _pack.Sets)
                 {
-                    using (ZipArchive archive = ZipFile.OpenRead(_selectedArchivePath))
+                    if (selectedKeys != null && !selectedKeys.Contains(set.Key)) continue;
+
+                    // Every picture is checked before the first is written, so a bad set leaves nothing behind.
+                    byte[][] pictures = set.Files.Select(f => f == null ? null : ReadPortraitPng(f)).ToArray();
+                    if (pictures.Where((p, i) => p == null && set.Files[i] != null).Any()) { invalid++; continue; }
+
+                    string wanted = PortraitPack.SafeName(set.Name);
+                    string name = UniqueName(wanted, Taken);
+                    if (name != wanted) conflicts++;
+                    if (!set.Complete) partial++;
+                    foreach (string dir in dirs)
                     {
-                        var folders = archive.Entries
-                            .Where(e => !e.FullName.EndsWith("/"))
-                            .GroupBy(e => Path.GetDirectoryName(e.FullName).Replace("\\", "/"))
-                            .ToList();
-
-                        foreach (var folder in folders)
-                        {
-                            string rawKey = string.IsNullOrEmpty(folder.Key)
-                                ? Path.GetFileNameWithoutExtension(_selectedArchivePath) + "_flat"
-                                : folder.Key;
-                            string folderName = Path.GetFileName(rawKey);
-                            if (selectedKeys != null && !selectedKeys.Contains(rawKey))
-                                continue;
-
-                            // Completeness is checked before creating the target folder so an incomplete
-                            // set (missing one of the three Owlcat sizes) doesn't leave an empty folder
-                            // behind - matching the .7z/.rar path, which also checks before creating.
-                            if (!HasOwlcatSet(folder.Select(e => e.Name)))
-                            {
-                                skippedCount++;
-                                continue;
-                            }
-
-                            string targetFolder = GetUniqueFolderPath(extractDir, folderName, out bool conflicted);
-                            Directory.CreateDirectory(targetFolder);
-                            if (conflicted) conflictCount++;
-
-                            bool hadInvalid = false;
-                            foreach (string slot in OwlcatSlotNames)
-                                WritePortrait(ReadEntryBytes(FindImage(folder, e => e.Name, slot)),
-                                    Path.Combine(targetFolder, slot + ".png"), ref hadInvalid);
-                            if (hadInvalid)
-                            {
-                                try { Directory.Delete(targetFolder, true); } catch { }
-                                sizeInvalidCount++;
-                                continue;
-                            }
-                            count++;
-                        }
+                        if (folderPerSet) Directory.CreateDirectory(Path.Combine(dir, name));
+                        for (int i = 0; i < pictures.Length; i++)
+                            if (pictures[i] != null) File.WriteAllBytes(Target(dir, name, game.Slots[i]), pictures[i]);
                     }
+                    count++;
                 }
-                else if (ext == ".7z" || ext == ".rar")
-                {
-                    if (string.IsNullOrEmpty(_shellTempDir) || !Directory.Exists(_shellTempDir))
-                    {
-                        using (var msg = new MyMessageDialog(TextVariables.MESG_ARCHIVE_CONTENTS_NOT_FOUND))
-                        {
-                            msg.StartPosition = FormStartPosition.CenterParent;
-                            msg.ShowDialog(this);
-                        }
-                        return false;
-                    }
-
-                    void RecursiveExtractOwlcatDir(string dir)
-                    {
-                        bool hasAllFiles = HasOwlcatSet(Directory.GetFiles(dir));
-
-                        if (hasAllFiles)
-                        {
-                            string folderName = Path.GetFileName(dir);
-                            if (selectedKeys == null || selectedKeys.Contains(dir))
-                            {
-                                string targetFolder = GetUniqueFolderPath(extractDir, folderName, out bool conflicted);
-                                Directory.CreateDirectory(targetFolder);
-                                if (conflicted) conflictCount++;
-
-                                bool hadInvalid = false;
-                                foreach (string slot in OwlcatSlotNames)
-                                    WritePortrait(File.ReadAllBytes(FindImageFile(dir, slot)),
-                                        Path.Combine(targetFolder, slot + ".png"), ref hadInvalid);
-                                if (hadInvalid)
-                                {
-                                    try { Directory.Delete(targetFolder, true); } catch { }
-                                    sizeInvalidCount++;
-                                    return;
-                                }
-                                count++;
-                            }
-                            return;
-                        }
-
-                        foreach (var subDir in Directory.GetDirectories(dir))
-                            RecursiveExtractOwlcatDir(subDir);
-                    }
-
-                    RecursiveExtractOwlcatDir(_shellTempDir);
-                }
-                else
-                {
-                    void RecursiveExtractFolder(string folder)
-                    {
-                        bool hasRequired;
-                        try
-                        {
-                            hasRequired = HasOwlcatSet(Directory.GetFiles(folder));
-                        }
-                        catch
-                        {
-                            hasRequired = false;
-                        }
-
-                        if (hasRequired)
-                        {
-                            if (selectedKeys != null && !selectedKeys.Contains(folder))
-                                return;
-
-                            string folderName = Path.GetFileName(folder);
-                            string targetFolder = GetUniqueFolderPath(extractDir, folderName, out bool conflicted);
-                            Directory.CreateDirectory(targetFolder);
-                            if (conflicted) conflictCount++;
-
-                            bool hadInvalid = false;
-                            foreach (string slot in OwlcatSlotNames)
-                                WritePortrait(File.ReadAllBytes(FindImageFile(folder, slot)),
-                                    Path.Combine(targetFolder, slot + ".png"), ref hadInvalid);
-                            if (hadInvalid)
-                            {
-                                try { Directory.Delete(targetFolder, true); } catch { }
-                                sizeInvalidCount++;
-                                return;
-                            }
-                            count++;
-                            return;
-                        }
-
-                        foreach (var subDir in Directory.GetDirectories(folder))
-                            RecursiveExtractFolder(subDir);
-                    }
-
-                    RecursiveExtractFolder(_selectedArchivePath);
-                }
-
-                string conflictMsg = conflictCount > 0
-                    ? string.Format(TextVariables.MESG_EXTRACT_CONFLICT, count, conflictCount)
-                    : string.Format(TextVariables.MESG_EXTRACT_SUCCESS, count);
-                string msgText = conflictMsg;
-                if (skippedCount > 0)
-                    msgText += "\n" + string.Format(TextVariables.MESG_EXTRACT_SKIPPED_INCOMPLETE, skippedCount);
-                if (sizeInvalidCount > 0)
-                    msgText += "\n" + string.Format(TextVariables.MESG_EXTRACT_SKIPPED_INVALID, sizeInvalidCount);
-                using (var msg = new MyMessageDialog(msgText))
-                {
-                    msg.StartPosition = FormStartPosition.CenterParent;
-                    msg.ShowDialog(this);
-                }
-                return count > 0;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
             {
-                using (var msg = new MyMessageDialog(string.Format(TextVariables.MESG_EXTRACTION_FAILED, ex.Message)))
-                {
-                    msg.StartPosition = FormStartPosition.CenterParent;
-                    msg.ShowDialog(this);
-                }
+                AppLog.Error("Extraction failed", ex);
+                ShowMessage(string.Format(TextVariables.MESG_EXTRACTION_FAILED, ex.Message));
                 return false;
             }
-            finally
-            {
-                CleanupShellTempDir();
-            }
+            finally { _pack.Release(); }
+
+            string text = conflicts > 0 ? string.Format(TextVariables.MESG_EXTRACT_CONFLICT, count, conflicts)
+                : partial > 0 ? string.Format(TextVariables.MESG_EXTRACT_PARTIAL, count, partial)
+                : string.Format(TextVariables.MESG_EXTRACT_SUCCESS, count);
+            if (selectedKeys == null && _pack.IncompleteFolders > 0)
+                text += "\n" + string.Format(TextVariables.MESG_EXTRACT_SKIPPED_INCOMPLETE, _pack.IncompleteFolders);
+            if (invalid > 0)
+                text += "\n" + string.Format(TextVariables.MESG_EXTRACT_SKIPPED_INVALID, invalid);
+            ShowMessage(text);
+
+            // With nothing written the page stays open, and the pack with it for another try.
+            if (count > 0) ClosePack();
+            return count > 0;
         }
 
         private void DrawGroupBorder(Control group, PaintEventArgs e, Label label)

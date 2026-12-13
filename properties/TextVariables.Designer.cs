@@ -838,6 +838,12 @@ namespace PortraitManager.Properties {
                 return ResourceManager.GetString("MESG_ARCHIVE_LOAD_FAILED", resourceCulture);
             }
         }
+
+        internal static string MESG_ARCHIVE_ENCRYPTED {
+            get {
+                return ResourceManager.GetString("MESG_ARCHIVE_ENCRYPTED", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to That name is already in use. Please choose a different one before creating the portrait..

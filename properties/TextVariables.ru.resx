@@ -591,10 +591,7 @@ Artemii "Zeight" Saganenko ©2023-2026</value>
     <value>Справка</value>
   </data>
   <data name="MESG_UNEXPECTED_ERROR" xml:space="preserve">
-    <value>Что-то пошло не так: {0}
-
-Подробности сохранены в журнале:
-{1}</value>
+    <value>Что-то пошло не так: {0}</value>
   </data>
   <data name="MESG_IMAGE_TOO_LARGE" xml:space="preserve">
     <value>Изображение больше {0} МБ и не было загружено.</value>
@@ -628,5 +625,8 @@ Artemii "Zeight" Saganenko ©2023-2026</value>
   </data>
   <data name="MESG_EXTRACT_SKIPPED_INCOMPLETE" xml:space="preserve">
     <value>Пропущено неполных наборов: {0} (нет Fulllength, Medium или Small).</value>
+  </data>
+  <data name="MESG_ARCHIVE_ENCRYPTED" xml:space="preserve">
+    <value>Архив защищён паролем. Распакуйте его сами и выберите папку.</value>
   </data>
 </root>

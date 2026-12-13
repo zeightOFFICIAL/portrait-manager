@@ -52,6 +52,7 @@ namespace PortraitManager
 
             // Before anything reads CoreSettings (MainForm's static fields do).
             SettingsMigration.Run();
+            PortraitPack.DeleteAbandoned();
             AppLog.Info($"Started {Application.ProductVersion} on {Environment.OSVersion}, {(Environment.Is64BitProcess ? "64" : "32")}-bit");
 
             Application.EnableVisualStyles();
@@ -59,14 +60,18 @@ namespace PortraitManager
             Application.Run(new MainForm());
         }
 
-        // An error on the UI thread is logged and reported, and the app keeps running, as it did
+        // An error on the UI thread is reported (and logged in Debug), and the app keeps running, as it did
         // with WinForms' own error dialog (which offered Continue).
         private static void OnThreadException(object sender, System.Threading.ThreadExceptionEventArgs e)
         {
             AppLog.Error("Unhandled UI exception", e.Exception);
             try
             {
-                using (var dlg = new forms.MyMessageDialog(string.Format(Properties.TextVariables.MESG_UNEXPECTED_ERROR, e.Exception.Message, AppLog.Folder)))
+                string text = string.Format(Properties.TextVariables.MESG_UNEXPECTED_ERROR, e.Exception.Message);
+#if DEBUG
+                text += "\n\n" + AppLog.Folder;
+#endif
+                using (var dlg = new forms.MyMessageDialog(text))
                 {
                     dlg.StartPosition = FormStartPosition.CenterParent;
                     dlg.ShowDialog(Form.ActiveForm);

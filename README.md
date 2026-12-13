@@ -205,29 +205,16 @@ Small technical notes that aren't covered above, but worth knowing if something 
     * Added a resizable window: drag any edge or corner, the aspect ratio is kept, a framed crop stays put, and the size is remembered
     * Added a Side by side view that frames all of a game's portraits in one row at a shared scale, with zoom, pan and reset per portrait
     * The single view now frames each crop with its name, export size and display scale
-    * Zoom and view buttons now use vector icons that stay sharp at every window size
     * Added Ctrl+V: paste a copied image, image file or image link into a portrait. The portrait hints and the Side by side previews mention it
     * Game definitions now live in one embedded data file
-    * The right-hand buttons of Create, Gallery and Extract are now separate islands; the view switch and the gallery help sit on top of them
-    * Gallery actions stay visible, dimmed until a portrait is selected, and the gallery fills its width with larger previews
-    * Portrait hints show their instructions in plain text, and folder, web and extract buttons use vector icons
-    * Portrait tabs and the main menu's hover marker use vector icons; the tab icons show how close each slot frames the character
-    * Back, Create, Clone, Change and Delete buttons, the path page arrows, the pack overlay and the creation notice draw vector icons instead of text symbols
-    * "Create with name" fits at the smallest window size, the name and web dialogs show the full input frame, and pack previews are centered
+    * Moderate UX/UI changes
     * The Create and Extract pages have a "?" button with help for the page, and on every page it sits at the bottom of the right column
     * Side by side, the smaller portraits are stacked beside the large one instead of standing in one row
-    * Pack names no longer cover the previews on Extract, messages and questions have a title, and the creation notice matches the dialogs
-    * Sharp at 125%, 150% and other Windows display scales, and the window re-fits when moved to a monitor with another scale
-    * Web links download in the background with a size limit; a link to a page instead of an image now says so
-    * Photos are turned the way the camera recorded them, and WebP (plus HEIC and AVIF where Windows can read them) can be opened
-    * Portrait packs can hold WebP and JPEG sets for every game, and files named .png that are really another format are converted, so the game can read them
-    * Importing a Wasteland 3 pack no longer leaves behind images of the wrong size
-    * The image and pack pickers open in the folder used last, and they and the import messages follow the selected language
     * Delete moves a portrait set to the Recycle Bin instead of erasing it
-    * Names Windows cannot use (CON, NUL, COM1, a trailing dot or space) are refused when creating with a name
-    * The version in the footer now comes from the program itself
     * Settings from 1.3.5 and earlier 1.5 builds (game, folder, language, window size) are carried over on first start
-    * Errors are written to a log in the "log" folder beside the settings, and an unexpected error shows a message instead of closing the program
+    * Importing a pack never overwrites a portrait: sets with the same name in different folders are all kept, and picking one of them extracts only that one
+    * Packs with names Windows cannot use, or made on a Mac, import fully, and a password-protected archive says so
+    * 7z and RAR sets without a folder of their own are named after the archive, and the temporary files of a pack are always removed
 * 1.5 (previous)
     * Major visual, conceptual and functional overhaul
     * Added full support for Pillars of Eternity, Pillars of Eternity: Deadfire, Tyranny and Wasteland 3

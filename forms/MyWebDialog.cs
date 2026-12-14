@@ -102,7 +102,8 @@ namespace PortraitManager.forms
         private void TextBoxURL_DragEnter(object sender, DragEventArgs e)
         {
             if (e.Data.GetDataPresent(DataFormats.Text) ||
-                e.Data.GetDataPresent(DataFormats.UnicodeText))
+                e.Data.GetDataPresent(DataFormats.UnicodeText) ||
+                (LinuxSupport.IsWine && LinuxSupport.ReadBrowserLink(e.Data) != null))
             {
                 e.Effect = DragDropEffects.Copy;
             }
@@ -115,7 +116,8 @@ namespace PortraitManager.forms
         private void TextBoxURL_DragDrop(object sender, DragEventArgs e)
         {
             string text = e.Data.GetData(DataFormats.UnicodeText) as string
-                       ?? e.Data.GetData(DataFormats.Text) as string;
+                       ?? e.Data.GetData(DataFormats.Text) as string
+                       ?? (LinuxSupport.IsWine ? LinuxSupport.ReadBrowserLink(e.Data) : null);
             if (!string.IsNullOrWhiteSpace(text))
             {
                 TextBoxURL.Text = text.Trim();

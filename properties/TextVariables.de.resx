@@ -538,7 +538,10 @@ Die Sätze werden in den Portraitordner des Spiels kopiert. Ein bereits vorhande
     <value>Das Bild ist größer als {0} MB und wurde nicht heruntergeladen.</value>
   </data>
   <data name="MESG_IMAGE_FORMAT_UNSUPPORTED" xml:space="preserve">
-    <value>Dieses Bildformat kann nicht gelesen werden. WebP-, HEIC- und AVIF-Bilder benötigen die passende Windows-Erweiterung aus dem Microsoft Store (WebP-, HEIF- oder AV1-Bilderweiterung).</value>
+    <value>Dieses Bildformat kann nicht gelesen werden. HEIC- und AVIF-Bilder benötigen die passende Windows-Erweiterung aus dem Microsoft Store (HEIF- oder AV1-Bilderweiterung).</value>
+  </data>
+  <data name="MESG_IMAGE_FORMAT_UNSUPPORTED_LINUX" xml:space="preserve">
+    <value>Dieses Bildformat kann nicht gelesen werden. Unter Linux musst du HEIC- und AVIF-Bilder vorher in PNG oder JPEG umwandeln.</value>
   </data>
   <data name="NAMEDIALOG_ERR_RESERVED" xml:space="preserve">
     <value>Windows erlaubt diesen Namen nicht: Er ist reserviert (etwa CON oder NUL) oder endet mit einem Punkt oder Leerzeichen.</value>

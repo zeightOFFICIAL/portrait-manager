@@ -536,13 +536,19 @@ namespace PortraitManager
         }
 
         // Delete in the gallery moves the files to the Recycle Bin, so a wrong click can be undone.
-        private static void RecycleFile(string path) =>
+        private static void RecycleFile(string path)
+        {
+            if (LinuxSupport.IsWine) { LinuxSupport.MoveToTrash(path); return; }
             Microsoft.VisualBasic.FileIO.FileSystem.DeleteFile(path,
                 Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs, Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin);
+        }
 
-        private static void RecycleDirectory(string path) =>
+        private static void RecycleDirectory(string path)
+        {
+            if (LinuxSupport.IsWine) { LinuxSupport.MoveToTrash(path); return; }
             Microsoft.VisualBasic.FileIO.FileSystem.DeleteDirectory(path,
                 Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs, Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin);
+        }
 
         private void DeleteGalleryPortraitSet(string path)
         {

@@ -1,5 +1,6 @@
 # Builds Release and packs the files a user needs into
 #   cicd\release\zeight_portrait_manager_<version>.zip     (1.5.1 -> zeight_portrait_manager_1_5_1.zip)
+#   cicd\release\zeight_portrait_manager_<version>_linux.zip   (for Wine: another .config, plus LINUX.md)
 # The version comes from AssemblyVersion in properties\AssemblyInfo.cs. The folder is git-ignored.
 #
 #   powershell -NoProfile -ExecutionPolicy Bypass -File cicd\release.ps1
@@ -36,23 +37,40 @@ $files = [ordered]@{
     'ru/Portrait Manager.resources.dll'    = Join-Path $bin 'ru\Portrait Manager.resources.dll'
     'LICENSE'                              = Join-Path $root 'LICENSE'
 }
-foreach ($source in $files.Values) {
+$linuxGuide = Join-Path $root 'LINUX.md'
+foreach ($source in @($files.Values) + $linuxGuide) {
     if (-not (Test-Path $source -PathType Leaf)) { throw "Missing from the build: $source" }
 }
 
+# Wine's .NET does not know the section that turns on per-monitor DPI and refuses to start the app
+# with it, while Windows refuses a config that declares the section. So Linux gets a copy without it.
+$linuxConfig = New-Object System.Xml.XmlDocument
+$linuxConfig.Load($files['Portrait Manager.exe.config'])
+$section = $linuxConfig.DocumentElement.SelectSingleNode("*[name()='System.Windows.Forms.ApplicationConfigurationSection']")
+if (-not $section) { throw 'The DPI section is missing from the .config: Windows needs it.' }
+[void]$section.ParentNode.RemoveChild($section)
+
 New-Item -ItemType Directory -Force $OutputDirectory | Out-Null
-$zip = Join-Path (Resolve-Path $OutputDirectory).ProviderPath "$name.zip"
-if (Test-Path $zip) { Remove-Item $zip -Force }
+$output = (Resolve-Path $OutputDirectory).ProviderPath
 
 # Compress-Archive in Windows PowerShell writes "\" into entry names, which unpacks wrongly on
 # Linux and Steam Deck, so the entries are added by hand.
 Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
-$archive = [IO.Compression.ZipFile]::Open($zip, 'Create')
-try {
-    foreach ($entry in $files.GetEnumerator()) {
-        [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $entry.Value, "$name/$($entry.Key)", 'Optimal')
+foreach ($linux in $false, $true) {
+    $zip = Join-Path $output ($name + $(if ($linux) { '_linux' }) + '.zip')
+    if (Test-Path $zip) { Remove-Item $zip -Force }
+    $archive = [IO.Compression.ZipFile]::Open($zip, 'Create')
+    try {
+        if ($linux) { [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $linuxGuide, "$name/LINUX.md", 'Optimal') }
+        foreach ($entry in $files.GetEnumerator()) {
+            $entryName = "$name/$($entry.Key)"
+            if ($linux -and $entry.Key -eq 'Portrait Manager.exe.config') {
+                $stream = $archive.CreateEntry($entryName, 'Optimal').Open()
+                try { $linuxConfig.Save($stream) } finally { $stream.Dispose() }
+            }
+            else { [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $entry.Value, $entryName, 'Optimal') }
+        }
     }
+    finally { $archive.Dispose() }
+    Write-Host ('{0} ({1:N1} MB)' -f $zip, ((Get-Item $zip).Length / 1MB))
 }
-finally { $archive.Dispose() }
-
-Write-Host ('{0} ({1:N1} MB)' -f $zip, ((Get-Item $zip).Length / 1MB))

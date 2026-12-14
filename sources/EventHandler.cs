@@ -406,10 +406,12 @@ namespace PortraitManager
 
         private void PicKing_DragEnter(object sender, DragEventArgs e)
         {
+            // Wine also sends drags to this window while a dialog is open over it.
+            if (LinuxSupport.IsWine && !CanFocus) { e.Effect = DragDropEffects.None; return; }
             if (e.Data.GetDataPresent(DataFormats.FileDrop))
             {
                 var files = e.Data.GetData(DataFormats.FileDrop) as string[];
-                if (files != null && files.Length > 0)
+                if (files != null && files.Length > 0 && !LinuxSupport.IsLinkAsFiles(files))
                 {
                     string ext = Path.GetExtension(files[0]).ToLowerInvariant();
                     if (Array.IndexOf(ImageLoading.Extensions, ext) >= 0)
@@ -421,7 +423,8 @@ namespace PortraitManager
                 }
             }
             if (e.Data.GetDataPresent(DataFormats.Text) ||
-                e.Data.GetDataPresent(DataFormats.UnicodeText))
+                e.Data.GetDataPresent(DataFormats.UnicodeText) ||
+                (LinuxSupport.IsWine && LinuxSupport.ReadBrowserLink(e.Data) != null))
             {
                 e.Effect = DragDropEffects.Copy;
                 ApplyDropTargetTint(sender as Control);
@@ -508,13 +511,14 @@ namespace PortraitManager
             if (e.Data.GetDataPresent(DataFormats.FileDrop))
             {
                 var files = e.Data.GetData(DataFormats.FileDrop) as string[];
-                if (files != null && files.Length > 0)
+                if (files != null && files.Length > 0 && !LinuxSupport.IsLinkAsFiles(files))
                     LoadPortraitFromFile(pic, files[0]);
-                return;
+                if (!LinuxSupport.IsLinkAsFiles(files)) return;
             }
 
             LoadPortraitFromUrl(pic, e.Data.GetData(DataFormats.UnicodeText) as string
-                                   ?? e.Data.GetData(DataFormats.Text) as string);
+                                   ?? e.Data.GetData(DataFormats.Text) as string
+                                   ?? (LinuxSupport.IsWine ? LinuxSupport.ReadBrowserLink(e.Data) : null));
         }
 
         // Shared by drag-and-drop and Ctrl+V.
@@ -567,8 +571,10 @@ namespace PortraitManager
                 if (Clipboard.ContainsFileDropList())
                 {
                     var files = Clipboard.GetFileDropList();
-                    if (files.Count == 0) return false;
-                    LoadPortraitFromFile(pic, files[0]);
+                    if (LinuxSupport.IsLinkAsFiles(files) && Clipboard.ContainsText())
+                        LoadPortraitFromUrl(pic, Clipboard.GetText());
+                    else if (files.Count == 0) return false;
+                    else LoadPortraitFromFile(pic, files[0]);
                 }
                 else
                 {
@@ -2963,8 +2969,9 @@ namespace PortraitManager
                     while (dir != null && !dir.Name.Equals("Wasteland3", StringComparison.OrdinalIgnoreCase))
                         dir = dir.Parent;
 
+                    // The Linux version of the game keeps the folder in ~/.config instead of My Games.
                     if (dir == null || dir.Parent == null ||
-                        !dir.Parent.Name.Equals("My Games", StringComparison.OrdinalIgnoreCase))
+                        (!LinuxSupport.IsWine && !dir.Parent.Name.Equals("My Games", StringComparison.OrdinalIgnoreCase)))
                     {
 
                         using (var dlg = new forms.MyMessageDialog(string.Format(TextVariables.MESG_PATH_WRONG_ROOT_DOCUMENTS, "Wasteland3")))
@@ -3085,7 +3092,7 @@ namespace PortraitManager
         private void PanelExtractContainer_DragDrop(object sender, DragEventArgs e)
         {
             string[] files = e.Data.GetData(DataFormats.FileDrop) as string[];
-            if (files == null || files.Length == 0) return;
+            if (files == null || files.Length == 0 || LinuxSupport.IsLinkAsFiles(files)) return;
 
             string path = files[0];
             if (Directory.Exists(path))

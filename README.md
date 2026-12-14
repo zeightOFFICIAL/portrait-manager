@@ -187,6 +187,8 @@ Download `Portrait Manager.exe` together with its `de` and `ru` folders, keep th
 
 Requires .NET Framework 4.8. If you're on a reasonably current Windows 10 or Windows 11 install, you already have it.
 
+**Linux.** Download the `_linux.zip` instead - the Windows one does not start there. The program runs through Wine; [LINUX.md](LINUX.md) explains how to set it up and where each game keeps its portraits.
+
 ### Build info
 * C#, .NET Framework 4.8, Windows Forms, Visual Studio 2026
 * Library dependencies (SharpCompress and its runtime DLLs) are embedded in the `.exe` via Costura.Fody. German and Russian text builds into `de` and `ru` satellite assemblies next to it
@@ -210,6 +212,7 @@ Small technical notes that aren't covered above, but worth knowing if something 
     * Moderate UX/UI changes
     * The Create and Extract pages have a "?" button with help for the page, and on every page it sits at the bottom of the right column
     * Delete moves a portrait set to the Recycle Bin instead of erasing it
+    * Added a Linux version that runs through Wine, with a [guide](LINUX.md)
     * Settings from 1.3.5 and earlier 1.5 builds (game, folder, language, window size) are carried over on first start
 * 1.5 (previous)
     * Major visual, conceptual and functional overhaul

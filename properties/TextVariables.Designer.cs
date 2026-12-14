@@ -990,11 +990,20 @@ namespace PortraitManager.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to This image format cannot be read. WebP, HEIC and AVIF images need the matching Windows extension from the Microsoft Store (WebP, HEIF or AV1 Image Extension)..
+        ///   Looks up a localized string similar to This image format cannot be read. HEIC and AVIF images need the matching Windows extension from the Microsoft Store (HEIF or AV1 Image Extension)..
         /// </summary>
         internal static string MESG_IMAGE_FORMAT_UNSUPPORTED {
             get {
                 return ResourceManager.GetString("MESG_IMAGE_FORMAT_UNSUPPORTED", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This image format cannot be read. On Linux, HEIC and AVIF images have to be converted to PNG or JPEG first..
+        /// </summary>
+        internal static string MESG_IMAGE_FORMAT_UNSUPPORTED_LINUX {
+            get {
+                return ResourceManager.GetString("MESG_IMAGE_FORMAT_UNSUPPORTED_LINUX", resourceCulture);
             }
         }
         

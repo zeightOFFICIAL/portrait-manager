@@ -597,7 +597,10 @@ Artemii "Zeight" Saganenko ©2023-2026</value>
     <value>Изображение больше {0} МБ и не было загружено.</value>
   </data>
   <data name="MESG_IMAGE_FORMAT_UNSUPPORTED" xml:space="preserve">
-    <value>Этот формат изображения не удаётся прочитать. Для WebP, HEIC и AVIF нужно соответствующее расширение Windows из Microsoft Store (WebP, HEIF или AV1 Image Extension).</value>
+    <value>Этот формат изображения не удаётся прочитать. Для HEIC и AVIF нужно соответствующее расширение Windows из Microsoft Store (HEIF или AV1 Image Extension).</value>
+  </data>
+  <data name="MESG_IMAGE_FORMAT_UNSUPPORTED_LINUX" xml:space="preserve">
+    <value>Этот формат изображения не удаётся прочитать. В Linux изображения HEIC и AVIF нужно сначала преобразовать в PNG или JPEG.</value>
   </data>
   <data name="NAMEDIALOG_ERR_RESERVED" xml:space="preserve">
     <value>Windows не допускает такое имя: оно зарезервировано (например, CON или NUL) или оканчивается точкой либо пробелом.</value>

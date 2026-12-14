@@ -22,6 +22,7 @@ namespace PortraitManager.sources
     // - GDI+ reads PNG, JPEG, BMP and GIF. Anything else goes through Windows Imaging Component,
     //   which reads whatever codecs Windows has: WebP and TIFF out of the box on Windows 10/11,
     //   HEIC and AVIF once their Microsoft Store extensions are installed.
+    // - WebPDecoder reads WebP where no codec does: some Windows editions, and Wine.
     // - The EXIF orientation is applied, so phone photos stand upright.
     // - Downloads run off the UI thread, can be cancelled, and stop at MaxDownloadBytes.
     internal static class ImageLoading
@@ -69,6 +70,16 @@ namespace PortraitManager.sources
             }
             catch (Exception ex)
             {
+                if (!WebPDecoder.IsWebP(data)) throw new UnsupportedImageException(ex);
+            }
+            try
+            {
+                Bitmap bitmap = WebPDecoder.Decode(data, out int orientation);
+                ApplyOrientation(bitmap, orientation);
+                return bitmap;
+            }
+            catch (Exception ex)
+            {
                 throw new UnsupportedImageException(ex);
             }
         }
@@ -77,7 +88,8 @@ namespace PortraitManager.sources
         // exception's own message for anything without a dedicated text.
         public static string Describe(Exception ex, string failedFormat)
         {
-            if (ex is UnsupportedImageException) return Properties.TextVariables.MESG_IMAGE_FORMAT_UNSUPPORTED;
+            if (ex is UnsupportedImageException)
+                return LinuxSupport.IsWine ? Properties.TextVariables.MESG_IMAGE_FORMAT_UNSUPPORTED_LINUX : Properties.TextVariables.MESG_IMAGE_FORMAT_UNSUPPORTED;
             if (ex is DownloadException download)
             {
                 switch (download.Failure)
@@ -168,7 +180,8 @@ namespace PortraitManager.sources
                 request.ReadWriteTimeout = 15000;
                 request.AllowAutoRedirect = false;
                 request.UserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36";
-                request.Accept = "image/avif,image/webp,image/png,image/*;q=0.8,*/*;q=0.5";
+                // Wine has no AVIF codec, so do not ask a site for it there.
+                request.Accept = (LinuxSupport.IsWine ? "" : "image/avif,") + "image/webp,image/png,image/*;q=0.8,*/*;q=0.5";
                 using (cancel.Register(request.Abort))
                 {
                     HttpWebResponse response;

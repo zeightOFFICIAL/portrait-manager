@@ -597,7 +597,10 @@ Sets are copied into the game&apos;s portrait folder. A name that already exists
     <value>The image is larger than {0} MB and was not downloaded.</value>
   </data>
   <data name="MESG_IMAGE_FORMAT_UNSUPPORTED" xml:space="preserve">
-    <value>This image format cannot be read. WebP, HEIC and AVIF images need the matching Windows extension from the Microsoft Store (WebP, HEIF or AV1 Image Extension).</value>
+    <value>This image format cannot be read. HEIC and AVIF images need the matching Windows extension from the Microsoft Store (HEIF or AV1 Image Extension).</value>
+  </data>
+  <data name="MESG_IMAGE_FORMAT_UNSUPPORTED_LINUX" xml:space="preserve">
+    <value>This image format cannot be read. On Linux, HEIC and AVIF images have to be converted to PNG or JPEG first.</value>
   </data>
   <data name="NAMEDIALOG_ERR_RESERVED" xml:space="preserve">
     <value>Windows does not allow that name: it is reserved (such as CON or NUL), or it ends with a dot or a space.</value>

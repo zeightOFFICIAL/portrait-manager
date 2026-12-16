@@ -178,14 +178,14 @@ namespace PortraitManager
 
         // One pack image as the PNG the game expects: PNG data unchanged, anything else converted,
         // judged by the content and not the extension. Null when it cannot be read or has the wrong size.
-        private byte[] ReadPortraitPng(PackFile file)
+        private static byte[] ReadPortraitPng(PackFile file, GameProfile game, int slotIndex)
         {
             try
             {
                 byte[] data = file.Read();
                 using (Bitmap image = ImageLoading.FromBytes(data))
                 {
-                    if (!IsValidPortraitSize(image.Size)) return null;
+                    if (!IsValidPortraitSize(image.Size, game, slotIndex)) return null;
                     if (ImageLoading.IsPng(data)) return data;
                     using (var png = new MemoryStream())
                     {
@@ -333,45 +333,16 @@ namespace PortraitManager
             FlowLayoutPanelExtract.Controls.Add(cb);
         }
 
-        private bool IsValidPortraitSize(Size imageSize)
+        private static bool IsValidPortraitSize(Size imageSize, GameProfile game, int slotIndex)
         {
-            return IsValidPortraitSize(imageSize, _gameSelected);
-        }
+            SlotProfile slot = game.Slots[slotIndex];
+            // Wasteland 3 scales near-square portraits at load time.
+            if (game.Id == "l")
+                return Math.Abs((float)imageSize.Width / imageSize.Height - slot.Aspect) <= 0.05f;
 
-        private bool IsValidPortraitSize(Size imageSize, char gameSelected)
-        {
-            if (gameSelected != 'k' && gameSelected != 'w' && gameSelected != 'r' && gameSelected != 't' && gameSelected != 'l' && gameSelected != 'p' && gameSelected != 'd')
-                return true;
-
-            try
-            {
-                var gt = GameTypes[gameSelected];
-
-                if (gameSelected == 'l')
-                {
-                    // Wasteland 3 scales custom portraits at load time, so any resolution works
-                    // as long as its aspect ratio matches the expected crop - unlike the other
-                    // games, an exact pixel match isn't required.
-                    float expectedAR = gt.GetPortraitSpecific("SMALL_AR");
-                    float actualAR = (float)imageSize.Width / imageSize.Height;
-                    return Math.Abs(actualAR - expectedAR) <= 0.05f;
-                }
-
-                var expected = new List<Size>();
-                try { expected.Add(new Size((int)gt.GetPortraitSpecific("SMALL_WIDTH"), (int)gt.GetPortraitSpecific("SMALL_HEIGHT"))); } catch { }
-                try { expected.Add(new Size((int)gt.GetPortraitSpecific("MEDIUM_WIDTH"), (int)gt.GetPortraitSpecific("MEDIUM_HEIGHT"))); } catch { }
-                try { expected.Add(new Size((int)gt.GetPortraitSpecific("LARGE_WIDTH"), (int)gt.GetPortraitSpecific("LARGE_HEIGHT"))); } catch { }
-                try { expected.Add(new Size((int)gt.GetPortraitSpecific("SML2_WIDTH"), (int)gt.GetPortraitSpecific("SML2_HEIGHT"))); } catch { }
-
-                foreach (var exp in expected)
-                {
-                    if (Math.Abs(imageSize.Width - exp.Width) <= 2 &&
-                        Math.Abs(imageSize.Height - exp.Height) <= 3)
-                        return true;
-                }
-                return false;
-            }
-            catch { return true; }
+            // Allow small rounding differences only within the slot named by this file.
+            return Math.Abs(imageSize.Width - slot.Width) <= 2 &&
+                   Math.Abs(imageSize.Height - slot.Height) <= 3;
         }
 
         private void ClearArchiveEntries()
@@ -1127,7 +1098,7 @@ namespace PortraitManager
 
             _packLoad = new CancellationTokenSource();
             CancellationToken cancel = _packLoad.Token;
-            char game = _gameSelected;
+            GameProfile game = GameTypes[_gameSelected].Profile;
 
             // False when the window is already gone.
             bool Post(Action action)
@@ -1141,7 +1112,7 @@ namespace PortraitManager
                 PortraitPack pack = null;
                 try
                 {
-                    pack = PortraitPack.Open(packPath, GameTypes[game].Profile, cancel);
+                    pack = PortraitPack.Open(packPath, game, cancel);
                     foreach (PackSet set in pack.Sets)
                     {
                         cancel.ThrowIfCancellationRequested();
@@ -1182,12 +1153,12 @@ namespace PortraitManager
 
         // The set's largest picture, no bigger than a card can show on the largest window: full-size
         // copies of a big pack would take gigabytes. Null when it cannot be read or has the wrong size.
-        private Image LoadPackPreview(PackSet set, char game)
+        private Image LoadPackPreview(PackSet set, GameProfile game)
         {
             try
             {
                 using (Bitmap image = ImageLoading.FromBytes(set.Files[0].Read()))
-                    return IsValidPortraitSize(image.Size, game) ? new Bitmap(image, FitSize(image.Size, 600)) : null;
+                    return IsValidPortraitSize(image.Size, game, 0) ? new Bitmap(image, FitSize(image.Size, 600)) : null;
             }
             catch (Exception ex) when (!(ex is OutOfMemoryException)) { AppLog.Swallowed(ex); return null; }
         }
@@ -1290,7 +1261,7 @@ namespace PortraitManager
                     if (selectedKeys != null && !selectedKeys.Contains(set.Key)) continue;
 
                     // Every picture is checked before the first is written, so a bad set leaves nothing behind.
-                    byte[][] pictures = set.Files.Select(f => f == null ? null : ReadPortraitPng(f)).ToArray();
+                    byte[][] pictures = set.Files.Select((f, i) => f == null ? null : ReadPortraitPng(f, game, i)).ToArray();
                     if (pictures.Where((p, i) => p == null && set.Files[i] != null).Any()) { invalid++; continue; }
 
                     string wanted = PortraitPack.SafeName(set.Name);

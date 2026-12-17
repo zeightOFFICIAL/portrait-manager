@@ -1,4 +1,4 @@
-# Portrait Manager on Linux
+# Zeight Portrait Manager for Linux
 
 Portrait Manager is a Windows program that runs on Linux through [Wine](https://www.winehq.org/). Use the `_linux.zip` from the release page: the Windows zip does not start under Wine.
 
@@ -25,7 +25,7 @@ wine msiexec /i wine-mono-9.4.0-x86.msi
 
 ## 3. Start the program
 
-Unpack the zip, open a terminal in its folder and run:
+Extract the entire ZIP. Keep `Portrait Manager.exe.config` and the `de` and `ru` folders beside `Portrait Manager.exe`. Open a terminal in that folder and run
 
 ```sh
 wine "Portrait Manager.exe"
@@ -67,6 +67,16 @@ With Heroic, Lutris or Bottles, the same folders are inside the Wine prefix of t
 | Pillars of Eternity, Deadfire, Tyranny | the folder the game is installed in |
 
 These folders come from published information and were not checked with the games installed. Create one portrait and look for it in the game before you make more.
+
+## 5. Create, import and manage portraits
+
+Use the flags to switch between English, German and Russian. Select **?** on an editing page for help.
+
+* **Create portrait** lets you open a local image or web link. You can also drop an image onto the frame or paste with **Ctrl+V**. Drag to reposition it and use the mouse wheel to zoom. Check each crop in **Side by side** or use the individual tabs. Wasteland 3 uses one square portrait. Choose **Create** for an automatic name or **Create with name** to enter your own.
+* **Extract folder** imports portrait packs. Drop a ZIP, 7z or RAR archive onto the page, or right-click the drop area to choose an unpacked folder. Select individual portraits or extract them all. If a set is skipped, check each image against the dimensions for its slot.
+* **Browse Gallery** shows your saved portraits. Choose **Clone** to make a copy or **Change** to edit the selection. For companions and NPCs, the first edit saves a backup. Choose **Change** again, accept the backup when prompted, then save to restore it.
+
+Kingmaker and Wrath of the Righteous require the CustomNpcPortraits mod for companion and NPC edits. Meet the character in-game first so the mod creates the portrait folder. Rogue Trader and Wasteland 3 support player portraits only.
 
 ## What is different on Linux
 

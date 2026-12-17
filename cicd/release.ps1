@@ -1,9 +1,9 @@
 # Builds Release and packs the files a user needs into
 #   cicd\release\zeight_portrait_manager_<version>.zip     (1.5.1 -> zeight_portrait_manager_1_5_1.zip)
-#   cicd\release\zeight_portrait_manager_<version>_linux.zip   (for Wine: another .config, plus LINUX.md)
+#   cicd\release\zeight_portrait_manager_<version>_linux.zip   (Wine config and Linux README)
 # The version comes from AssemblyVersion in properties\AssemblyInfo.cs. The folder is git-ignored.
 #
-#   powershell -NoProfile -ExecutionPolicy Bypass -File cicd\release.ps1
+#   powershell -NoProfile -ExecutionPolicy Bypass -File Build.ps1
 [CmdletBinding()]
 param(
     [string]$OutputDirectory
@@ -37,8 +37,9 @@ $files = [ordered]@{
     'ru/Portrait Manager.resources.dll'    = Join-Path $bin 'ru\Portrait Manager.resources.dll'
     'LICENSE'                              = Join-Path $root 'LICENSE'
 }
+$windowsGuide = Join-Path $PSScriptRoot 'distribution\windows\README.md'
 $linuxGuide = Join-Path $root 'LINUX.md'
-foreach ($source in @($files.Values) + $linuxGuide) {
+foreach ($source in @($files.Values) + $windowsGuide + $linuxGuide) {
     if (-not (Test-Path $source -PathType Leaf)) { throw "Missing from the build: $source" }
 }
 
@@ -61,7 +62,8 @@ foreach ($linux in $false, $true) {
     if (Test-Path $zip) { Remove-Item $zip -Force }
     $archive = [IO.Compression.ZipFile]::Open($zip, 'Create')
     try {
-        if ($linux) { [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $linuxGuide, "$name/LINUX.md", 'Optimal') }
+        $guide = if ($linux) { $linuxGuide } else { $windowsGuide }
+        [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $guide, "$name/README.md", 'Optimal')
         foreach ($entry in $files.GetEnumerator()) {
             $entryName = "$name/$($entry.Key)"
             if ($linux -and $entry.Key -eq 'Portrait Manager.exe.config') {

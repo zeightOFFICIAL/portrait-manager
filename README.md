@@ -204,6 +204,7 @@ Small technical notes that aren't covered above, but worth knowing if something 
 
 ##### Changelog
 * 1.5.1 (current)
+    * Each download includes a Windows or Linux quick-start guide as `README.md` beside the executable
     * Fixed pack imports accepting an image sized for the wrong portrait slot
     * Added a resizable window: drag any edge or corner, the aspect ratio is kept, a framed crop stays put, and the size is remembered
     * Added a Side by side view that shows all of a game's portraits at a shared scale, the smaller ones stacked beside the large one, with zoom, pan and reset per portrait

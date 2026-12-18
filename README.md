@@ -183,11 +183,16 @@ This is the part that differs the most from game to game, because it depends on 
 6. Launch the game - the change is already live, no save-editing needed.
 
 ### Installation
-Download `Portrait Manager.exe` together with its `de` and `ru` folders, keep them side by side, and run it from anywhere. The folders hold the German and Russian text. Without them the app still works, in English only. Settings (game path, window size, last-used game, language) are stored per-user under your Windows AppData folder, not next to the executable, so moving the app is safe.
+Each release has two ZIPs. They hold the same program but are not interchangeable: each one's `Portrait Manager.exe.config` only works on its own system. Each ZIP carries its own quick-start guide as `README.md`, so nothing else is needed once it is extracted.
 
-Requires .NET Framework 4.8. If you're on a reasonably current Windows 10 or Windows 11 install, you already have it.
+**Windows** - `zeight_portrait_manager_<version>.zip`. Extract the whole ZIP and run `Portrait Manager.exe` from anywhere; keep `Portrait Manager.exe.config` and the `de` and `ru` folders beside it. The folders hold the German and Russian text. Without them the app still works, in English only. Settings (game path, window size, last-used game, language) are stored per-user under your Windows AppData folder, not next to the executable, so moving the app is safe. Requires .NET Framework 4.8, which a reasonably current Windows 10 or Windows 11 already has. Guide: [Windows quick-start](cicd/distribution/windows/README.md).
 
-**Linux.** Download the `_linux.zip` instead - the Windows one does not start there. The program runs through Wine; [LINUX.md](LINUX.md) explains how to set it up and where each game keeps its portraits.
+**Linux (experimental)** - `zeight_portrait_manager_<version>_linux.zip`, run through Wine. Treat this version as low-confidence:
+* It was tested only with Wine 10 on Ubuntu 26.04, not on other distributions, Steam Deck, Proton, Heroic, Lutris or Bottles.
+* The game folders it lists come from published information and were not checked with the games installed, under Proton or natively. Create one portrait and look for it in the game before you make more.
+* The program cannot find games by itself there, and AVIF and HEIC images do not open.
+
+Guide: [LINUX.md](LINUX.md), the same text the ZIP ships as its [quick-start](cicd/distribution/linux/README.md). Reports of what works and what does not are welcome as [issues](https://github.com/zeightOFFICIAL/portrait-manager/issues).
 
 ### Build info
 * C#, .NET Framework 4.8, Windows Forms, Visual Studio 2026
@@ -204,7 +209,7 @@ Small technical notes that aren't covered above, but worth knowing if something 
 
 ##### Changelog
 * 1.5.1 (current)
-    * Each download includes a Windows or Linux quick-start guide as `README.md` beside the executable
+    * Each download includes a [Windows](cicd/distribution/windows/README.md) or [Linux](cicd/distribution/linux/README.md) quick-start guide as `README.md` beside the executable
     * Fixed pack imports accepting an image sized for the wrong portrait slot
     * Added a resizable window: drag any edge or corner, the aspect ratio is kept, a framed crop stays put, and the size is remembered
     * Added a Side by side view that shows all of a game's portraits at a shared scale, the smaller ones stacked beside the large one, with zoom, pan and reset per portrait
@@ -214,7 +219,7 @@ Small technical notes that aren't covered above, but worth knowing if something 
     * Moderate UX/UI changes
     * The Create and Extract pages have a "?" button with help for the page, and on every page it sits at the bottom of the right column
     * Delete moves a portrait set to the Recycle Bin instead of erasing it
-    * Added a Linux version that runs through Wine, with a [guide](LINUX.md)
+    * Added an experimental, lightly tested Linux version that runs through Wine, with a [guide](LINUX.md)
     * Settings from 1.3.5 and earlier 1.5 builds (game, folder, language, window size) are carried over on first start
     * Opens WebP, TIFF, HEIC and AVIF pictures besides PNG, JPEG, BMP and GIF. WebP also works without a Windows codec, including on Linux; HEIC and AVIF need Microsoft's free extensions
     * Image links are downloaded in the background and can be up to 50 MB

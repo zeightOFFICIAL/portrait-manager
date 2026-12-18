@@ -1,12 +1,22 @@
-# Zeight Portrait Manager for Linux
+# Zeight Portrait Manager for Linux: quick-start guide
 
 Portrait Manager is a Windows program that runs on Linux through [Wine](https://www.winehq.org/). Download the ZIP with `_linux` in its name from the release page. The Windows ZIP does not start under Wine: each one's `Portrait Manager.exe.config` only works on its own system. This guide also ships inside the Linux ZIP as `README.md`.
 
 **Experimental.** The Linux version was tested only with Wine 10 on Ubuntu 26.04, and the game folders below were not checked with the games installed. Expect rough edges, and create one portrait and look for it in the game before you make more.
 
+**In this quick-start guide:**
+
+* [Get started](#get-started)
+* [Game folders](#game-folders)
+* [Create a portrait](#create-a-portrait)
+* [Import a portrait pack](#import-a-portrait-pack)
+* [Manage existing portraits](#manage-existing-portraits)
+* [What is different on Linux](#what-is-different-on-linux)
+* [If something goes wrong](#if-something-goes-wrong)
+
 ## Get started
 
-1. Install Wine from your distribution. The app was tested with Wine 10 on Ubuntu 26.04.
+1. **Install Wine** from your distribution. The app was tested with Wine 10 on Ubuntu 26.04.
 
    ```sh
    sudo apt install wine          # Ubuntu, Debian
@@ -14,7 +24,7 @@ Portrait Manager is a Windows program that runs on Linux through [Wine](https://
    sudo pacman -S wine wine-mono  # Arch
    ```
 
-2. Install Wine Mono, Wine's own .NET, which the app needs. Some distributions install it with Wine or offer it on the first start; accept that. Ubuntu does neither, and without it the app closes without a message. Install it once by hand:
+2. **Install Wine Mono**, Wine's own .NET, which the app needs. Some distributions install it with Wine or offer it on the first start; accept that. Ubuntu does neither, and without it the app closes without a message. Install it once by hand:
 
    ```sh
    wget https://dl.winehq.org/wine/wine-mono/9.4.0/wine-mono-9.4.0-x86.msi
@@ -23,8 +33,8 @@ Portrait Manager is a Windows program that runs on Linux through [Wine](https://
 
    9.4.0 belongs to Wine 10. For another Wine version, take the Wine Mono made for it.
 
-3. Extract the entire ZIP to a folder you can write to. Keep `Portrait Manager.exe.config` and the `de` and `ru` folders beside `Portrait Manager.exe`. Open a terminal in that folder and run `wine "Portrait Manager.exe"`. The first start takes longer while Wine sets itself up.
-4. Select your game, press **Choose** and enter the game folder. The app cannot find games by itself on Linux. See [Game folders](#game-folders) below.
+3. **Extract and start.** Extract the entire ZIP to a folder you can write to. Keep `Portrait Manager.exe.config` and the `de` and `ru` folders beside `Portrait Manager.exe`. Open a terminal in that folder and run `wine "Portrait Manager.exe"`. The first start takes longer while Wine sets itself up.
+4. **Pick your game.** Select it, press **Choose** and enter the game folder. The app cannot find games by itself on Linux. See [Game folders](#game-folders) below.
 
 Use the flags to switch between English, German and Russian. The **?** button on each editing page opens help for that task.
 
@@ -55,19 +65,24 @@ These folders come from published information and were not checked with the game
 
 ## Create a portrait
 
-1. Open **Create portrait**. Choose a local image or web link, drag an image onto the frame, or press **Ctrl+V** to paste an image, file or link.
-2. Drag to reposition the image and use the mouse wheel to zoom. Check each size before saving. **Side by side** lets you adjust the crops independently. Wasteland 3 uses a single square portrait.
-3. Choose **Create** for an automatic name or **Create with name** to pick your own. Open **Browse gallery** to see the result.
+1. **Load an image.** Open **Create portrait** and choose a local image or web link. You can also drag an image onto the frame, or press **Ctrl+V** to paste an image, file or link.
+2. **Frame it.** Drag to reposition the image and use the mouse wheel to zoom. Check each size before saving. **Side by side** shows every size at once and lets you adjust each crop on its own. Wasteland 3 uses a single square portrait.
+3. **Save it.** Choose **Create** for an automatic name or **Create with name** to pick your own. Open **Browse gallery** to see the result.
 
 ## Import a portrait pack
 
-Open **Extract folder** and drop a ZIP, 7z or RAR archive onto the page. To choose an unpacked folder, right-click the drop area. Select individual portraits or extract them all.
+1. **Open the pack.** Open **Extract folder** and drop a ZIP, 7z or RAR archive onto the page. To choose an unpacked folder, right-click the drop area.
+2. **Pick the portraits.** Select individual portraits, or extract them all.
 
 If a set is skipped, check that each file has the right dimensions for its slot. If a name is already taken, the app adds a suffix to the imported name.
 
 ## Manage existing portraits
 
-In **Browse gallery**, select a portrait and choose **Clone** to make a separate copy or **Change** to edit the selected portrait. **Delete** moves the selected set to the Linux trash.
+In **Browse gallery**, select a portrait, then:
+
+* **Clone** makes a separate copy.
+* **Change** edits the selected portrait.
+* **Delete** moves the selected set to the Linux trash.
 
 For companion and NPC portraits, the app saves the original on the first edit. To bring it back, choose **Change** again, accept the backup when prompted, then save.
 

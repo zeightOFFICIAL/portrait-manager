@@ -4,6 +4,21 @@
 
 <h2 align="center">Desktop application for managing in-game portraits for Owlcat Games, inXile Entertainment and Obsidian Entertainment games</h2>
 
+<table style="border:none; border-collapse:collapse; width:100%;">
+<tr>
+<td style="border:none; padding:0; width:33.33%;"><img src="media/k/listing/2create.png" width="100%" style="display:block; border:none;"/></td>
+<td style="border:none; padding:0; width:33.33%;"><img src="media/w/listing/2create.png" width="100%" style="display:block; border:none;"/></td>
+<td style="border:none; padding:0; width:33.33%;"><img src="media/r/listing/2create.png" width="100%" style="display:block; border:none;"/></td>
+</tr>
+<tr>
+<td style="border:none; padding:0;"><img src="media/p/listing/2create.png" width="100%" style="display:block; border:none;"/></td>
+<td style="border:none; padding:0;"><img src="media/d/listing/2create.png" width="100%" style="display:block; border:none;"/></td>
+<td style="border:none; padding:0;"><img src="media/t/listing/2create.png" width="100%" style="display:block; border:none;"/></td>
+</tr>
+</table>
+
+<p align="center"><b>Quick-start guides:</b> <a href="cicd/distribution/windows/README.md">Windows</a> · <a href="cicd/distribution/linux/README.md">Linux (experimental)</a></p>
+
 #### <p align="center">Click a title image below to open its Nexus Mods page</p>
 
 <table style="border:none; border-collapse:collapse; width:100%;">
@@ -26,9 +41,19 @@
 ---
 
 ### Description
-Zeight Portrait Manager is a lightweight Windows tool for creating, browsing, editing and extracting in-game character portraits across seven CRPGs from three developers: Owlcat Games (Pathfinder: Kingmaker, Pathfinder: Wrath of the Righteous, Warhammer 40,000: Rogue Trader), Obsidian Entertainment (Pillars of Eternity, Pillars of Eternity: Deadfire, Tyranny) and inXile Entertainment (Wasteland 3). It automatically locates each game's portrait folder, handles the cropping/resizing math for every portrait size the game expects, and writes files directly where the game will read them - no manual folder digging, no guessing dimensions.
 
-Ships as one `.exe` with all of its libraries built in, plus two small language folders (`de` and `ru`). No installer, no companion DLLs. The only requirement is .NET Framework 4.8, which is already present on virtually every Windows 10/11 machine.
+Zeight Portrait Manager is a lightweight Windows tool for creating, browsing, editing and extracting in-game character portraits. It finds each game's portrait folder, does the cropping and resizing for every size the game expects, and writes the files straight to where the game reads them. No digging through folders, no guessing dimensions.
+
+<table>
+<tr><th>Developer</th><th>Supported games</th></tr>
+<tr><td>Owlcat Games</td><td>Pathfinder: Kingmaker · Pathfinder: Wrath of the Righteous · Warhammer 40,000: Rogue Trader</td></tr>
+<tr><td>Obsidian Entertainment</td><td>Pillars of Eternity · Pillars of Eternity: Deadfire · Tyranny</td></tr>
+<tr><td>inXile Entertainment</td><td>Wasteland 3</td></tr>
+</table>
+
+* **One file, no installer.** A single `.exe` with every library built in, plus two small language folders (`de` and `ru`).
+* **Nothing to install first.** The only requirement is .NET Framework 4.8, which virtually every Windows 10 and 11 machine already has.
+* **Three languages.** English, German and Russian, switched with the flags in the window's corner.
 
 <table style="border:none; border-collapse:collapse; width:100%;">
 <tr>
@@ -48,50 +73,72 @@ Ships as one `.exe` with all of its libraries built in, plus two small language 
 </tr>
 </table>
 
+---
+
 ### Features
 
-Drag any edge or corner of the window to resize it. The window grows and shrinks in small steps and keeps its 75:52 aspect ratio, including while you edit a portrait. A crop you have framed stays put when the size changes. The app remembers the size you choose.
-
 #### Create new portraits
-Load an image from a local file or a web URL - drag-and-drop works too, either straight onto the portrait panel or as a pasted link. Or copy an image (from a browser, an image editor, or a file in Explorer) and press Ctrl+V: it goes into the portrait shown in the single view, or into the preview under the mouse in Side by side. Zoom, pan and reset the crop with the mouse; each panel is shaped to the exact aspect ratio the game expects for that size, so what you see previewed is what gets written to disk. Press Create and Portrait Manager crops, resizes and saves every required size for that game in one pass, then shows a toast confirming where it landed with a one-click "open folder" link.
 
-Choose **Side by side** to frame all of a game's portraits in one row. All previews share one scale, so they keep the size relation of the exported files. Each preview shows its name and export dimensions. Drag a portrait to pan, use the mouse wheel or the zoom-in and zoom-out buttons to zoom, and use the reset button to restore that crop. Switch to **Single view** to replace a source image. You can create the set from either view. Wasteland 3 has one portrait and uses the single editor.
+* **Load an image** from a file or a web link. Drag it onto the portrait panel, drop or paste a link, or copy an image (from a browser, an image editor or Explorer) and press Ctrl+V.
+* **Frame it** with the mouse: drag to pan, scroll to zoom, reset to start over. Each panel has the exact shape the game uses, so the preview is what gets saved.
+* **Press Create.** Every size the game needs is cropped, resized and saved in one pass. A toast then shows where the portrait went, with an *Open folder* link. The screenshots at the top of this page show this editor for six of the games.
+* **Want your own name?** Press **Create with name** instead. It asks for a name first and rejects one that is already taken.
 
-Prefer to pick the name yourself instead of an auto-generated one? Press Create with name instead of Create - it asks for a name first (duplicates are rejected on the spot) and then creates the portrait exactly like Create does.
+##### Side by side
+
+Switch to **Side by side** to frame all of a game's portraits in one row. The previews share one scale, so they keep the size relation of the exported files, and each one shows its name and export size. Pan, zoom and reset work on each portrait separately. Switch back to **Single view** to replace a source image; you can create the set from either view. Wasteland 3 has only one portrait, so it always uses the single view.
 
 <table style="border:none; border-collapse:collapse; width:100%;">
 <tr>
-<td style="border:none; padding:0; width:33.33%;"><img src="media/k/listing/2create.png" width="100%" style="display:block; border:none;"/></td>
-<td style="border:none; padding:0; width:33.33%;"><img src="media/w/listing/2create.png" width="100%" style="display:block; border:none;"/></td>
-<td style="border:none; padding:0; width:33.33%;"><img src="media/t/listing/2create.png" width="100%" style="display:block; border:none;"/></td>
+<td style="border:none; padding:0; width:33.33%;"><img src="media/w/listing/2sidebyside.png" width="100%" style="display:block; border:none;"/></td>
+<td style="border:none; padding:0; width:33.33%;"><img src="media/r/listing/2sidebyside.png" width="100%" style="display:block; border:none;"/></td>
+<td style="border:none; padding:0; width:33.33%;"><img src="media/d/listing/2sidebyside.png" width="100%" style="display:block; border:none;"/></td>
+</tr>
+<tr>
+<td align="center"><sub>Pathfinder: Wrath of the Righteous</sub></td>
+<td align="center"><sub>Warhammer 40,000: Rogue Trader</sub></td>
+<td align="center"><sub>Pillars of Eternity: Deadfire</sub></td>
 </tr>
 </table>
 
 ##### Portrait sizes per game
 
-<table style="border:none; border-collapse:collapse; width:100%;">
-<tr><th>Game</th><th>Small</th><th>Medium</th><th>Full</th></tr>
-<tr><td>Pathfinder: Kingmaker</td><td>185×242</td><td>330×432</td><td>692×1024</td></tr>
-<tr><td>Pathfinder: Wrath of the Righteous</td><td>185×242</td><td>330×432</td><td>692×1024</td></tr>
-<tr><td>Warhammer 40,000: Rogue Trader</td><td>260×336</td><td>448×600</td><td>1080×1480</td></tr>
-<tr><td>Pillars of Eternity</td><td>76×96</td><td>-</td><td>210×330</td></tr>
-<tr><td>Tyranny</td><td>76×96</td><td>-</td><td>210×330</td></tr>
-<tr><td>Pillars of Eternity: Deadfire</td><td>76×96 (×2 slots)</td><td>90×141</td><td>210×330</td></tr>
-<tr><td>Wasteland 3</td><td>256×256</td><td>-</td><td>-</td></tr>
-</table>
+| Game | Full | Medium | Small |
+| --- | :---: | :---: | :---: |
+| Pathfinder: Kingmaker | 692×1024 | 330×432 | 185×242 |
+| Pathfinder: Wrath of the Righteous | 692×1024 | 330×432 | 185×242 |
+| Warhammer 40,000: Rogue Trader | 1080×1480 | 448×600 | 260×336 |
+| Pillars of Eternity | 210×330 | – | 76×96 |
+| Pillars of Eternity: Deadfire | 210×330 | 90×141 | 76×96 (two portraits) |
+| Tyranny | 210×330 | – | 76×96 |
+| Wasteland 3 | – | – | 256×256 |
 
 #### Extract portraits from a downloaded pack
-Point Portrait Manager at a `.zip`, `.rar`, `.7z` archive, or a plain unpacked folder - drag-and-drop, or right-click for a folder picker. It scans recursively, matches every image against the sizes above, and lets you extract everything at once or hand-pick individual portraits from the grid. Anything that isn't PNG already gets converted on the way out, so mixed-format packs (PNG/JPG/WebP/GIF/BMP) just work, and so do files whose `.png` name hides another format.
+
+* **Open a pack:** a `.zip`, `.rar` or `.7z` archive, or a plain unpacked folder. Drag it in, or right-click for a folder picker.
+* **Pick what you want.** The pack is scanned, every set is matched against the sizes above, and you extract everything at once or tick individual portraits in the grid.
+* **Mixed formats work.** Images that are not PNG (JPG, WebP, GIF, BMP, even a file whose `.png` name hides another format) are converted on the way out.
 
 <table style="border:none; border-collapse:collapse; width:100%;">
 <tr>
 <td style="border:none; padding:0; width:50%;"><img src="media/w/listing/3extract_pre.png" width="100%" style="display:block; border:none;"/></td>
 <td style="border:none; padding:0; width:50%;"><img src="media/w/listing/4extract.png" width="100%" style="display:block; border:none;"/></td>
 </tr>
+<tr>
+<td align="center"><sub>Choose a pack</sub></td>
+<td align="center"><sub>Pick the portraits to extract</sub></td>
+</tr>
 </table>
 
 #### Browse gallery
-Every existing portrait - player, companion, or NPC - shows up in Browse Gallery as a thumbnail grid. **Clone** duplicates a portrait as a brand-new one without touching the original. **Change** replaces it in place with a new image, so a portrait already in use by an active save updates immediately with no save-editing required. **Delete** removes it, with a confirmation first. Any in-place change automatically backs up the untouched original before overwriting, so nothing is ever lost to a bad edit.
+
+Every portrait you have, player, companion or NPC, appears in Browse Gallery as a thumbnail grid.
+
+* **Clone** copies a portrait as a new one and leaves the original alone.
+* **Change** replaces it in place. A portrait already used by a save updates at once, with no save editing.
+* **Delete** removes it after a confirmation, to the Recycle Bin.
+
+Before anything is changed in place, the untouched original is backed up, so a bad edit never loses it.
 
 <table style="border:none; border-collapse:collapse; width:100%;">
 <tr>
@@ -99,12 +146,32 @@ Every existing portrait - player, companion, or NPC - shows up in Browse Gallery
 <td style="border:none; padding:0; width:33.33%;"><img src="media/t/listing/6browse_comp.png" width="100%" style="display:block; border:none;"/></td>
 <td style="border:none; padding:0; width:33.33%;"><img src="media/w/listing/7browse_char.png" width="100%" style="display:block; border:none;"/></td>
 </tr>
+<tr>
+<td align="center"><sub>Your portraits</sub></td>
+<td align="center"><sub>Companions</sub></td>
+<td align="center"><sub>Characters</sub></td>
+</tr>
 </table>
 
 #### Companion & character portraits
-This is the part that differs the most from game to game, because it depends on how each game actually stores that data:
 
-**Pathfinder: Kingmaker** relies on edvin76's [CustomNpcPortraits](https://github.com/edvin76/CustomNpcPortraits) mod. That mod only creates a portrait folder for a companion or NPC the first time you meet them in-game (or if you've installed a pre-made folder pack) - Portrait Manager can't create those folders itself, only edit what the mod has already created. Once they exist, Browse Gallery splits them into a **Companions** tab and a **Characters** tab automatically.
+This part differs the most from game to game, because each game stores these portraits its own way:
+
+| Game | Tabs in Browse Gallery | Needs |
+| --- | --- | --- |
+| Pathfinder: Kingmaker | Companions, Characters | [CustomNpcPortraits](https://github.com/edvin76/CustomNpcPortraits) mod |
+| Pathfinder: Wrath of the Righteous | Companions, Characters | [CustomNpcPortraits](https://github.com/edvin76/CustomNpcPortraits) mod |
+| Pillars of Eternity | Companions | nothing |
+| Pillars of Eternity: Deadfire | Companions, Characters | nothing |
+| Tyranny | Companions | nothing |
+| Warhammer 40,000: Rogue Trader | – | not supported |
+| Wasteland 3 | – | not supported |
+
+Each row of screenshots below shows, from left to right: a companion changed in Portrait Manager, your own new portrait in the game's portrait picker, and the changed companion in the game.
+
+##### Pathfinder: Kingmaker
+
+Kingmaker relies on edvin76's [CustomNpcPortraits](https://github.com/edvin76/CustomNpcPortraits) mod. The mod creates a companion's or NPC's portrait folder the first time you meet them in the game (or comes from a pre-made folder pack). Portrait Manager cannot create those folders, only edit the ones the mod made. Once they exist, Browse Gallery sorts them into **Companions** and **Characters** on its own.
 
 <table style="border:none; border-collapse:collapse;">
 <tr>
@@ -114,9 +181,12 @@ This is the part that differs the most from game to game, because it depends on 
 </tr>
 </table>
 
-**Pathfinder: Wrath of the Righteous** uses the same CustomNpcPortraits mod and Companions/Characters tab layout as Kingmaker.
+##### Pathfinder: Wrath of the Righteous
 
-*(mind the CustomNPC)* In Wrath of the Righteous specifically, the game overwrites the Main Character's own portrait, so a custom portrait applied to the MC through CustomNpcPortraits stops working once you're back in-game. To make it stick, apply/change it through the companion entry named "CustomNpcPortraits - {your MC's name}" instead.
+Wrath uses the same CustomNpcPortraits mod and the same Companions and Characters tabs as Kingmaker.
+
+> [!NOTE]
+> **Mind the CustomNPC.** Wrath overwrites the main character's own portrait, so a custom portrait applied to your character through CustomNpcPortraits stops working once you are back in the game. To make it stick, change it through the companion entry named `CustomNpcPortraits - <your character's name>` instead.
 
 <table style="border:none; border-collapse:collapse;">
 <tr>
@@ -126,7 +196,9 @@ This is the part that differs the most from game to game, because it depends on 
 </tr>
 </table>
 
-**Pillars of Eternity** ships its companion and NPC portraits directly in the base install - no mod needed. Portrait Manager exposes them under a single merged **Companions** tab.
+##### Pillars of Eternity
+
+Pillars of Eternity keeps its companion and NPC portraits in the base install, so no mod is needed. Portrait Manager shows them together in one **Companions** tab.
 
 <table style="border:none; border-collapse:collapse;">
 <tr>
@@ -136,7 +208,9 @@ This is the part that differs the most from game to game, because it depends on 
 </tr>
 </table>
 
-**Pillars of Eternity: Deadfire** works virtually the same as Pillars of Eternity and Tyranny below, just more complete: the base game already keeps companions and NPCs in separate folders on disk, so Portrait Manager gives Deadfire its own dedicated **Companions** and **Characters** tabs too, the same convenience Kingmaker/WotR get from a mod, with zero mod dependency.
+##### Pillars of Eternity: Deadfire
+
+Deadfire works like Pillars of Eternity and Tyranny, but goes further: the game already keeps companions and NPCs in separate folders, so Deadfire gets its own **Companions** and **Characters** tabs, the same split Kingmaker and Wrath get from a mod, with no mod at all.
 
 <table style="border:none; border-collapse:collapse;">
 <tr>
@@ -146,7 +220,9 @@ This is the part that differs the most from game to game, because it depends on 
 </tr>
 </table>
 
-**Tyranny** ships its companion portraits directly in the base install too, merged into a single **Companions** tab, same as Pillars of Eternity.
+##### Tyranny
+
+Tyranny also keeps its companion portraits in the base install, shown together in one **Companions** tab, as in Pillars of Eternity.
 
 <table style="border:none; border-collapse:collapse;">
 <tr>
@@ -156,31 +232,39 @@ This is the part that differs the most from game to game, because it depends on 
 </tr>
 </table>
 
-**Warhammer 40,000: Rogue Trader & Wasteland 3** don't expose a companion/NPC portrait system Portrait Manager can reach (Rogue Trader has no equivalent mod yet; Wasteland 3's custom-portraits folder is player-only), so Browse Gallery for those games only shows the player tab.
+##### Warhammer 40,000: Rogue Trader and Wasteland 3
+
+Neither game has a companion or NPC portrait system Portrait Manager can reach. Rogue Trader has no such mod yet, and Wasteland 3's custom portrait folder holds player portraits only. Browse Gallery shows only your own portraits for these two.
+
+#### Resizable window
+
+Drag any edge or corner to resize the window. It grows and shrinks in small steps and keeps its 75:52 shape, even while you edit a portrait. A crop you have framed stays where it is when the size changes, and the app remembers the size you chose.
+
+---
 
 ### Basic use cases
 
-**Extract portraits from a downloaded pack**
-1. Download a portrait pack for your game (Nexus Mods is the usual source - see the credits below for examples).
-2. Unpack it somewhere writable, if it isn't a `.zip`/`.rar`/`.7z` you're pointing straight at.
-3. Launch Portrait Manager, pick the game, press Extract folder, and point it at the pack.
+#### Extract portraits from a downloaded pack
+1. Download a portrait pack for your game (Nexus Mods is the usual source; see the credits below for examples).
+2. Unpack it somewhere writable, unless it is a `.zip`, `.rar` or `.7z` you open directly.
+3. Start Portrait Manager, pick the game, press **Extract folder** and open the pack.
 4. Extract everything, or select individual portraits and extract just those.
-5. Launch the game and enjoy.
+5. Start the game and enjoy.
 
-**Create a portrait from a local or web image**
-1. Pick the game, press Create portrait.
-2. Choose local (browse your files) or web (paste a link), then load the image.
-3. Zoom/pan to crop it the way you want - the panel already matches the game's aspect ratio.
-4. Repeat for each portrait size the game uses, or switch to **Side by side** to frame them all at once, then press Create.
-5. The new portrait is saved and shows up in Browse Gallery immediately.
+#### Create a portrait from a local or web image
+1. Pick the game and press **Create portrait**.
+2. Choose local (browse your files) or web (paste a link) and load the image.
+3. Zoom and pan to crop it the way you want; the panel already matches the game's shape.
+4. Repeat for each portrait size the game uses, or switch to **Side by side** to frame them all at once, then press **Create**.
+5. The new portrait is saved and appears in Browse Gallery straight away.
 
-**Edit a companion or NPC portrait**
-1. For Kingmaker/WotR: install [CustomNpcPortraits](https://github.com/edvin76/CustomNpcPortraits) and meet the character in-game at least once (or use a pre-made folder pack). For Deadfire, PoE1 or Tyranny, nothing extra is needed - skip to step 2.
-2. In Portrait Manager, open Browse Gallery, switch to the Companions or Characters tab, and find the character.
-3. Press Change and pick a new image. The very first time you edit that character, the untouched original is backed up automatically, the same way Create portrait preserves what was there before.
-4. Adjust and confirm like any other portrait creation.
-5. Changed your mind later? Press Change again and you'll be offered to restore that original backup instead of building on top of your last edit - it's kept exactly as it was, for as long as you want.
-6. Launch the game - the change is already live, no save-editing needed.
+#### Edit a companion or NPC portrait
+1. For Kingmaker and Wrath: install [CustomNpcPortraits](https://github.com/edvin76/CustomNpcPortraits) and meet the character in the game at least once (or use a pre-made folder pack). Pillars of Eternity, Deadfire and Tyranny need nothing extra, so skip to step 2.
+2. In Portrait Manager, open Browse Gallery, switch to the Companions or Characters tab and find the character.
+3. Press **Change** and pick a new image. The first time you edit a character, the untouched original is backed up automatically.
+4. Adjust and confirm as for any other portrait.
+5. Changed your mind? Press **Change** again and you are offered that original backup instead of building on your last edit. It is kept exactly as it was, for as long as you want.
+6. Start the game. The change is already live, with no save editing.
 
 ### Installation
 Each release has two ZIPs. They hold the same program but are not interchangeable: each one's `Portrait Manager.exe.config` only works on its own system. Each ZIP carries its own quick-start guide as `README.md`, so nothing else is needed once it is extracted.

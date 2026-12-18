@@ -257,19 +257,28 @@ namespace PortraitManager
             }
 
             // Obsidian/Wasteland save the uid as a shared file-name prefix rather than a dedicated folder,
-            // so a custom name has to be checked against existing files in the (already-shared) outDir here.
-            if (hasCustomName && (isObsidian || isWasteland) && string.IsNullOrEmpty(_overrideGallerySaveDir))
+            // so the name is checked against the files Create would write, in the male and female folders.
+            // A taken custom name is refused; a taken automatic name gets a number, as Owlcat folders do
+            // (its 12-hour time repeats every 12 hours on the same date).
+            if (uid != null && (isObsidian || isWasteland) && string.IsNullOrEmpty(_overrideGallerySaveDir))
             {
-                bool takenAsFile = Directory.Exists(outDir) &&
-                    (Directory.GetFiles(outDir, uid + ".*").Length > 0 || Directory.GetFiles(outDir, uid + "_*").Length > 0);
-                if (takenAsFile)
+                if (hasCustomName)
                 {
-                    using (var dlg = new forms.MyMessageDialog(TextVariables.MESG_CUSTOM_NAME_TAKEN))
+                    if (IsPrefixSetTaken(gameType.Profile, uid, outDir, femaleDir))
                     {
-                        dlg.StartPosition = FormStartPosition.CenterParent;
-                        dlg.ShowDialog(this);
+                        using (var dlg = new forms.MyMessageDialog(TextVariables.MESG_CUSTOM_NAME_TAKEN))
+                        {
+                            dlg.StartPosition = FormStartPosition.CenterParent;
+                            dlg.ShowDialog(this);
+                        }
+                        return;
                     }
-                    return;
+                }
+                else
+                {
+                    string baseUid = uid;
+                    for (int suffix = 1; IsPrefixSetTaken(gameType.Profile, uid, outDir, femaleDir); suffix++)
+                        uid = baseUid + "_" + suffix.ToString(CultureInfo.InvariantCulture);
                 }
             }
 
@@ -396,6 +405,7 @@ namespace PortraitManager
             }
             catch (Exception ex)
             {
+                AppLog.Error($"Could not create the portrait in {outDir}", ex);
                 using (var dlg = new forms.MyMessageDialog(string.Format(TextVariables.MESG_PORTRAIT_CREATION_ERROR, ex.Message)))
                 {
                     dlg.StartPosition = FormStartPosition.CenterParent;
@@ -1486,8 +1496,8 @@ namespace PortraitManager
 
         private void LabelExit_Click(object sender, EventArgs e)
         {
+            if (_extracting) return;   // a pack is being written; the window closes once it is done
             ClosePack();
-            SystemControl.FileControl.ClearTempImages();
             Dispose();
             Application.Exit();
         }
@@ -1640,14 +1650,14 @@ namespace PortraitManager
         // The pickers open where the last one left off, or at the Windows default once that is gone.
         private static string ExistingFolder(string folder) => Directory.Exists(folder) ? folder : "";
 
-        private void ButtonExtractAll_Click(object sender, EventArgs e)
+        private async void ButtonExtractAll_Click(object sender, EventArgs e)
         {
             if (_archiveEntries == null || _archiveEntries.Count == 0) return;
-            if (ExtractPortraitsFromArchive(null))
+            if (await ExtractPortraitsFromArchive(null))
                 NavigateToMainPage();
         }
 
-        private void ButtonExtractSelected_Click(object sender, EventArgs e)
+        private async void ButtonExtractSelected_Click(object sender, EventArgs e)
         {
             var selected = FlowLayoutPanelExtract.Controls.OfType<CheckBox>()
                 .Where(cb => cb.Checked)
@@ -1665,7 +1675,7 @@ namespace PortraitManager
                 return;
             }
 
-            if (ExtractPortraitsFromArchive(selected))
+            if (await ExtractPortraitsFromArchive(selected))
                 NavigateToMainPage();
         }
 
@@ -2062,9 +2072,27 @@ namespace PortraitManager
                                 ((_galleryTabSelected == "companions" || _galleryTabSelected == "characters") && _gameSelected == 'd');
             bool isCompanionOrCharacter = (_galleryTabSelected == "companions" || _galleryTabSelected == "characters") && _gameSelected != 'd';
 
+            // The first change keeps the original as a .backup. Without that copy the change would lose
+            // the original for good, so it does not go ahead.
+            bool hadExistingBackup = false;
+            try
+            {
+                if (isNonPlayer) hadExistingBackup = BackupNonPlayerPortraitSet(_selectedGalleryEntry);
+                else if (isCompanionOrCharacter) hadExistingBackup = BackupCompanionPortraitSet(_selectedGalleryEntry);
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            {
+                AppLog.Error($"Could not back up {_selectedGalleryEntry}", ex);
+                using (var dlg = new forms.MyMessageDialog(string.Format(TextVariables.MESG_BACKUP_FAILED, ex.Message)))
+                {
+                    dlg.StartPosition = FormStartPosition.CenterParent;
+                    dlg.ShowDialog(this);
+                }
+                return;
+            }
+
             if (isNonPlayer)
             {
-                bool hadExistingBackup = BackupNonPlayerPortraitSet(_selectedGalleryEntry);
                 if (hadExistingBackup)
                 {
                     using (var dlg = new forms.MyInquiryDialog(TextVariables.MESG_RESTORE_BACKUP_PROMPT, useYesNo: true))
@@ -2080,7 +2108,6 @@ namespace PortraitManager
                 // over the mod's default-portrait backup once one exists, since it's the more
                 // useful revert target; the mod's original-default backup remains the fallback
                 // for a portrait's very first customization, when we have no backup of our own yet.
-                bool hadExistingBackup = BackupCompanionPortraitSet(_selectedGalleryEntry);
                 if (hadExistingBackup)
                 {
                     using (var dlg = new forms.MyInquiryDialog(TextVariables.MESG_RESTORE_BACKUP_PROMPT, useYesNo: true))
@@ -2549,7 +2576,6 @@ namespace PortraitManager
         private void MainForm_Closed(object sender, FormClosedEventArgs e)
         {
             ClosePack();
-            SystemControl.FileControl.ClearTempImages();
             Dispose();
             Application.Exit();
         }

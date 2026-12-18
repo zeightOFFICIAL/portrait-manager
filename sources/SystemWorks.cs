@@ -58,30 +58,6 @@ namespace SystemControl
             }
         }
 
-        public static void ClearTempImages()
-        {
-            DeleteDirectoryRecursive("temp_DoNotDeleteWhileRunning/");
-        }
-
-        public static bool DeleteDirectoryRecursive(string path)
-        {
-            try
-            {
-                if (Readonly.DirectoryExists(path))
-                {
-                    Directory.Delete(path, true);
-
-                    return true;
-                }
-
-                return false;
-            }
-            catch
-            {
-                return false;
-            }
-        }
-
         public static bool CreateDirectory(string path)
         {
             try

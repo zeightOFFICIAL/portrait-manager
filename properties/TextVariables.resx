@@ -373,6 +373,9 @@ Choose a local or web image, drag an image file or link into this area, or copy 
   <data name="MESG_DELETE_PORTRAIT_FAILED" xml:space="preserve">
     <value>Could not delete this portrait set: {0}</value>
   </data>
+  <data name="MESG_BACKUP_FAILED" xml:space="preserve">
+    <value>Could not back up the original portrait, so it was not changed: {0}</value>
+  </data>
   <data name="MESG_PORTRAIT_CREATION_ERROR" xml:space="preserve">
     <value>Portrait creation error: {0}</value>
   </data>

@@ -80,6 +80,7 @@ namespace PortraitManager
         private bool _overlayHovered;
         private PortraitPack _pack;                    // the pack shown on the Extract page
         private CancellationTokenSource _packLoad;     // its loading, to cancel
+        private bool _extracting;                      // its sets are being written (ExtractPortraitsFromArchive)
         private List<Tuple<string, Image>> _galleryEntries;
         private string _selectedGalleryEntry;
         private string _overrideGallerySaveDir;

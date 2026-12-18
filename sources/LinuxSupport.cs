@@ -26,14 +26,24 @@ namespace PortraitManager.sources
         // Wine Mono has no Recycle Bin support of its own, but Wine's shell moves files to the Linux trash.
         public static void MoveToTrash(string path)
         {
-            var operation = new FileOperation
+            string from = Path.GetFullPath(path) + "\0";   // a list that ends with an empty entry
+            const ushort flags = AllowUndo | NoConfirmation | NoErrorUI | Silent | WarnIfPermanent;
+            int error;
+            bool aborted;
+            // A 32-bit process (a 32-bit Wine prefix) needs the 1-byte-packed layout of the structure.
+            if (IntPtr.Size == 4)
             {
-                Function = Delete,
-                From = Path.GetFullPath(path) + "\0",   // a list that ends with an empty entry
-                Flags = AllowUndo | NoConfirmation | NoErrorUI | Silent | WarnIfPermanent
-            };
-            int error = SHFileOperation(ref operation);
-            if (operation.Aborted) throw new OperationCanceledException();
+                var operation = new FileOperation32 { Function = Delete, From = from, Flags = flags };
+                error = SHFileOperation(ref operation);
+                aborted = operation.Aborted;
+            }
+            else
+            {
+                var operation = new FileOperation { Function = Delete, From = from, Flags = flags };
+                error = SHFileOperation(ref operation);
+                aborted = operation.Aborted;
+            }
+            if (aborted) throw new OperationCanceledException();
             if (error != 0) throw new Win32Exception(error);
         }
 
@@ -70,6 +80,21 @@ namespace PortraitManager.sources
         private const uint Delete = 3;
         private const ushort Silent = 0x4, NoConfirmation = 0x10, AllowUndo = 0x40, NoErrorUI = 0x400, WarnIfPermanent = 0x4000;
 
+        // SHFILEOPSTRUCTW. shellapi.h packs it to 1 byte in 32-bit builds only, which moves Aborted
+        // and the fields after it by 2 bytes; a 64-bit build uses the natural alignment.
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode, Pack = 1)]
+        private struct FileOperation32
+        {
+            public IntPtr Owner;
+            public uint Function;
+            public string From;
+            public string To;
+            public ushort Flags;
+            [MarshalAs(UnmanagedType.Bool)] public bool Aborted;
+            public IntPtr NameMappings;
+            public string ProgressTitle;
+        }
+
         [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
         private struct FileOperation
         {
@@ -85,6 +110,9 @@ namespace PortraitManager.sources
 
         [DllImport("shell32.dll", EntryPoint = "SHFileOperationW", CharSet = CharSet.Unicode)]
         private static extern int SHFileOperation(ref FileOperation operation);
+
+        [DllImport("shell32.dll", EntryPoint = "SHFileOperationW", CharSet = CharSet.Unicode)]
+        private static extern int SHFileOperation(ref FileOperation32 operation);
 
         [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
         private static extern IntPtr GetModuleHandle(string name);

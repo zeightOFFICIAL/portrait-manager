@@ -194,7 +194,9 @@ namespace PortraitManager
                     }
                 }
             }
-            catch (Exception ex) when (ex is UnsupportedImageException || ex is InvalidDataException || ex is IOException)
+            // ExternalException: GDI+ could read the picture but not write it as PNG.
+            catch (Exception ex) when (ex is UnsupportedImageException || ex is InvalidDataException || ex is IOException ||
+                                       ex is ExternalException || ex is ArgumentException)
             {
                 AppLog.Swallowed(ex);
                 return null;
@@ -1092,6 +1094,7 @@ namespace PortraitManager
         // another pack or leaving the page cancels it.
         private void LoadArchiveThumbnails(string packPath)
         {
+            if (_extracting) return;   // the current pack is still being written
             LabelExtractClose_Click(this, EventArgs.Empty);
             _selectedArchivePath = packPath;
             _archiveEntries = new List<Tuple<string, Image>>();
@@ -1220,11 +1223,21 @@ namespace PortraitManager
             return unique;
         }
 
+        // What WritePackSets did, for the message after it.
+        private sealed class ExtractResult
+        {
+            public int Count, Conflicts, Partial, Invalid;
+            public Exception Error;   // the IOException or UnauthorizedAccessException that stopped it
+        }
+
         // Writes the sets with the given keys (all when null) to the game's portrait folder. Returns
         // whether any was written. An existing portrait is never overwritten.
-        private bool ExtractPortraitsFromArchive(List<string> selectedKeys)
+        // The files are converted and written on a worker thread, so a large pack does not freeze the
+        // window. Meanwhile the Extract page's buttons are disabled and another pack cannot be opened
+        // (_extracting), so nothing else uses the pack until it is done.
+        private async Task<bool> ExtractPortraitsFromArchive(List<string> selectedKeys)
         {
-            if (_pack == null) return false;
+            if (_pack == null || _extracting) return false;
 
             string gamePath = CoreSettings.Default.GamePath;
             if (string.IsNullOrEmpty(gamePath) || gamePath == "0")
@@ -1239,6 +1252,54 @@ namespace PortraitManager
             }
 
             GameProfile game = GameTypes[_gameSelected].Profile;
+            PortraitPack pack = _pack;
+            ExtractResult result;
+            SetExtracting(true);
+            try { result = await Task.Run(() => WritePackSets(pack, game, gamePath, selectedKeys)); }
+            finally { SetExtracting(false); }
+            if (IsDisposed) return false;   // the window was closed meanwhile (Windows shutting down)
+
+            if (result.Error != null)
+            {
+                AppLog.Error("Extraction failed", result.Error);
+                ShowMessage(string.Format(TextVariables.MESG_EXTRACTION_FAILED, result.Error.Message));
+                return false;
+            }
+
+            string text = result.Conflicts > 0 ? string.Format(TextVariables.MESG_EXTRACT_CONFLICT, result.Count, result.Conflicts)
+                : result.Partial > 0 ? string.Format(TextVariables.MESG_EXTRACT_PARTIAL, result.Count, result.Partial)
+                : string.Format(TextVariables.MESG_EXTRACT_SUCCESS, result.Count);
+            if (selectedKeys == null && pack.IncompleteFolders > 0)
+                text += "\n" + string.Format(TextVariables.MESG_EXTRACT_SKIPPED_INCOMPLETE, pack.IncompleteFolders);
+            if (result.Invalid > 0)
+                text += "\n" + string.Format(TextVariables.MESG_EXTRACT_SKIPPED_INVALID, result.Invalid);
+            ShowMessage(text);
+
+            // With nothing written the page stays open, and the pack with it for another try.
+            if (result.Count > 0) ClosePack();
+            return result.Count > 0;
+        }
+
+        // Closing the window mid-extraction would delete an unpacked pack while its files are read and
+        // leave a set half-written, so the user's close waits; Windows shutting down does not.
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            if (_extracting && e.CloseReason == CloseReason.UserClosing) e.Cancel = true;
+            base.OnFormClosing(e);
+        }
+
+        private void SetExtracting(bool extracting)
+        {
+            _extracting = extracting;
+            if (IsDisposed) return;
+            LayoutExtractRight.Enabled = !extracting;
+            FlowLayoutPanelExtractBottom.Enabled = !extracting;
+            UseWaitCursor = extracting;
+        }
+
+        // Runs on a worker thread: touches no control.
+        private static ExtractResult WritePackSets(PortraitPack pack, GameProfile game, string gamePath, List<string> selectedKeys)
+        {
             bool folderPerSet = game.Layout == "folderPerSet";
             string mainDir = Path.Combine(gamePath, game.PlayerPortraitsDir);
             // Pillars, Deadfire and Tyranny read a male and a female folder.
@@ -1252,51 +1313,37 @@ namespace PortraitManager
                 ? Directory.Exists(Path.Combine(dir, name)) || File.Exists(Path.Combine(dir, name))
                 : game.Slots.Any(slot => File.Exists(Target(dir, name, slot))));
 
-            int count = 0, conflicts = 0, partial = 0, invalid = 0;
+            var result = new ExtractResult();
             try
             {
                 foreach (string dir in dirs) Directory.CreateDirectory(dir);
-                foreach (PackSet set in _pack.Sets)
+                foreach (PackSet set in pack.Sets)
                 {
                     if (selectedKeys != null && !selectedKeys.Contains(set.Key)) continue;
 
                     // Every picture is checked before the first is written, so a bad set leaves nothing behind.
                     byte[][] pictures = set.Files.Select((f, i) => f == null ? null : ReadPortraitPng(f, game, i)).ToArray();
-                    if (pictures.Where((p, i) => p == null && set.Files[i] != null).Any()) { invalid++; continue; }
+                    if (pictures.Where((p, i) => p == null && set.Files[i] != null).Any()) { result.Invalid++; continue; }
 
                     string wanted = PortraitPack.SafeName(set.Name);
                     string name = UniqueName(wanted, Taken);
-                    if (name != wanted) conflicts++;
-                    if (!set.Complete) partial++;
+                    if (name != wanted) result.Conflicts++;
+                    if (!set.Complete) result.Partial++;
                     foreach (string dir in dirs)
                     {
                         if (folderPerSet) Directory.CreateDirectory(Path.Combine(dir, name));
                         for (int i = 0; i < pictures.Length; i++)
                             if (pictures[i] != null) File.WriteAllBytes(Target(dir, name, game.Slots[i]), pictures[i]);
                     }
-                    count++;
+                    result.Count++;
                 }
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
             {
-                AppLog.Error("Extraction failed", ex);
-                ShowMessage(string.Format(TextVariables.MESG_EXTRACTION_FAILED, ex.Message));
-                return false;
+                result.Error = ex;
             }
-            finally { _pack.Release(); }
-
-            string text = conflicts > 0 ? string.Format(TextVariables.MESG_EXTRACT_CONFLICT, count, conflicts)
-                : partial > 0 ? string.Format(TextVariables.MESG_EXTRACT_PARTIAL, count, partial)
-                : string.Format(TextVariables.MESG_EXTRACT_SUCCESS, count);
-            if (selectedKeys == null && _pack.IncompleteFolders > 0)
-                text += "\n" + string.Format(TextVariables.MESG_EXTRACT_SKIPPED_INCOMPLETE, _pack.IncompleteFolders);
-            if (invalid > 0)
-                text += "\n" + string.Format(TextVariables.MESG_EXTRACT_SKIPPED_INVALID, invalid);
-            ShowMessage(text);
-
-            // With nothing written the page stays open, and the pack with it for another try.
-            if (count > 0) ClosePack();
-            return count > 0;
+            finally { pack.Release(); }
+            return result;
         }
 
         private void DrawGroupBorder(Control group, PaintEventArgs e, Label label)
@@ -1521,9 +1568,8 @@ namespace PortraitManager
                     else
                         outDir = Path.Combine(basePath, "Data", "data", "art", "gui", "portraits", "player", "male");
 
-                    if (!Directory.Exists(outDir)) return false;
-                    return Directory.GetFiles(outDir, name + ".*").Length > 0
-                        || Directory.GetFiles(outDir, name + "_*").Length > 0;
+                    string femaleDir = isWasteland ? null : Path.Combine(Path.GetDirectoryName(outDir), "female");
+                    return IsPrefixSetTaken(GameTypes[_gameSelected].Profile, name, outDir, femaleDir);
                 }
 
                 string portraitsRoot = basePath;
@@ -1538,6 +1584,12 @@ namespace PortraitManager
                 return false;
             }
         }
+
+        // Whether a set called name already has a file in any of dirs (null entries are skipped), by
+        // the exact names Create writes: a prefix alone would also match "name_the_great_lg.png".
+        private static bool IsPrefixSetTaken(GameProfile game, string name, params string[] dirs) =>
+            dirs.Any(dir => dir != null && game.Slots.Any(slot =>
+                File.Exists(Path.Combine(dir, CreatedPortraitFileName(game, name, slot.Key)))));
 
         private List<string> GetCharactersPortraitsRoots(string basePath)
         {
@@ -1566,11 +1618,9 @@ namespace PortraitManager
             {
                 string srcPath = Path.Combine(dir, prefix + suf + ".png");
                 string backupPath = srcPath + ".backup";
+                // A failed copy is thrown to the caller, which then leaves the portrait unchanged.
                 if (File.Exists(srcPath) && !File.Exists(backupPath))
-                {
-                    try { File.Copy(srcPath, backupPath, overwrite: false); }
-                    catch { }
-                }
+                    File.Copy(srcPath, backupPath, overwrite: false);
             }
             return hadExistingBackup;
         }
@@ -1892,11 +1942,9 @@ namespace PortraitManager
             {
                 string srcPath = Path.Combine(folderPath, name);
                 string backupPath = srcPath + ".backup";
+                // A failed copy is thrown to the caller, which then leaves the portrait unchanged.
                 if (File.Exists(srcPath) && !File.Exists(backupPath))
-                {
-                    try { File.Copy(srcPath, backupPath, overwrite: false); }
-                    catch { }
-                }
+                    File.Copy(srcPath, backupPath, overwrite: false);
             }
             return hadExistingBackup;
         }

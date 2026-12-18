@@ -216,6 +216,10 @@ Small technical notes that aren't covered above, but worth knowing if something 
     * Delete moves a portrait set to the Recycle Bin instead of erasing it
     * Added a Linux version that runs through Wine, with a [guide](LINUX.md)
     * Settings from 1.3.5 and earlier 1.5 builds (game, folder, language, window size) are carried over on first start
+    * Opens WebP, TIFF, HEIC and AVIF pictures besides PNG, JPEG, BMP and GIF. WebP also works without a Windows codec, including on Linux; HEIC and AVIF need Microsoft's free extensions
+    * Image links are downloaded in the background and can be up to 50 MB
+    * Packs can be imported from a folder, `.zip`, `.7z` or `.rar`, with portraits in any of those image formats. A picture that is not PNG is converted, and a set with an unreadable or wrongly sized picture is skipped whole
+    * Importing a large pack no longer freezes the window
 * 1.5 (previous)
     * Major visual, conceptual and functional overhaul
     * Added full support for Pillars of Eternity, Pillars of Eternity: Deadfire, Tyranny and Wasteland 3

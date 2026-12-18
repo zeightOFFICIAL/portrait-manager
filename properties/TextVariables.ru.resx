@@ -373,6 +373,9 @@ Artemii "Zeight" Saganenko ©2023-2026</value>
   <data name="MESG_DELETE_PORTRAIT_FAILED" xml:space="preserve">
     <value>Не удалось удалить этот набор портретов: {0}</value>
   </data>
+  <data name="MESG_BACKUP_FAILED" xml:space="preserve">
+    <value>Не удалось создать резервную копию исходного портрета, поэтому он не был изменён: {0}</value>
+  </data>
   <data name="MESG_PORTRAIT_CREATION_ERROR" xml:space="preserve">
     <value>Ошибка создания портрета: {0}</value>
   </data>

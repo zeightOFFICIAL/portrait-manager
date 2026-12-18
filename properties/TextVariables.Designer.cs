@@ -862,6 +862,15 @@ namespace PortraitManager.Properties {
                 return ResourceManager.GetString("MESG_DELETE_PORTRAIT_FAILED", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Could not back up the original portrait, so it was not changed: {0}.
+        /// </summary>
+        internal static string MESG_BACKUP_FAILED {
+            get {
+                return ResourceManager.GetString("MESG_BACKUP_FAILED", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to Extracted {0} portrait set(s). {1} name(s) already existed and were saved with a suffix..

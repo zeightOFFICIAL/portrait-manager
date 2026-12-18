@@ -314,6 +314,9 @@ Wähle ein lokales Bild von deinem Computer oder ein Webbild aus dem Internet. D
   <data name="MESG_DELETE_PORTRAIT_FAILED" xml:space="preserve">
     <value>Dieses Portrait-Set konnte nicht gelöscht werden: {0}</value>
   </data>
+  <data name="MESG_BACKUP_FAILED" xml:space="preserve">
+    <value>Das Original-Portrait konnte nicht gesichert werden, daher wurde es nicht geändert: {0}</value>
+  </data>
   <data name="MESG_PORTRAIT_CREATION_ERROR" xml:space="preserve">
     <value>Fehler beim Erstellen des Portraits: {0}</value>
   </data>

@@ -94,7 +94,10 @@ namespace PortraitManager.forms
                        ?? e.Data.GetData(DataFormats.Text) as string;
             if (!string.IsNullOrWhiteSpace(text))
             {
-                TextBoxName.Text = text.Trim();
+                // MaxLength limits typing and pasting only; a dropped text is cut here. A longer name
+                // would make the portrait's path too long for Windows and the games.
+                text = text.Trim();
+                TextBoxName.Text = text.Length > TextBoxName.MaxLength ? text.Substring(0, TextBoxName.MaxLength).TrimEnd() : text;
                 TextBoxName.SelectAll();
             }
         }

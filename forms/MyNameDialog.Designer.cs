@@ -65,6 +65,7 @@ namespace PortraitManager.forms
             this.TextBoxName.Dock = System.Windows.Forms.DockStyle.Fill;
             this.TextBoxName.ForeColor = System.Drawing.Color.White;
             this.TextBoxName.Location = new System.Drawing.Point(1, 1);
+            this.TextBoxName.MaxLength = 100;
             this.TextBoxName.Name = "TextBoxName";
             this.TextBoxName.Size = new System.Drawing.Size(716, 22);
             this.TextBoxName.TabIndex = 0;
